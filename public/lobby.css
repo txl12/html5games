@@ -1,0 +1,46 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;overflow:hidden;user-select:none;touch-action:none;background:#172335;color:var(--ink);font:500 clamp(13px,2.15vh,19px)/1.5 "Microsoft YaHei",sans-serif}
+body.stars{--ink:#ffe6b0;--fill:#121827f5;--edge:#d5b1739e;--gold:#f5d391;--deep:#301f21;--r:3px;--title:"Songti SC",STSong,SimSun,serif}
+body.sky{--ink:#173555;--fill:#fffef5;--edge:#ffffffda;--gold:#ffcb49;--deep:#263759;--r:2.3vh;--title:"Microsoft YaHei",sans-serif}
+button,input{font:inherit;color:inherit}
+button{border:1px solid var(--edge);background:var(--fill);border-radius:var(--r);padding:.66em .96em;cursor:pointer;transition:transform .14s,filter .16s,background .2s;touch-action:manipulation}
+button:hover{filter:brightness(1.13);transform:translateY(-2px)}
+button:active{transform:translateY(2px) scale(.97)}
+button:disabled{opacity:.55;cursor:default;transform:none}
+button:focus-visible{outline:3px solid #62dbfc;outline-offset:3px}
+.primary,.stack button:first-child{background:linear-gradient(#ffeebd,var(--gold));color:var(--deep);font-weight:800}
+#world,#journey,#modal,#rotate{position:fixed;inset:0;width:100%;height:100%}
+#world{display:block}
+#home{position:fixed;inset:0 auto 0 0;display:flex;width:47%;align-items:center;justify-content:center;flex-direction:column;animation:appear .8s ease-out}
+.stars #home:before{content:"";position:absolute;inset:0 -35% 0 0;z-index:-1;background:linear-gradient(90deg,#0c1021f5,#111328db 48%,transparent)}
+h1,h2,p{margin:0}
+h1{font-family:var(--title);font-size:min(8.2vw,14.5vh);letter-spacing:.04em;line-height:1.35}
+.stars h1{color:#ffebbe;text-shadow:0 3px 1px #805030,0 6px 24px #ab723883;letter-spacing:.07em}
+.edition,.chapter{display:flex;align-items:center;gap:1vw;font:600 min(1.28vw,2.45vh) Georgia,serif;letter-spacing:.26em}
+.edition i{width:3vw;height:1px;background:currentColor}
+.chapter{font:500 min(1.7vw,3vh) var(--title);letter-spacing:.26em;margin:1.2vh auto 5.6vh}
+.actions,.stack{display:grid;grid-template-columns:1fr 1fr;gap:1.3vh;width:min(31vw,49vh);font-size:clamp(12px,min(1.5vw,2.6vh),24px)}
+.actions button:first-child,.stack button:first-child,.stack button:last-child:nth-child(2){grid-column:1/-1}
+.actions button{padding:.84em .3em}
+.actions button:first-child{font-size:1.12em;letter-spacing:.16em}
+.actions span{margin-left:1em}
+#guide{margin-top:2vh;border:none;background:none;box-shadow:none;text-underline-offset:5px;text-decoration:underline;letter-spacing:.2em}
+#toolbar{position:fixed;right:max(2.6vw,env(safe-area-inset-right));top:max(3.2vh,env(safe-area-inset-top));display:flex;gap:1.2vh}
+#toolbar button,#retry{padding:0;width:clamp(35px,6.4vh,60px);aspect-ratio:1;line-height:1;font:700 clamp(19px,3.2vh,30px) Arial,sans-serif;border-radius:50%}
+#modal,#rotate{display:grid;place-items:center;background:#07142b8a;backdrop-filter:blur(7px);z-index:5}
+#panel{width:min(86vw,66vh);text-align:center;padding:3.5vh 4vh 4vh;background:var(--fill);border:1px solid var(--edge);border-radius:var(--r);box-shadow:0 14px 75px #0811276e;animation:appear .3s ease-out;max-height:95vh;overflow:auto;touch-action:pan-y}
+.stars #panel{outline:1px solid #ddb76e73;outline-offset:-7px}
+h2{font:700 clamp(19px,4vh,42px)/1.35 var(--title);letter-spacing:.12em;margin-bottom:2vh}
+.ornament{font-size:3vh;color:var(--gold)}
+.stack{width:100%;margin-top:3.2vh}
+.digits{font:bold 7.5vh Georgia;letter-spacing:.12em;user-select:text}
+.guide{line-height:1.9;text-align:left}
+input{width:100%;background:#7894ba22;border:1px solid #8896a8;border-radius:var(--r);padding:.8em;text-align:center;outline:none;user-select:text}
+#code{letter-spacing:.2em;text-transform:uppercase}
+#toast{position:fixed;top:13vh;left:50%;transform:translateX(-50%);z-index:7;max-width:70vw;overflow-wrap:anywhere;text-align:center;padding:.65em 1.4em;color:white;background:#10203eea;border:1px solid #ffffff50;border-radius:1.1em;pointer-events:none}
+#rotate{display:none;color:white;align-content:center;text-align:center;gap:1em}
+@keyframes appear{from{opacity:0;transform:translateY(12px)}}
+@media(orientation:portrait){#rotate{display:grid;z-index:9}}
+@media(max-height:520px){#panel{width:72vw;font-size:12px}#panel .ornament{display:none}.stack button{padding:.45em}.guide{line-height:1.65}.actions{width:35vw}.actions button{padding:.6em .2em}}
+#full svg{vertical-align:middle}
