@@ -1,0 +1,12 @@
+{
+  "name": "html5games",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": ["two-timelines","tethered"],
+  "scripts": {
+    "start": "node hub.js",
+    "test": "npm test --workspaces"
+  },
+  "engines": {"node": ">=20"}
+}
