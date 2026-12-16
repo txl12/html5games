@@ -1,0 +1,92 @@
+#book{
+  --navy:#153c4a;--gold:#a56522;--rule:#8f673740;--ruby:#ad4732;--paper:#fff2ce;
+  position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#061924aa;
+  backdrop-filter:blur(7px);color:var(--navy);font:500 clamp(12px,1.93vh,19px)/1.52 "Microsoft YaHei",sans-serif;
+  pointer-events:auto;touch-action:pan-y;text-shadow:none;letter-spacing:normal;
+}
+#book[hidden]{display:none}
+#book *{box-sizing:border-box}
+#book .journal{
+  width:min(94vw,69em);height:min(91vh,44em);border:2px solid #9a773d;border-radius:1em;
+  background:#193945;box-shadow:0 .3em #092027,0 .65em #967240,0 1.9em 4em #00141b8f;
+  display:grid;grid-template-rows:auto 1fr;overflow:hidden;transform:rotate(-.25deg);
+}
+#book header{display:flex;align-items:center;color:#ffefcc;padding:.68em 1.35em;gap:1em;position:static}
+#book h2,#book h3{font:700 1.65em/1.35 "Songti SC",SimSun,serif;margin:0;letter-spacing:.08em}
+#book h2 span,#book header small{color:#edc17a}
+#book header small{letter-spacing:.16em}
+#book strong{margin-left:auto;font-weight:normal}
+#book button{
+  appearance:none;display:block;min-width:0;margin:0;background:none;color:inherit;cursor:pointer;
+  text-align:center;font:inherit;border-radius:.4em;box-shadow:none;letter-spacing:normal;
+  padding:.53em 1em;border:1px solid var(--rule);touch-action:manipulation;transform:none;
+}
+#book button:focus-visible{outline:2px solid #0b9caa;outline-offset:-2px}
+#book button:hover{filter:brightness(1.1);background-color:#c58f3321}
+#book header button{font:normal 1.6em/1 Arial;border:1px solid #edc17a73;border-radius:50%;width:1.5em;height:1.5em;padding:0}
+#book .pages{display:grid;grid-template-columns:32% 1fr;min-height:0;background:var(--paper)}
+#book .directory{display:flex;min-height:0;flex-direction:column;background:linear-gradient(90deg,#f1e1bc,#f1e1bc 93%,#cfb586)}
+#book .tabs{display:flex;gap:.26em;padding:.75em .8em;border-bottom:1px solid var(--rule)}
+#book .tabs button{flex:1;padding:.32em 0}
+#book .tabs .current,#book button.major{background:var(--navy);color:var(--paper);border-color:#0e3345}
+#book nav,#book .letter{overflow:auto;overscroll-behavior:contain;scrollbar-color:#a7804e transparent;scrollbar-width:thin;touch-action:pan-y}
+#book nav{display:block;position:static}
+#book nav button{
+  display:grid;width:100%;padding:.82em .5em .82em .8em;border:none;border-bottom:1px solid var(--rule);
+  border-radius:0;grid-template-columns:2.45em 1fr;text-align:left;
+}
+#book nav i{align-self:center;grid-row:span 2;color:var(--gold);font:italic 1.22em Georgia}
+#book nav .current{background:#fff5d6;border-left:.32em solid var(--ruby);padding-left:.48em}
+#book nav b{font-weight:700;letter-spacing:.025em}
+#book nav small{opacity:.87}
+#book article{
+  min-height:0;display:grid;grid-template-rows:1fr auto;overflow:hidden;position:relative;
+  background:radial-gradient(ellipse at 40% 13%,#fff9df,transparent 82%),linear-gradient(90deg,#c5a77d66,transparent 3%,transparent 96%,#b9955836);
+}
+#book article:before{
+  content:"✧";position:absolute;right:-.12em;top:-.16em;font:normal 17em/1 serif;
+  color:#a6792440;outline:1px dashed #ad7f3b38;outline-offset:-.15em;
+  transform:rotate(20deg);pointer-events:none;border-radius:50%;opacity:.55;
+}
+#book .letter{padding:1.9em 2.2em .7em;position:relative}
+#book .letterhead{font-size:.85em;letter-spacing:.12em;color:var(--gold)}
+#book h3{font-size:1.94em;margin:.2em 0 .55em}
+#book p{font-size:1.06em;line-height:1.84;margin:0;text-align:justify}
+#book .autograph{text-align:right;font-family:serif;margin:.7em 0}
+#book ol{padding:1em 0 .2em;margin:1em 0 0;border-top:1px dashed var(--rule)}
+#book li{display:flex;gap:.7em;align-items:center;list-style:none;margin:0 0 .7em}
+#book li i{width:1.72em;height:1.72em;border:1px solid var(--rule);display:grid;place-items:center;border-radius:50%;font-style:normal}
+#book li b{min-width:4.3em}
+#book .now i{background:var(--ruby);color:white}
+#book .now{color:var(--ruby)}
+#book .past{color:#52756d}
+#book footer{padding:1em 2.2em 1.3em;border-top:1px solid var(--rule);background:#e8cc9233}
+#book .payment,#book .operations{display:flex;align-items:center;justify-content:space-between;gap:.72em}
+#book .payment b{color:var(--gold)}
+#book .operations{margin-top:.85em;justify-content:flex-end}
+#book .operations button{min-width:9em}
+#book .seal{width:fit-content;border:.16em double currentColor;transform:rotate(-8deg);padding:.29em .7em;font-weight:bold;font-size:1.3em;margin:1em auto;color:var(--ruby);letter-spacing:.36em}
+#book .blank{align-self:center;text-align:center}
+#book .blank p{text-align:center;margin:1em auto}
+#book .blank button{margin:auto}
+@media(max-height:550px){
+ #book .journal{width:95vw;height:92vh;transform:none}
+ #book header{padding:.32em 1.1em}
+ #book h2,#book h3{font-size:1.34em}
+ #book .tabs,#book footer{padding:.5em .9em}
+ #book .letter{padding:.7em 1.13em .25em}
+ #book h3{margin:.15em 0}
+ #book p{font-size:1em;line-height:1.48}
+ #book ol{padding-top:.38em;margin-top:.34em}
+ #book li,#book .autograph{margin:.26em 0}
+ #book .operations{margin-top:.33em}
+ #book nav button{padding-block:.49em}
+}
+@media(max-width:675px){
+ #book{font-size:11px}
+ #book header small{display:none}
+ #book .tabs{padding:.4em}
+ #book nav i{font-size:1em}
+ #book nav button{grid-template-columns:1.6em 1fr}
+ #book li{gap:.4em}
+}

@@ -1,0 +1,99 @@
+@charset "UTF-8";
+#chart[hidden],#chart [hidden]{display:none!important}
+#chart{
+  position:fixed;inset:0;z-index:20;display:grid;place-items:center;
+  background:radial-gradient(ellipse,#08233484,#041623d9);backdrop-filter:blur(5px);
+  font:500 clamp(13px,2.1vh,22px)/1.55 "Songti SC",STSong,SimSun,serif;
+  color:#f6e5bc;text-align:left;text-shadow:none;touch-action:manipulation;
+  --edge:#ccaa6f;--vellum:#fce1a0;--deep:#102637
+}
+#chart *{box-sizing:border-box}
+#chart .nautical{
+  width:min(96vw,183vh);height:93vh;padding:0 1.1vh 1.1vh;
+  border:1px solid var(--edge);background:linear-gradient(127deg,#1c3c4d,#132537);
+  box-shadow:0 14px 80px #051321cc,inset 0 0 0 .48vh #192e38,inset 0 0 0 .56vh #ac8a53;
+  display:grid;grid-template-rows:10vh 1fr;
+}
+#chart header{display:flex;gap:1.6vw;align-items:center;padding:0 1.62vw;height:auto;position:static}
+#chart header b{font-size:1.49em;letter-spacing:.2em}
+#chart small{letter-spacing:.22em;color:var(--edge);font:600 .82em Georgia,serif;letter-spacing:.22em}
+#chart nav{margin-left:auto;display:flex;align-items:center;gap:.34em;position:static}
+#chart button{
+  cursor:pointer;border:1px solid #b194635e;background:transparent;color:inherit;border-radius:2px;
+  padding:.52em 1em;min-width:0;min-height:0;height:auto;font:inherit;font-weight:600;line-height:1.3;
+  box-shadow:none;letter-spacing:.065em;text-shadow:none;transform:none;white-space:nowrap;touch-action:manipulation
+}
+#chart .exit{font:normal 1.9em/1 Georgia,serif;color:var(--vellum);padding:.02em;width:1.25em;aspect-ratio:1}
+#chart button:hover{filter:brightness(1.1);border-color:var(--vellum);transform:none}
+#chart button:focus-visible{outline:2px solid #fcca64}
+#chart .go,#chart .active{color:#172736;background:linear-gradient(#ffdf97,#deb46e);border-color:#efd097}
+#chart button:disabled{pointer-events:none;opacity:.6}
+#chart .folio{display:grid;grid-template-columns:1fr 28%;min-height:0}
+#chart .sea{position:relative;min-width:0;overflow:hidden;color:#2e3837;isolation:isolate}
+#chart .sea canvas,#chart .marks{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+#chart .station:hover,#chart .station{
+  position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);
+  font:700 clamp(11px,2.18vh,26px)/1.25 "Songti SC",STSong,SimSun,serif;
+  width:max(30px,8.5vh);height:max(27px,7vh);padding:0;outline:none;border:0;pointer-events:auto;
+  border-radius:100%;text-align:center;overflow:visible;
+}
+#chart .station span{
+  position:absolute;top:99%;line-height:1.44;letter-spacing:.04em;
+  padding:0 .33em;color:#432c23;background:#ffedb9b3;text-shadow:0 1px #fff3c7;
+  box-shadow:0 0 5px #fce9b7;border-radius:3px
+}
+#chart .station.done span:before{content:"✓ ";color:#215e4b}
+#chart .station.chosen span,#chart .station:hover span,#chart .station:focus-visible span{
+  color:#ffedb8;background:#183743;text-shadow:none;box-shadow:0 0 0 1px #cfac6a,0 2px 6px #673c1e7a
+}
+#chart .station.chosen{outline:1.7px dashed #973f23;outline-offset:.16em;z-index:1}
+#chart .station.quest:after{
+  content:"\2726";color:#fff2bb;background:#943d27;border-radius:100%;border:1px solid #ffe4a6;
+  position:absolute;right:-.32em;top:-.31em;line-height:1.4em;width:1.4em;height:1.4em;font-size:.89em
+}
+#chart.detail .station{
+  width:max(19px,4.55vh);height:max(19px,4.55vh);color:#ffecb2;background:#203b47;
+  border:1px solid #ffe1a1;box-shadow:0 1px 3px #361d19bd
+}
+#chart.detail .resource0{background:#74432d}
+#chart.detail .resource1{background:#2f5c70}
+#chart.detail .resource3{background:#7c4661}
+#chart.detail .station.chosen{background:#993e28;outline-offset:.14em}
+#chart.detail .station.done{background:#4a6f50}
+#chart.detail .station.quest:after{right:-.66em;top:-.71em}
+#chart .ship,#chart .pin{position:absolute;pointer-events:none;transform:translate(-50%,-50%);z-index:2}
+#chart .ship{width:max(17px,3.96vh);height:max(17px,3.96vh);filter:drop-shadow(0 1px 3px #54361d8a)}
+#chart .pin{display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:100%;background:#a64724;box-shadow:0 0 0 2px #fff8dc;color:white;font:bold max(10px,1.65vh) sans-serif}
+#chart [data-slot="1"]{background:#087075}
+#chart aside{position:static;display:flex;flex-direction:column;gap:1.3vh;padding:3vh 1.95vw 2.2vh;min-height:0;overflow:auto;touch-action:pan-y;
+ background:linear-gradient(160deg,#29455345,#06182855)}
+#chart aside h2{font:700 1.65em/1.3 "Songti SC",STSong,SimSun,serif;letter-spacing:.1em;color:#ffe2a5;margin:1.3vh 0 .8vh}
+#chart .lat{font:500 .9em/1.45 "Microsoft YaHei",sans-serif;opacity:.83}
+#chart .story{border-top:1px solid #d1b37380;margin:2.4vh 0 1.8vh;padding-top:2vh;line-height:1.78}
+#chart .mission{color:#ffcf73;font-size:.94em}
+#chart .counts{font:.86em/1.5 "Microsoft YaHei",sans-serif;color:#bed4d4;padding-top:2vh}
+#chart .memo{margin-bottom:auto}
+#chart .go,#chart .zoom{padding:.92em 0;width:100%}
+@media(max-height:530px){
+  #chart{font-size:clamp(10px,2.96vh,13px)}
+  #chart .nautical{height:97vh;width:97vw;grid-template-rows:11vh 1fr}
+  #chart .folio{grid-template-columns:1fr 29.5%}
+  #chart .story{margin:1.45vh 0 1vh;padding-top:1vh;line-height:1.45}
+  #chart .counts{padding-top:1.4vh}
+  #chart aside{padding:1.34vh 1.81vw}
+  #chart .go,#chart .zoom{padding:.56em 0}
+  #chart .station span{top:94%}
+}
+@media(max-aspect-ratio:7/5){
+  #chart .folio{grid-template-columns:1fr 30%}
+  #chart header small{display:none}
+  #chart .station{font-size:max(10px,1.56vw)}
+  #chart .station span{letter-spacing:0}
+  #chart{font-size:max(11px,1.58vw)}
+}
+#chart .track{position:absolute;left:0;top:0;transform-origin:0 50%;border-bottom:2px dashed #96351ba6;pointer-events:none}
+#chart .station:hover{transform:translate(-50%,-50%)}
+#chart .station span{z-index:4}
+#chart .station{z-index:3}
+#chart .station.chosen{z-index:4}
+#chart .ship{z-index:2}
