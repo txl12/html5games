@@ -1,4 +1,6 @@
 // Fortune Bay. Serializable, deterministic game state shared by offline and online play.
+import {hydrateMarket,stockValue,marketChoices,tradeStock,spinWheel,closeMarket,marketBot} from './market.js';
+export {companies,prizes,stockValue,tradeQty} from './market.js';
 export const items=[
   {name:'引航灯',desc:'本回合两枚骰子都掷出 3，前进 6 格。'},
   {name:'防潮堤',desc:'抵消下一笔租金或税费，直至使用。'},
@@ -17,7 +19,7 @@ const districts=[
   ['日冕湾','#ed802d',['钟楼','金穹顶','云宫']]
 ];
 const specials={
-  0:['start','起航','#178f87','经过时领航运收入，460 加每级地产 35。'],
+  0:['start','起航','#178f87','经过时领 1 张抽奖券和航运收入，460 加每级地产 35。'],
   8:['fair','市集','#ed9a42','收获一件随机道具和 70 集市收入。'],
   16:['bank','银行','#3372aa','获得 180 利息和每级地产 25 的红利。'],
   24:['festival','庆典','#d3556c','游行带来 240 收入和一件随机道具。'],
@@ -41,6 +43,7 @@ export const tiles=Array.from({length:32},(_,id)=>{
   return {id,kind:'land',name:names[j],color,price,group,desc:group+' · 集齐 '+names.length+' 处可获得额外租金加成'};
 });
 const blocks=tiles.map(t=>tiles.filter(b=>b.kind==='land'&&b.group===t.group).map(b=>b.id));
+export function hydrate(s){return hydrateMarket(s,tiles);}
 const zero=()=>({owner:-1,level:0});
 const sum=(s,i,f)=>s.lots.reduce((v,l,id)=>l.owner===i?v+f(l,id):v,0);
 const levels=(s,i)=>sum(s,i,l=>l.level);
@@ -54,7 +57,7 @@ export const upgradeCost=(s,id)=>{
   const {owner,level}=s.lots[id];
   return owner<0||level>=3?0:building(id,level)*(s.players[owner].coupon?.5:1);
 };
-export const worth=(s,i)=>s.players[i].cash+sum(s,i,(_,id)=>value(s,id));
+export const worth=(s,i)=>s.players[i].cash+sum(s,i,(_,id)=>value(s,id))+stockValue(s,i);
 const count=(s,id,i)=>blocks[id].reduce((n,k)=>n+Number(s.lots[k].owner===i),0);
 export function rent(s,id){
   const {owner,level}=s.lots[id];
@@ -72,7 +75,7 @@ function random(s,n){
 function log(s,m){s.log.push(m);if(s.log.length>28)s.log.shift();}
 function say(s,phase,title,message){Object.assign(s,{phase,title,message});}
 function prepare(s){
-  s.used={item:false,upgrade:false,offer:false};
+  s.used={item:false,upgrade:false,offer:false,stock:false,spin:false};
   s.card=null;
   say(s,'roll','扬帆出发','掷出两枚骰子，沿海湾前进。掷骰前可使用道具或经营地产。');
 }
@@ -80,7 +83,7 @@ export function create(players,{rounds=20,difficulty='normal',seed}={}){
   if(!Array.isArray(players)||players.length<1||players.length>6)throw RangeError('需要 1 至 6 位玩家');
   if(![12,20,32].includes(rounds))rounds=20;
   if(!['friendly','normal','expert'].includes(difficulty))difficulty='normal';
-  const targets={friendly:[4600,8500,16500],normal:[5500,11000,22500],expert:[6400,13300,28000]};
+  const targets={friendly:[5000,9350,17700],normal:[6050,12200,25000],expert:[7100,15000,32000]};
   const s={_rng:((seed??Math.random()*4294967296)>>>0)||0x109b7a3,_deck:[],difficulty,inquiries:{},
     turn:0,round:1,rounds,dice:[1,1],move:null,offer:null,debt:null,log:[],winner:-1,ranking:[],history:[players.map(()=>1800)],
     goal:players.length===1?targets[difficulty][[12,20,32].indexOf(rounds)]:0,
@@ -88,7 +91,7 @@ export function create(players,{rounds=20,difficulty='normal',seed}={}){
       out:false,items:[0,2],shield:false,compass:false,coupon:false})),
     lots:tiles.map(zero)};
   log(s,s.goal?'独自远航 · 目标净值 '+s.goal:'金湾商会开市 · 每人本金 1800');
-  prepare(s);return s;
+  prepare(s);return hydrate(s);
 }
 export const actor=s=>s.phase==='over'?-1:s.phase==='trade'?s.offer.to:s.turn;
 
@@ -110,6 +113,7 @@ export function choices(s){
     });
   }
   if(s.phase==='roll'||s.phase==='debt'){
+    marketChoices(s,add);
     s.lots.forEach(({owner},k)=>{
       if(owner===i)add('sell','出售'+tiles[k].name,'收回 '+sellPrice(s,k)+' · 归还商会',k);
     });
@@ -127,6 +131,7 @@ export function choices(s){
   return a;
 }
 function finish(s){
+  closeMarket(s,tiles,random,log);
   s.history?.push(s.players.map((_,i)=>worth(s,i)));
   s.ranking=s.players.map((_,i)=>i).sort((a,b)=>Number(s.players[a].out)-Number(s.players[b].out)||
     worth(s,b)-worth(s,a)||s.players[b].cash-s.players[a].cash||a-b);
@@ -147,6 +152,7 @@ function advance(s){
   do{
     if(++k===n){
       if(s.round===s.rounds)return finish(s);
+      closeMarket(s,tiles,random,log);
       s.history?.push(s.players.map((_,i)=>worth(s,i)));
       s.round++;k=0;
     }
@@ -168,7 +174,7 @@ function pay(s,to,amount,reason){
   }
   if(p.cash<amount){
     s.debt={to,amount,reason};
-    return say(s,'debt','资金缺口 '+(amount-p.cash),reason+' '+amount+'，变卖地产偿付，无法清偿时破产。');
+    return say(s,'debt','资金缺口 '+(amount-p.cash),reason+' '+amount+'，卖出股票或地产偿付，无法清偿时破产。');
   }
   p.cash-=amount;if(to>=0)s.players[to].cash+=amount;
   s.debt=null;
@@ -198,8 +204,9 @@ function roll(s){
   log(s,p.name+' 掷出 '+dice.join(' + ')+' → '+tile.name);
   if(to<from){
     const income=460+levels(s,i)*35;
-    p.cash+=income;log(s,p.name+' 航运收入 +'+income);
-    if(!to)return end(s,'抵达起航港','航运收入 +'+income);
+    p.cash+=income;p.tickets++;
+    log(s,p.name+' 航运收入 +'+income+' · 抽奖券 +1');
+    if(!to)return end(s,'抵达起航港','航运收入 +'+income+' · 抽奖券 +1');
   }
   switch(tile.kind){
     case 'event':return event(s);
@@ -227,6 +234,15 @@ export function apply(s,i,m){
   if(!m||actor(s)!==i||i<0||!choices(s).some(c=>c.a===m.a&&c.k===m.k))return false;
   const {a,k}=m,p=s.players[i],lot=s.lots[k];
   switch(a){
+    case 'spin':
+      s.message=spinWheel(s,random);
+      log(s,p.name+' 嘉年华 · '+s.message);
+      break;
+    case 'invest':case 'divest':
+      s.message=tradeStock(s,a,k);
+      log(s,p.name+' · '+s.message);
+      if(s.debt){const {to,amount,reason}=s.debt;pay(s,to,amount,reason);}
+      break;
     case 'roll':roll(s);break;
     case 'buy':
       p.cash-=tiles[p.pos].price;s.lots[p.pos]={owner:i,level:1};
@@ -289,9 +305,10 @@ export function botMove(s){
     return find('buy')&&(p.cash-tiles[p.pos].price>=reserve||hard&&count(s,p.pos,i)>0||s.goal)?find('buy'):find('skip');
   }
   if(s.phase==='debt'){
-    return opts.sort((a,b)=>rent(s,a.k)-rent(s,b.k))[0];
+    return marketBot(s,opts,reserve)||opts.sort((a,b)=>rent(s,a.k)-rent(s,b.k))[0];
   }
   if(s.phase==='roll'){
+    if(find('spin'))return find('spin');
     if(find('item',3))return find('item',3);
     if(find('item',1))return find('item',1);
     const dest=(p.pos+6)%32,d=s.lots[dest];
@@ -306,7 +323,7 @@ export function botMove(s){
         (!s.inquiries[i+'-'+c.k]||s.round-s.inquiries[i+'-'+c.k]>=9));
       if(deal)return deal;
     }
-    return find('roll');
+    return marketBot(s,opts,reserve)||find('roll');
   }
   return opts[0];
 }

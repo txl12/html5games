@@ -1,4 +1,5 @@
-import {actor,create,apply,choices,botMove,tiles,items,sellPrice,rent,worth,value} from './rules.js';
+import {art,createArcade} from './arcade.js';
+import {hydrate,stockValue,actor,create,apply,choices,botMove,tiles,items,sellPrice,rent,worth,value} from './rules.js';
 import {lineup,guild,colors,options,difficulty,timeForBot,timeForRoll} from './table.js';
 import {createSound} from './sound.js';
 import {icon} from './icons.js';
@@ -14,6 +15,7 @@ let mute=read('mute',false),nightMode=read('lighting','auto');
 let s=null,board,loadingBoard,room=null,socket=null,mode='',local=false,night=false,zoomed=false;
 let notifyTimer,botTimer,motionTimer,opening,rolling=false,until=0,reconnect=0,retry;
 let nHumans=1,names=read('names',[]),config=options(read('cfg',{bots:3,speed:2})),chat=[];
+document.querySelectorAll('[data-art]').forEach(b=>b.insertAdjacentHTML('afterbegin',art(+b.dataset.art)));
 document.querySelectorAll('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.icon)));
 document.addEventListener('pointerdown',()=>sound.unlock(),{once:true});
 document.addEventListener('keydown',()=>sound.unlock(),{once:true});
@@ -41,7 +43,7 @@ function btn(label,fn,style,id){
 function panel(id,title,body,actions=[],kicker='FORTUNE BAY'){
  mode=id;show('curtain',true);
  document.querySelector('.celebrate')?.remove();
- const p=$('panel');p.innerHTML='<div class="kicker">'+kicker+'</div><h2>'+title+'</h2>'+body+'<div class="act"></div>';
+ const p=$('panel');p.dataset.screen=id;p.innerHTML='<div class="kicker">'+kicker+'</div><h2>'+title+'</h2>'+body+'<div class="act"></div>';
  p.append(btn('×',dismiss,'','dismiss'));$('dismiss').ariaLabel='关闭';
  actions.forEach(([label,fn,gold],i)=>p.querySelector('.act').append(btn(label,fn,gold?'gold':'','btn-'+id+'-'+i)));
  p.scrollTop=0;
@@ -52,6 +54,24 @@ function dismiss(){
  close();
 }
 $('curtain').onclick=e=>{if(e.target===$('curtain'))dismiss();};
+const slotName=game=>game.daily?'challenge':'game';
+function medals(score){
+ return '<div class="medals">'+[6050,7100,8000].map((target,i)=>
+   '<span class="'+(score>=target?'earned':'')+'"><i aria-hidden="true">★</i>'+['铜牌','银牌','金牌'][i]+'<b>'+money(target)+'</b></span>').join('')+'</div>';
+}
+function daily(){
+ const date=new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
+ const cfg=options({rounds:12,difficulty:'normal',bots:0,speed:2});
+ const dayGame=create(lineup([names[0]],cfg),{...cfg,seed:Math.imul(Number(date.replaceAll('-','')),0x9e3779b1)>>>0});
+ dayGame.daily=date;
+ const start=()=>{config=cfg;local=true;close();update(dayGame);};
+ const slot=read('challenge',null),best=read('daily-'+date,0);
+ const resume=slot?.s?.daily===date;
+ panel('daily','每日挑战','<div class="dailyCard">'+art(0)+'<div>今日目标净值<b>'+money(dayGame.goal)+'</b><span>个人最佳　'+(best?money(best):'暂无')+'</span></div></div>'+medals(best)+
+  '<p>独自经营 12 轮，积累现金、地产和股票。每天北京时间零点更新，同一天的起局相同，你的选择会改变后续事件。</p>'+
+  '<p>可以反复挑战。每日进度与最佳成绩保存在本机，普通对局单独存档。</p>',
+  resume?[['继续第 '+slot.s.round+' 轮',()=>resumeLocal('challenge'),true],['重新挑战',start]]:[['开始挑战',start,true]],'DAILY VOYAGE　 /　 '+date);
+}
 function setupHome(){
  const recent=read('recent',null);
  const resume=!!recent&&(recent==='local'?!!read('game',null):!!read('session',null));
@@ -59,7 +79,7 @@ function setupHome(){
  $('hub').hidden=location.pathname==='/';
 }
 function home(){
- if(s&&local&&s.phase!=='over')write('game',{s,config});
+ if(s&&local&&s.phase!=='over')write(slotName(s),{s,config});
  clearTimeout(retry);clearTimeout(botTimer);clearTimeout(motionTimer);clearTimeout(opening);
  if(socket){send({type:'leave'});socket.close();socket=null;}
  s=null;room=null;chat=[];local=false;rolling=false;reconnect=0;
@@ -71,17 +91,19 @@ function resume(){
  const ticket=read('session',null);
  if(ticket)connect({type:'resume',...ticket});
 }
-function resumeLocal(){
- const slot=read('game',null);if(!slot?.s)return toast('暂无存档');
+function resumeLocal(key='game'){
+ const slot=read(key,null);if(!slot?.s)return toast('暂无存档');
  local=true;config=slot.config;close();update(slot.s);
 }
 function help(){
- panel('help','商会手册','<p>每位商人持有 1,800 金币。每人行动一次算一轮。限轮结束时，现金与地产净值之和最高者获胜。其余玩家全部破产时提前结束。</p>'+
+ panel('help','商会手册','<p>每位商人持有 1,800 金币。每人行动一次算一轮。限轮结束时，现金、地产和股票市值之和最高者获胜。其余玩家全部破产时提前结束。</p>'+
  '<h3>独自经营</h3><p>一名真人、零个机器人即可挑战目标。每轮额外获得每级地产 20 的游客收入。</p>'+
  '<h3>掷骰与收租</h3><p>沿箭头走过 32 格，每次经过起航港可领 460 加每级地产 35。停在无主地时可以购买，经过别人的地并在此停留要付租。点击任一地格可查看详情。</p>'+
+ '<h3>金湾交易所</h3><p>掷骰前可买入或卖出一次。每轮结束，四家公司按关联街区建设进度和港口新闻更新股价，轮流派息。持股按市价计入净值。欠款时可以分笔卖出股票还债。</p>'+
+ '<h3>海港嘉年华</h3><p>开局、每次经过起航港和每五轮庆典各得一张抽奖券。掷骰前每轮可抽一次。八种奖励机会均等，道具已满时折现 120 金币。</p>'+
  '<h3>翻修与收购</h3><p>掷骰前可各用一次道具、翻修和收购。地产最高三级，同街区多持有一块，租金增加 25%，集齐额外增加 20%。收购需卖家同意。变卖给商会可收回净值的 70%。</p>'+
  '<h3>玩法与存档</h3><p>本机模式可以在同一台设备轮流操作。联机时由房主开局，回合操作限时 65 秒，收购答复限时 25 秒。超时或掉线会由机器人临时代打。全员离开后暂停对局，可在原浏览器继续。</p>'+
- '<p>空格掷骰或结束回合，滚轮放大后拖动查看。按 Esc 打开菜单或返回。</p>',[['知道了',close,true]],'HOW TO PLAY');
+ '<p>空格掷骰或结束回合，S 打开股市，L 打开抽奖，滚轮放大后拖动查看。按 Esc 打开菜单或返回。</p>',[['知道了',close,true]],'HOW TO PLAY');
 }
 function stepper(label,key,v,lo,hi){
  return '<div class="row"><strong>'+label+'</strong><div><button aria-label="减少'+label+'" id="'+key+'Minus" '+(v===lo?'disabled':'')+'>−</button><em id="'+key+'Value">'+v+'</em><button aria-label="增加'+label+'" id="'+key+'Plus" '+(v===hi?'disabled':'')+'>＋</button></div></div>';
@@ -107,7 +129,7 @@ function setup(){
  panel('setup','本机开局',stepper('真人','human',nHumans,1,6)+
   '<div class="nameRow">'+Array.from({length:nHumans},(_,i)=>'<div class="person">'+face(i)+'<input class="nick" aria-label="玩家 '+(i+1)+'" maxlength="8" value="'+esc(names[i])+'" placeholder="'+guild[i]+'会长"></div>').join('')+'</div>'+
   settings(nHumans)+(nHumans>1?'<p>本机玩家轮流操作，同一局共用这台设备。</p>':''),
-  [...(read('game',null)?[['继续本机存档',resumeLocal]]:[]),['开始比赛',()=>{
+  [...(read('game',null)?[['继续本机存档',()=>resumeLocal()]]:[]),['开始比赛',()=>{
     write('names',names);write('cfg',config);
     local=true;close();update(create(lineup(Array.from({length:nHumans},(_,i)=>names[i]),config),config));
   },true]],'LOCAL GAME');
@@ -204,10 +226,11 @@ function displayTime(){
 function setSpeed(){
  if(!local&&s)return toast('联机节奏由房主在开局前设置');
  if(rolling)return;
- config.speed=config.speed%3+1;write('cfg',config);$('speed').textContent=config.speed+'×';queueBot();
+ config.speed=config.speed%3+1;if(!s.daily)write('cfg',config);$('speed').textContent=config.speed+'×';queueBot();
 }
 const myTurn=()=>s&&s.phase!=='over'&&!rolling&&(local?!s.players[actor(s)].bot:room.seat===actor(s));
 const me=()=>local?(myTurn()?actor(s):0):room.seat;
+const arcade=createArcade({state:()=>s,player:me,mode:()=>mode,panel,close,mine:myTurn,act,play,toast});
 function town(id){
  const t=tiles[id],l=s.lots[id];
  const owns=l.owner>=0;
@@ -226,7 +249,7 @@ function showList(title,rows,empty,id='inspect',head='',actions=[]){
 function portfolio(i,manage=false){
  const p=s.players[i],list=choicesFor(i);
  const rows=s.lots.flatMap((l,id)=>l.owner===i?[[tiles[id].name+' · '+l.level+' 级','租金 '+rent(s,id)+'　'+(list.some(m=>m.a==='upgrade'&&m.k===id)?'可翻修':'净值 '+value(s,id))+'　›',()=>town(id)]]:[]);
- showList(esc(p.name)+'的地产',rows,'掷骰后落在未出售的地产上即可购买。',manage?'asset':'inspect','<p>现金 '+money(p.cash)+'　净值 '+money(worth(s,i))+'　共 '+rows.length+' 处</p>'+(manage?'<p>点击地名查看租金、翻修或出售。每回合掷骰前可翻修一次。</p>':''));
+ showList(esc(p.name)+'的地产',rows,'掷骰后落在未出售的地产上即可购买。',manage?'asset':'inspect','<p>现金 '+money(p.cash)+'　净值 '+money(worth(s,i))+'　共 '+rows.length+' 处</p><p>持股市值 '+money(stockValue(s,i))+'　累计股息 '+money(p.dividends)+'　已实现盈亏 '+money(p.realized)+'</p>'+(manage?'<p>点击地名查看租金、翻修或出售。每回合掷骰前可翻修一次。</p>':''));
 }
 function choicesFor(i){return myTurn()&&actor(s)===i?choices(s):[];}
 function subMenu(a){
@@ -274,7 +297,13 @@ function graph(state){
 }
 function ranks(){
  const order=s.players.map((_,i)=>i).sort((a,b)=>worth(s,b)-worth(s,a));
- return '<div class="list">'+(s.phase==='over'?s.ranking:order).map((i,j)=>'<div class="line">'+face(i)+'<strong>'+(j+1)+'　'+esc(s.players[i].name)+'</strong><span class="spacer"></span><b>'+(s.players[i].out?'破产':money(worth(s,i)))+'</b></div>').join('')+'</div>';
+ return '<div class="list standings">'+(s.phase==='over'?s.ranking:order).map((i,j)=>{
+  const p=s.players[i],stock=stockValue(s,i),net=worth(s,i);
+  const profit=p.realized+stock-p.stocks.reduce((sum,h)=>sum+h.cost,0);
+  return '<details '+(s.players.length===1?'open':'')+'><summary class="line">'+face(i)+'<strong>'+(j+1)+'　'+esc(p.name)+'</strong><span class="spacer"></span><b>'+(p.out?'破产':money(net))+'</b></summary>'+
+   '<div class="breakdown"><span>现金 '+money(p.cash)+'</span><span>地产 '+money(net-p.cash-stock)+'</span><span>股票 '+money(stock)+'</span>'+
+   '<span>股市总盈亏 <b class="'+(profit<0?'down':'up')+'">'+(profit>0?'+':'')+money(profit)+'</b>　含股息 '+money(p.dividends)+'</span></div></details>';
+ }).join('')+'</div>';
 }
 function analysisPanel(){
  panel('stats','净值走势',graph(s)+ranks(),[['返回棋盘',close,true]],'MARKET REPORT');
@@ -282,8 +311,13 @@ function analysisPanel(){
 function final(){
  const won=s.winner>=0&&(local?!s.players[s.winner].bot:s.winner===room.seat);
  play(won?'win':'lose');
- const replay=local?()=>{home();setup();}:()=>send({type:'again'});
- panel('final',esc(s.title),'<p>'+esc(s.message)+'</p>'+graph(s)+ranks(),
+ const replay=local?()=>{const day=s.daily;home();if(day)daily();else setup();}:()=>send({type:'again'});
+ let summary='';
+ if(s.daily){
+  const key='daily-'+s.daily,best=Math.max(read(key,0),worth(s,0));
+  write(key,best);summary='<p class="dailyBest">'+s.daily+'　个人最佳　'+money(best)+'</p>'+medals(worth(s,0));
+ }
+ panel('final',esc(s.title),'<p>'+esc(s.message)+'</p>'+summary+graph(s)+ranks(),
   [['回到标题',home],...(local||room.host===room.seat?[['再来一局',replay,true]]:[])],'FINAL STANDINGS');
  if(won&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   const sparks=document.createElement('div');sparks.className='celebrate';
@@ -339,11 +373,11 @@ function ensureBoard(){
  });
 }
 function update(next,action,delay){
- const old=s;s=next;
+ const old=s;s=hydrate(next);
  clearTimeout(botTimer);clearTimeout(motionTimer);clearTimeout(opening);
  if(local){
-  write('game',s.phase==='over'?null:{s,config});
-  write('recent',s.phase==='over'?null:'local');
+  write(slotName(s),s.phase==='over'?null:{s,config});
+  if(!s.daily)write('recent',s.phase==='over'?null:'local');
  }
  if(!old){
   show('game',true);show('home',false);show('loading',false);
@@ -354,8 +388,10 @@ function update(next,action,delay){
  displayTime();
  rolling=action?.a==='roll';
  board?.set(s,action,config.speed,night);
- const actionSound={item:'card',offer:'trade',accept:'trade',reject:'click',buy:'buy',upgrade:'build',sell:'rent',bankrupt:'lose'};
+ const actionSound={invest:'tradeBuy',divest:'tradeSell',item:'card',offer:'trade',accept:'trade',reject:'click',buy:'buy',upgrade:'build',sell:'rent',bankrupt:'lose'};
  if(actionSound[action?.a])play(actionSound[action.a]);
+ if(old&&old.market.round!==s.market.round&&s.phase!=='over')play('news');
+ arcade.refresh(s,action);
  if(rolling){
   render(old);
   $('ticker').textContent='';show('float',false);
@@ -364,7 +400,7 @@ function update(next,action,delay){
   motionTimer=setTimeout(()=>{
    rolling=false;show('float',false);
    if(s.card)play('card');else if(s.players[s.turn].cash<old.players[s.turn].cash)play('rent');
-   render();queueBot();
+   render();arcade.refresh(s);queueBot();
   },delay??timeForRoll(s)/speed);
  }else{
   show('float',false);render();
@@ -377,7 +413,8 @@ function update(next,action,delay){
 function render(snapshot=s){
  if(!s)return;
  const i=actor(s),p=s.players[i],mine=myTurn();
- $('round').textContent='第 '+s.round+' / '+s.rounds+' 轮';
+ arcade.toolbar(snapshot);
+ $('round').textContent=(s.daily?'挑战 · ':'')+'第 '+s.round+' / '+s.rounds+' 轮';
  $('speed').textContent=config.speed+'×';show('room',!local);
  if(!local)$('room').innerHTML=icon('chat')+room.code;
  const area=$('players');area.replaceChildren();
@@ -403,8 +440,8 @@ function render(snapshot=s){
  t.innerHTML='<h3>'+face(i)+esc(p.name)+' · '+esc(actTitle)+'<span id="time"></span></h3><p></p><div class="act"></div>';
  let msg=rolling?'两枚骰子决定这次的航程。':s.message;
  if(s.phase==='roll'&&!rolling){
-  msg=p.compass?'引航灯已开启，本次前进 6 格。':s.used.item||s.used.upgrade||s.used.offer?s.log.at(-1):
-  p.bot?'机器人正在规划本轮投资。':s.goal?'每轮结束按地产等级获得游客收入。':'掷骰前可以使用道具、翻修或收购地产。';
+  msg=p.compass?'引航灯已开启，本次前进 6 格。':s.used.item||s.used.upgrade||s.used.offer||s.used.stock||s.used.spin?s.log.at(-1):
+  p.bot?'机器人正在规划本轮投资。':mine&&p.tickets?'有 '+p.tickets+' 张抽奖券。掷骰前可以抽奖和买卖股票。':s.goal?'每轮结束按地产等级获得游客收入。':'掷骰前可以使用道具、翻修或收购地产。';
  }
  t.querySelector('p').textContent=msg;
  const dest=t.querySelector('.act');
@@ -414,16 +451,19 @@ function render(snapshot=s){
   else if(!mine&&s.phase==='roll'&&s.log.length>1)$('ticker').textContent=s.log.at(-1);
   if(mine){
    const list=choices(s);
-   if(s.phase==='debt'&&list[0]?.a==='sell')dest.append(btn('选择要变卖的地产',()=>subMenu('sell'),'gold'));
-   else for(const c of list){
-    if(['offer','upgrade','sell','item'].includes(c.a))continue;
-    const label=c.a==='roll'?icon('dice')+c.label:c.a==='buy'?'买入　'+tiles[p.pos].price:c.label;
+   if(s.phase==='debt'&&list.some(c=>['sell','divest'].includes(c.a))){
+    if(list.some(c=>c.a==='divest'))dest.append(btn('卖股还债',()=>arcade.market(),'gold','do-liquidate'));
+    if(list.some(c=>c.a==='sell'))dest.append(btn('变卖地产',()=>subMenu('sell'),dest.childElementCount?'':'gold','do-sell'));
+   }else for(const c of list){
+    if(['offer','upgrade','sell','item','invest','divest','spin'].includes(c.a))continue;
+    const label=c.a==='roll'?art(15)+c.label:c.a==='buy'?'买入　'+tiles[p.pos].price:c.label;
     dest.append(btn(label,()=>act(c),['reject','skip'].includes(c.a)?'':'gold','do-'+c.a));
    }
   }
  }
 }
 
+$('daily').onclick=daily;
 $('local').onclick=()=>{nHumans=1;config=options(read('cfg',{bots:3,speed:2}));setup();};
 $('create').onclick=()=>newNet();$('join').onclick=()=>newNet(true);$('resume').onclick=resume;
 $('instructions').onclick=help;$('rules').onclick=help;$('pause').onclick=pause;
@@ -436,6 +476,8 @@ $('zoom').onclick=()=>{zoomed=!zoomed;board?.view(zoomed?'in':'reset');};
 addEventListener('keydown',e=>{
  if(e.key==='Escape'){if(mode)dismiss();else if(s)pause();return;}
  if(mode||e.repeat||!s)return;
+ if(e.code==='KeyS')return arcade.market();
+ if(e.code==='KeyL')return arcade.carnival();
  if(e.code==='Space'&&myTurn()){
   e.preventDefault();const c=choices(s).find(c=>['roll','end'].includes(c.a));if(c)act(c);
  }
