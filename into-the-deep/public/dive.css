@@ -1,0 +1,45 @@
+body.dive{--ink:#dcfbff;--fill:#03192be8;--edge:#95ebfc6e;--gold:#66f2ed;--deep:#031834;--r:8px;--title:"Microsoft YaHei",sans-serif}
+.dive #home:before{content:"";position:absolute;inset:0 -34% 0 0;z-index:-1;background:linear-gradient(88deg,#01091af7,#071631aa 53%,transparent)}
+h1{color:#f0fffd;text-shadow:0 3px 0 #39919b,0 0 4vh #3ddbf673;letter-spacing:.065em}
+.edition{color:#80f7ed;letter-spacing:.32em}
+.chapter{color:#ffe5b0}
+.primary,.stack button:first-child{background:linear-gradient(115deg,#b8fffb,#46e5e8);border-color:#dcfffc;box-shadow:0 0 25px #30c4de45}
+#gate{position:absolute;top:4vh;left:3vw;color:#cdf9ff;text-decoration:none;font-size:clamp(12px,2.15vh,18px)}
+#bridge{position:fixed;inset:0;pointer-events:none;background:linear-gradient(#030b22a6,transparent 25%,transparent 66%,#020a1dbf)}
+#bridge button,#stick{pointer-events:auto;touch-action:none;transform:none}
+#gauge,#task,#instruction{position:absolute;text-shadow:0 1px 6px #00122b}
+#role,#progress{color:#8afef2;letter-spacing:.14em;font-size:clamp(10px,1.75vh,18px)}
+#gauge{top:3.5vh;left:3vw;width:min(36vh,26vw)}
+#depth{font:700 clamp(15px,3.4vh,40px)/1.25 ui-monospace,monospace}
+#power{float:right;line-height:4vh;font-size:clamp(11px,2vh,22px)}
+.meter{height:max(4px,.54vh);background:#a0c0ec50;border-radius:6px;overflow:hidden}
+.meter>div{height:100%;background:#6cf8ed}
+#task{left:30%;top:3.3vh;width:40%;text-align:center}
+#station{font-size:clamp(13px,2.9vh,32px);letter-spacing:.08em;color:#fff0be}
+#instruction{left:50%;transform:translateX(-50%);bottom:5vh;text-align:center;width:42vw;padding:1.5vh 2vw;font-size:clamp(12px,2.22vh,23px);background:linear-gradient(90deg,transparent,#030e23d9 21%,#030e23d9 79%,transparent)}
+#instruction .meter{margin:1.4vh auto 0;width:62%}
+#work{background:#ffdc7b;width:0}
+#driver,#engineer{position:absolute;bottom:max(3.6vh,env(safe-area-inset-bottom));display:flex;align-items:center;gap:1.3vh}
+#driver{left:max(3vw,env(safe-area-inset-left));padding-bottom:3vh}
+#driver>small{position:absolute;bottom:-.6vh;left:0;letter-spacing:.07em;font-size:clamp(9px,1.6vh,14px)}
+#engineer{right:max(3vw,env(safe-area-inset-right))}
+#bridge button,#stick{display:grid;place-content:center;text-align:center;border-radius:50%;width:clamp(47px,10vh,96px);aspect-ratio:1;line-height:1.3;white-space:nowrap;padding:0;border:1px solid #84eefebd;background:#03162bb8;box-shadow:0 0 20px #48edff26 inset;font-weight:700}
+#bridge button[data-key="2"]{border-color:#ffd169;color:#ffe3a0;width:clamp(56px,12vh,115px)}
+#bridge button small{font-weight:400;opacity:.82;margin-top:.4vh}
+#bridge button.held{background:#007f8b}
+#bridge button.cool{opacity:.66}
+#stick{position:relative;width:clamp(78px,17vh,162px);font-size:9vh;color:#8fe5f3a1}
+#stick b{position:absolute;width:42%;height:42%;left:29%;top:29%;background:radial-gradient(circle at 36% 24%,#b6fdff,#167694);border-radius:50%;border:2px solid #fff9}
+#toolbar button{background:#06172b96}
+#toast{background:#042235e8;color:#fff1c8;border-radius:6px}
+#panel{background:linear-gradient(145deg,#0e384c,#05172b);box-shadow:inset 0 0 40px #22ccff15,0 20px 60px #0007}
+#full svg{vertical-align:middle}
+@media(max-height:480px){
+ #instruction{width:41vw}
+ #driver,#engineer{gap:1vw}
+ #driver{left:2vw}#engineer{right:2vw}
+ #toolbar{right:2vw;gap:.7vw}
+ #task{width:38%;left:31%}
+}
+@media(max-aspect-ratio:3/2){#instruction{bottom:24vh;width:65vw}#task{width:34%;left:33%}}
+@media(max-width:620px){#toolbar button{width:30px}#instruction{bottom:26vh;width:65vw}}
