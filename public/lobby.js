@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id);
 export function lobby({title,roles,localLabel,subtitle,english,guide,render,localStart,localReset,scene,style}) {
-  const sky=style==='sky';
+  const sky=style==='sky'||style==='island';
   document.body.insertAdjacentHTML('beforeend',`
     <main id="home">
     <div class="edition"><i></i> ${english} <i></i></div>
@@ -115,7 +115,7 @@ export function lobby({title,roles,localLabel,subtitle,english,guide,render,loca
     ws.onopen=()=>{
       clearTimeout(timeout);
       if(invite)token=token||sessionStorage.getItem(style+'-'+invite);
-      ws.send(JSON.stringify(invite?{type:'join',code:invite,token}:{type:'create'}));
+      ws.send(JSON.stringify(invite?{type:'join',code:invite,token}:{type:'create',save:load('online')}));
     };
     ws.onclose=e=>{
       clearTimeout(timeout);if(socket!==ws)return;
@@ -151,9 +151,12 @@ export function lobby({title,roles,localLabel,subtitle,english,guide,render,loca
   $('guide').onclick=()=>guidePage(close);
   $('create').onclick=()=>connect();
   $('join').onclick=()=>join();
+  function load(mode) {
+    try{return JSON.parse(localStorage.getItem('island-'+mode));}catch{return null;}
+  }
   $('local').onclick=()=>{
     mode='local';playing=true;$('home').hidden=true;$('pause').hidden=false;
-    scene(true);localStart();
+    scene(true);localStart(load('local'));
   };
   $('pause').onclick=()=>pause(true);
   $('note').onclick=()=>{

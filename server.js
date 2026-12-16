@@ -74,7 +74,7 @@ export function mount(server, base='/') {
         if(m.type==='create'){
           let code;
           do{code=Array.from({length:5},()=>alphabet[randomInt(alphabet.length)]).join('');}while(rooms.has(code));
-          target={code,peers:[null,null],state:game.make(),started:false,paused:false};
+          target={code,peers:[null,null],state:game.restore(m.save)??game.make(),started:false,paused:false};
           rooms.set(code,target);
         }else if(m.type==='join'){
           target=rooms.get(m.code);
