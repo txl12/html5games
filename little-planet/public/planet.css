@@ -1,0 +1,42 @@
+body.planet{
+  --ink:#fffaec;--fill:#132447ef;--edge:#99ceff55;--gold:#ffbf48;--deep:#462421;--r:2.4vh;
+  --title:"Microsoft YaHei","PingFang SC",sans-serif;
+}
+#home{width:46%;text-shadow:0 3px 17px #020c2b}
+#home:before{content:"";position:absolute;inset:0 -30% 0 -12%;z-index:-1;background:radial-gradient(ellipse at 40% 50%,#0b194bbd,transparent 72%)}
+h1{font-size:min(8.15vw,14.5vh);font-weight:1000;text-shadow:0 .052em #4e74a8,0 .09em #152954,0 1vh 3vh #071132;color:#fff9de;letter-spacing:.015em}
+.edition{color:#92fff0;font-size:min(1.26vw,2.28vh);font-family:Georgia,serif}
+.edition i{mask-image:linear-gradient(90deg,transparent,#fff 52%,transparent)}
+.chapter{color:#ffdea3;font-size:min(1.42vw,2.61vh);margin:2.1vh 0 5.3vh;letter-spacing:.18em}
+#home button:not(#guide),#toolbar button,.stack button{box-shadow:inset 0 1px #ffffff49,0 .39vh #060e3191,0 .6vh 2vh #0001;border-radius:3.6vh}
+.primary,.stack button:first-child{background:linear-gradient(#ffe28d,#ffba3f);border-color:#fff0ac}
+#guide{color:#cbe2ff;opacity:.95;margin-top:1.4vh}
+#slot{margin-top:1.4vh;letter-spacing:.08em;font-size:max(11px,2vh);color:#a7ffea}
+#lobby{font-size:max(12px,2vh);position:fixed;left:3vw;top:3vh;color:var(--ink);text-decoration:none;letter-spacing:.15em}
+#hint,#tip{position:fixed;bottom:2.4vh;left:71%;transform:translateX(-50%);color:#d9fcff;letter-spacing:.13em;font-size:max(11px,1.9vh);pointer-events:none;text-shadow:0 1px 5px #010d39;white-space:nowrap}
+#world{touch-action:none;cursor:grab}
+#world:active{cursor:grabbing}
+#journey{pointer-events:none}
+#task{position:absolute;left:3vw;top:3vh;font-size:clamp(12px,2.42vh,23px);padding:1.6vh 2.3vh;width:max-content;background:linear-gradient(102deg,#0d1d44d4,#0c194b66);border-radius:1.4em;line-height:1.7}
+#task b{color:#ffdf88;letter-spacing:.12em}
+#task p{letter-spacing:.04em}
+progress{appearance:none;display:block;height:.37em;width:100%;margin:.46em 0;border:none;border-radius:2em;overflow:hidden;background:#fff4}
+progress::-webkit-progress-bar{background:#fff1}
+progress::-webkit-progress-value{background:linear-gradient(90deg,#53f5ec,#fdf88c)}
+#tip{left:50%;min-width:20%;text-align:center;padding:.65em 1.3em;border-radius:2em;background:#0d1e49d4;border:1px solid var(--edge);font-size:clamp(12px,2.16vh,22px)}
+#pad>div{position:absolute;bottom:6vh;width:21vh;left:4vw;text-align:center;color:#ffd88b;font-size:max(11px,2vh)}
+#pad>div+div{left:auto;right:4vw;color:#75faff}
+#pad b{font-size:1.12em;letter-spacing:.05em}
+#pad small{display:block;color:#fff;letter-spacing:.1em}
+.stick{width:18vh;height:18vh;border-radius:100%;position:relative;background:radial-gradient(#28437099,#112451cc);color:inherit;border:2px solid currentColor;box-shadow:0 0 0 .42em #6eccff25;margin:2vh auto;pointer-events:auto;touch-action:none}
+.stick:after,.stick:before{position:absolute;content:"";width:84%;height:1px;left:8%;top:50%;background:currentColor;opacity:.45}
+.stick:before{transform:rotate(90deg)}
+.stick i{background:currentColor;position:absolute;inset:29%;border-radius:50%;box-shadow:inset 0 2px #fff7,inset 0 -5px #03172740,0 0 1.6em;display:block;z-index:1}
+#pad .idle{opacity:.76}
+#pad .idle .stick{opacity:.22;pointer-events:none}
+@media(max-height:510px){
+ #home{width:46%}.actions{width:min(34vw,60vh)}
+ #pad>div{bottom:2.6vh;left:4vw}#pad>div+div{right:4vw}
+ #tip{font-size:11px;bottom:1.3vh}#task{font-size:11px}#toolbar button{min-width:32px}
+ h1{font-size:min(7.6vw,14vh)}#home #guide{margin-top:0}#hint{font-size:10px}
+}
