@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id);
-export function lobby({title,roles,localLabel,subtitle,english,guide,render,localStart,localReset,scene,style}) {
+export function lobby({title,roles,localLabel,subtitle,english,guide,render,localStart,localReset,scene,style,saved}) {
   const sky=style==='sky';
   document.body.insertAdjacentHTML('beforeend',`
     <main id="home">
@@ -19,7 +19,7 @@ export function lobby({title,roles,localLabel,subtitle,english,guide,render,loca
   let socket,code,token,seat=0,mode='home',paused=false,playing=false,won=false;
   let reconnect,tries=0,page,toastTimer,audio,track=0,beat=0;
   let muted=localStorage.getItem('mute-'+style)==='1';
-  const scale=sky?[0,4,7,12,14,16,19,21]:[0,3,7,10,12,14,15,19];
+  const scale=[0,4,7,12,14,16,19,21];
   function tone(note=0,length=.32,volume=.09,delay=0){
     if(!audio||muted)return;
     const at=audio.currentTime+delay;
@@ -115,7 +115,7 @@ export function lobby({title,roles,localLabel,subtitle,english,guide,render,loca
     ws.onopen=()=>{
       clearTimeout(timeout);
       if(invite)token=token||sessionStorage.getItem(style+'-'+invite);
-      ws.send(JSON.stringify(invite?{type:'join',code:invite,token}:{type:'create'}));
+      ws.send(JSON.stringify(invite?{type:'join',code:invite,token}:{type:'create',saved:saved()}));
     };
     ws.onclose=e=>{
       clearTimeout(timeout);if(socket!==ws)return;

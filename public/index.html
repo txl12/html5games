@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>双人星球 · Our Little Planet</title>
+  <link rel="stylesheet" href="lobby.css">
+  <link rel="stylesheet" href="planet.css">
+  <link rel="icon" href="icon.svg">
+</head>
+<body class="planet">
+  <canvas id="world"></canvas>
+  <div id="hint">↔　拖动星球，环游一圈</div>
+  <div id="journey" hidden>
+    <div id="task"><b id="site"></b><p id="goal"></p><progress id="bar" max="100"></progress></div>
+    <div id="tip"></div>
+    <div id="pad"></div>
+  </div>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
