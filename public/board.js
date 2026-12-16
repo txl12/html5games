@@ -143,7 +143,7 @@ export function createBoard(canvas,{select,play}){
    pad.stamp=stamp;pad.paint(owner,level,cost);
    if(pad.building)pad.root.remove(pad.building);
    pad.building=owner<0?null:house(pad.root,owner,level);
-   if(pad.building)pad.building.position.set(0,.233,-.4);
+   if(pad.building)pad.building.position.set(0,.233,-.55);
   });
  }
  function frame(ms){
@@ -153,6 +153,8 @@ export function createBoard(canvas,{select,play}){
   hemi.color.setHex(0xfffdfa).lerp(new T.Color(0xabc6ff),night);hemi.intensity=1.69-.64*night;
   sun.color.setHex(0xffefdb).lerp(new T.Color(0x89abff),night);sun.intensity=2.06-.93*night;
   tickCity(t,night);tickSea(t,night);
+  const elevation=min(1,Math.tan(tilt)*.42);
+  for(const pad of pads)if(pad.building)pad.building.scale.set(1,elevation,.81);
   const active=state.phase==='over'?state.ranking[0]:actor(state);
   const tt=motion?(ms-motion.start)*speed/1000:-1;
   rollDice(state.dice,tt);
@@ -188,7 +190,7 @@ export function createBoard(canvas,{select,play}){
   sparks.visible=false;
   if(pop){
    const e=(ms-pop.start)*speed/930;
-   const pad=pads[pop.id];if(pad.building)pad.building.scale.setScalar(e>=1?1:min(1,e*4)+.21*sin(PI*4*e)*(1-e));
+   const pad=pads[pop.id];if(pad.building)pad.building.scale.multiplyScalar(e>=1?1:min(1,e*4)+.21*sin(PI*4*e)*(1-e));
    if(e>=1)pop=null;
    else{
     const [x,z]=at(pop.id);sparks.visible=true;
