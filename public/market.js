@@ -97,7 +97,8 @@ export function tradeQty(s,a,k){
   const emergency=s.phase==='debt'&&a==='divest';
   if(!emergency&&(s.phase!=='roll'||s.used.stock))return 0;
   const p=s.players[s.turn];
-  const cap=a==='invest'?Math.floor(p.cash/s.market.quotes[j].price):p.stocks[j].qty;
+  const h=p.stocks[j];
+  const cap=a==='invest'?Math.min(Math.floor(p.cash/s.market.quotes[j].price),s.timed?Math.max(0,50-h.qty):Infinity):h.qty;
   const qty=[1,3,5,cap][tier];
   return qty<=cap?qty:0;
 }
@@ -143,7 +144,7 @@ export function closeMarket(s,tiles,random,log){
   if(m.round>=s.round)return;
   const spotlight=random(s,companies.length),news=random(s,6),shock=(news<3?1:-1)*(8+random(s,5));
   const headline=dispatches[spotlight][news],payer=companies[(s.round-1)%4];
-  const festival=s.round%5===0&&s.round<s.rounds;
+  const festival=s.round%5===0&&(s.timed?s.remainingMs>0:s.round<s.rounds);
   m.round=s.round;
   for(const c of companies){
     const q=m.quotes[c.id],levels=districtLevels(s,tiles,c),growth=levels-q.levels;
@@ -152,11 +153,12 @@ export function closeMarket(s,tiles,random,log){
     // development also supports a higher long-term price and larger dividends.
     const development=Math.max(-12,Math.min(12,growth*4));
     const demand=random(s,c.volatility*2+1)-c.volatility;
-    const fair=c.base*(1+levels*.035);
+    const scale=tiles.length===56?.5:1;
+    const fair=c.base*(1+levels*scale*.035);
     const correction=(fair-q.price)*.14;
     const move=development+demand+(related?shock:0);
     q.prev=q.price;q.levels=levels;
-    q.dividend=c===payer?c.yieldBase+Math.floor(levels/(c.id===3?3:5)):0;
+    q.dividend=c===payer?c.yieldBase+Math.floor(levels*scale/(c.id===3?3:5)):0;
     // Ex-dividend pricing prevents obtaining guaranteed profit by buying just
     // before a payout. Integer floors keep shares affordable and nonzero.
     const adjusted=q.prev*(1+move/100)+correction-q.dividend;
@@ -198,14 +200,14 @@ export function marketBot(s,opts,reserve){
     sell.sort((a,b)=>proceeds(a)-proceeds(b));
     return sell.find(o=>proceeds(o)+p.cash>=reserve+300)||sell.at(-1);
   }
-  if(s.round===s.rounds||(s.round+i-1)%(easy?5:hard?3:4))return;
+  if((s.timed?s.remainingMs<=0:s.round>=s.rounds)||(s.round+i-1)%(easy?5:hard?3:4))return;
   const holdings=stockValue(s,i);
   const budget=Math.min(p.cash-reserve-400,(p.cash+holdings)*(easy?.14:hard?.32:.23)-holdings);
   if(budget<=0)return;
   const score=c=>{
     if(easy)return c.id===2?1:0;
     const q=s.market.quotes[c.id];
-    const discount=(c.base*(1+q.levels*.035)-q.price)/q.price;
+    const discount=(c.base*(1+q.levels*(s.lots.length===56?.5:1)*.035)-q.price)/q.price;
     const diversity=1/(p.stocks[c.id].qty+1);
     const payout=(s.round-1)%4===c.id?.06:0;
     return diversity*.12+payout+(hard?discount:discount*.5)+q.levels*.012;

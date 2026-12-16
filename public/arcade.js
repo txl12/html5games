@@ -9,7 +9,8 @@ const mark=q=>q.price===q.prev?'even':q.price>q.prev?'up':'down';
 export const art=n=>'<i class="illustration" aria-hidden="true" style="--ix:'+n%4*100/3+'%;--iy:'+Math.floor(n/4)*100/3+'%"></i>';
 const logos=[0,11,1,2],prizeArts=[7,0,8,2,7,11,1,14];
 function line(q,m){
- const a=q.history,lo=Math.min(...a),hi=Math.max(...a),span=Math.max(hi-lo,5);
+ // Keep chart markers readable in a long match. Full prices remain in the ledger.
+ const a=q.history.slice(-33),start=m.opened+q.history.length-a.length,lo=Math.min(...a),hi=Math.max(...a),span=Math.max(hi-lo,5);
  const floor=lo-Math.ceil(span*.16),ceiling=hi+Math.ceil(span*.16);
  const X=k=>41+(a.length>1?410*k/(a.length-1):205),Y=v=>14+108*(ceiling-v)/(ceiling-floor);
  const points=a.map((price,k)=>X(k)+','+Y(price)).join(' ');
@@ -20,8 +21,8 @@ function line(q,m){
   '<defs><linearGradient id="area" x1="0%" x2="0%" y1="0%" y2="100%"><stop stop-color="'+color+'" stop-opacity=".38"/><stop offset="1" stop-color="'+color+'" stop-opacity=".01"/></linearGradient></defs>'+
   guides+(a.length===1?'<path d="M40 68H450" stroke="'+color+'" stroke-dasharray="4 5"/><text x="244" y="48" text-anchor="middle" fill="#fff6de">首轮结束后公布收盘价</text>':
   '<polygon points="41,124 '+points+' 451,124" fill="url(#area)"/><polyline fill="none" points="'+points+'" stroke-width="3.2" stroke-linejoin="round" stroke="'+color+'"/>')+
-  a.map((v,k)=>'<circle cx="'+X(k)+'" cy="'+Y(v)+'" r="'+(k===a.length-1?5:2.8)+'" fill="'+color+'"><title>'+((k+m.opened)?'第 '+(k+m.opened)+' 轮':'挂牌')+' · '+v+'</title></circle>').join('')+
-  '<text x="41" y="145">'+(m.opened?'第 '+m.opened+' 轮':'挂牌')+'</text><text x="451" y="145" text-anchor="end">'+(m.round?'第 '+m.round+' 轮':'今日开市')+'</text></svg>';
+  a.map((v,k)=>'<circle cx="'+X(k)+'" cy="'+Y(v)+'" r="'+(k===a.length-1?5:2.8)+'" fill="'+color+'"><title>'+((k+start)?'第 '+(k+start)+' 轮':'挂牌')+' · '+v+'</title></circle>').join('')+
+  '<text x="41" y="145">'+(start?'第 '+start+' 轮':'挂牌')+'</text><text x="451" y="145" text-anchor="end">'+(m.round?'第 '+m.round+' 轮':'今日开市')+'</text></svg>';
 }
 function wheelGraphic(){
  const palette=['#bd4729','#156978','#8750aa','#1679a7','#d48015','#ad3862','#33875c','#2e4c98'];
@@ -72,7 +73,7 @@ export function createArcade({state,player,mode,panel,close,mine,act,play,toast}
   const k=selected*10+qty,deal=deals.find(v=>v.k===k);
   const amount=deal?tradeQty(s,side,k):0;
   const total=amount*q.price,delta=h.qty*q.price-h.cost;
-  const reason=emergency?'资金缺口 '+cash(Math.max(0,s.debt.amount-p.cash))+'，可分笔卖出持股。':!can?'请在自己行动时交易。':s.phase!=='roll'?'仅在掷骰前或需要偿债时交易。':s.used.stock?'本回合已交易，下回合可再次买卖。':!deal?(sell?'可卖股数不足。':'可用现金不足。'):'成交后剩余现金 '+cash(p.cash+(sell?total:-total));
+  const reason=emergency?'资金缺口 '+cash(Math.max(0,s.debt.amount-p.cash))+'，可分笔卖出持股。':!can?'请在自己行动时交易。':s.phase!=='roll'?'仅在掷骰前或需要偿债时交易。':s.used.stock?'本回合已交易，下回合可再次买卖。':!deal?(sell?'可卖股数不足。':s.timed&&h.qty>=50?'已达 50 股限购。':'可用现金或可买股数不足。'):'成交后剩余现金 '+cash(p.cash+(sell?total:-total));
   const tabs=companies.map((v,j)=>{
    const f=m.quotes[j];return '<button class="symbol '+mark(f)+'" data-company="'+j+'" aria-pressed="'+(j===selected)+'">'+art(logos[j])+'<strong>'+v.name+'</strong><span>'+f.price+' <em>'+pct(f)+'</em></span></button>';
   }).join('');
@@ -86,7 +87,7 @@ export function createArcade({state,player,mode,panel,close,mine,act,play,toast}
     '<div class="position"><span>持有 '+h.qty+' 股　均价 '+avg+'</span><b class="'+(delta<0?'down':delta?'up':'even')+'">浮动盈亏 '+sign(delta)+'</b></div>'+
     '<div class="sides"><button id="sideBuy" aria-pressed="'+(!sell)+'" '+(emergency?'disabled':'')+'>买入</button><button id="sideSell" aria-pressed="'+sell+'">卖出</button></div>'+
     '<div class="sizes">'+count+'</div><button id="order" class="gold" '+(deal?'':'disabled')+'>'+(sell?'卖出':'买入')+(deal?' '+amount+' 股　·　'+cash(total)+' 金币':'')+'</button>'+
-    '<p class="orderHint">'+reason+'</p></section></div><div class="exchangeFoot"><span>掷骰前限一笔，持仓按收盘价计入净值。仅使用局内金币。</span><button id="returnBoard">返回棋盘</button></div>';
+    '<p class="orderHint">'+reason+'</p></section></div><div class="exchangeFoot"><span>掷骰前限一笔，'+(s.timed?'每家公司最多买到 50 股。':'持仓按收盘价计入净值。')+'仅使用局内金币。</span><button id="returnBoard">返回棋盘</button></div>';
   $('exchange').querySelectorAll('[data-company]').forEach(b=>b.onclick=()=>{selected=+b.dataset.company;qty=0;drawMarket();});
   $('exchange').querySelectorAll('[data-qty]').forEach(b=>b.onclick=()=>{qty=+b.dataset.qty;drawMarket();});
   $('sideSell').onclick=()=>{side='divest';qty=0;drawMarket();};
@@ -103,7 +104,7 @@ export function createArcade({state,player,mode,panel,close,mine,act,play,toast}
   pending=false;running=false;spinId++;
   panel('carnival','海港嘉年华','<div class="fairBody">'+wheelGraphic()+
    '<section class="ticketBooth"><div class="ticketCount"></div><div id="prizeText" aria-live="polite"></div><button id="spin" class="gold"></button>'+
-   '<p>开局、经过起航港和每 5 轮庆典各得一张券。掷骰前每轮可抽一次。</p>'+
+   '<p>开局、经过起航港和每 5 轮庆典各得一张券。'+(state().lots.length===56?'半程补给送 1 张，券亭送 2 张。':'')+'掷骰前每轮可抽一次。</p>'+
    '<details><summary>八种奖品 · 每种概率 12.5%</summary>'+prizes.map(p=>'<p>'+p.name+'　'+p.desc+'</p>').join('')+'</details>'+
    '<button id="carnivalExit">返回棋盘</button></section></div>',[],'FORTUNE BAY　 /　 CARNIVAL');
   $('spin').onclick=()=>{
