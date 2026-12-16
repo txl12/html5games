@@ -19,6 +19,17 @@ function land(s,id){
   assert.equal(p.pos,id);
 }
 
+test('each completed round has one balance sample, including the final result',()=>{
+  const s=game(1,{rounds:12});
+  assert.deepEqual(s.history,[[1800]]);
+  for(let turn=0;turn<100&&s.phase!=='over';turn++){
+    assert.ok(apply(s,actor(s),botMove(s)));
+  }
+  assert.equal(s.phase,'over');
+  assert.equal(s.history.length,13);
+  assert.equal(s.history.at(-1)[0],worth(s,0));
+});
+
 test('32 spaces, one to six seats, exact two-dice movement and one-use pilot cards',()=>{
   assert.equal(tiles.length,32);
   assert.equal(tiles.filter(t=>t.kind==='land').length,20);
