@@ -53,8 +53,8 @@ aside>*{flex:none;min-width:0}
 #dock .illustration{width:clamp(34px,2.73vw,50px)}
 #dock #wheel.available{border-color:#ffdb85;background:linear-gradient(#76602e,#54342b);box-shadow:0 0 12px #efaa5538}
 #wheel:not([data-tickets="0"]):after,#bag:not([data-count="0"]):after{position:absolute;right:-.28em;top:-.34em;border:1px solid #ffe4a7;border-radius:1em;background:linear-gradient(#f66945,#c33924);font-size:.88em;line-height:1.4;min-width:1.4em;color:#fff;font-weight:800;box-shadow:0 1px 4px #04182c96}
-#wheel:after{content:attr(data-tickets)}
-#bag:after{content:attr(data-count)}
+#wheel:not([data-tickets="0"]):after{content:attr(data-tickets)}
+#bag:not([data-count="0"]):after{content:attr(data-count)}
 .panel{background:radial-gradient(ellipse 80% 100% at 86% 0,#40a68d24,transparent),linear-gradient(138deg,#144e5c,#072c40 45%,#052338);border-color:#ecbe6f;box-shadow:inset 0 0 0 3px #07253288,inset 0 0 0 4px #f3c6743d,0 18px 76px #00101eaf}
 .panel h2{font-family:'Songti SC','SimSun',serif;font-weight:900;text-shadow:0 2px #78522c}
 .standings summary{cursor:pointer;list-style:none}
