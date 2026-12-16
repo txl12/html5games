@@ -8,7 +8,7 @@
 
 | 游戏 | 入口 | 玩法 | 独立分支 |
 | --- | --- | --- | --- |
-| [金湾商会](fortune-bay/README.md) | /bay/ | 1 至 6 人的海港地产游戏，可独自挑战、同机轮流玩或联机，可选机器人 | [codex/fortune-bay](https://github.com/txl12/html5games/tree/codex/fortune-bay) |
+| [金湾商会](fortune-bay/README.md) | /bay/ | 1 至 6 人海港地产游戏，含股市、抽奖与每日挑战，可同机或联机，可选机器人 | [codex/fortune-bay](https://github.com/txl12/html5games/tree/codex/fortune-bay) |
 | [云海彼端](beyond-clouds/README.md) | /clouds/ | 在 15 座浮岛之间远航，修复风塔，参加飞行试炼，布置飞空艇 | [codex/beyond-clouds](https://github.com/txl12/html5games/tree/codex/beyond-clouds) |
 | [深渊同行](into-the-deep/README.md) | /deep/ | 蓝鲸遗音，驾驶员与工程师回收沉船档案并返航 | [codex/into-the-deep](https://github.com/txl12/html5games/tree/codex/into-the-deep) |
 | [荒岛余生](lost-together/README.md) | /island/ | 珊瑚湾，一起搭建营地、钓鱼、造筏离岛 | [codex/lost-together](https://github.com/txl12/html5games/tree/codex/lost-together) |
