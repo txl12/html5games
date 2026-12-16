@@ -3,10 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "workspaces": ["two-timelines","tethered"],
+  "workspaces": ["two-timelines","tethered","into-the-deep","lost-together","midnight-museum","little-planet"],
   "scripts": {
     "start": "node hub.js",
-    "test": "npm test --workspaces"
+    "test": "node --test test/hub.test.js && npm test --workspaces"
   },
   "engines": {"node": ">=20"}
 }

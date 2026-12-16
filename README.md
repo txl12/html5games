@@ -1,18 +1,25 @@
 # 双人放映厅
 
-两款独立的中文 H5 双人合作游戏。打开主页选择游戏，可以在两台设备上用五位房间码联机，也能在一台设备上同屏玩。手机请横屏。所有场景和声音在浏览器中实时生成。
+六款独立的中文 H5 双人游戏。打开主页选择同一款游戏，一人建房，另一人在自己的设备输入五位房间码。也能在一台设备上同屏玩。手机请横屏。所有场景和声音在浏览器中实时生成。
 
 | 游戏 | 入口 | 玩法 | 独立分支 |
 | --- | --- | --- | --- |
+| [深渊同行](into-the-deep/README.md) | /deep/ | 蓝鲸遗音，驾驶员与工程师回收沉船档案并返航 | [codex/into-the-deep](https://github.com/txl12/html5games/tree/codex/into-the-deep) |
+| [荒岛余生](lost-together/README.md) | /island/ | 珊瑚湾，一起搭建营地、钓鱼、造筏离岛 | [codex/lost-together](https://github.com/txl12/html5games/tree/codex/lost-together) |
+| [午夜博物馆](midnight-museum/README.md) | /museum/ | 月下珍藏，怪盗和馆长交换身份进行八轮对决 | [codex/midnight-museum](https://github.com/txl12/html5games/tree/codex/midnight-museum) |
+| [双人星球](little-planet/README.md) | /planet/ | 苏醒的群岛，收集日光与月露，共同建设五座小岛 | [codex/little-planet](https://github.com/txl12/html5games/tree/codex/little-planet) |
 | [双生纪元](two-timelines/README.md) | /timelines/ | 落星天文台，两人相隔一百年，互通线索修复三台仪器 | [codex/two-timelines](https://github.com/txl12/html5games/tree/codex/two-timelines) |
 | [极限搭档](tethered/README.md) | /tethered/ | 风车群岛，两人共用一条绳索，穿越 13 座浮岛 | [codex/tethered](https://github.com/txl12/html5games/tree/codex/tethered) |
 
-[![双生纪元](portal/timelines.jpg)](two-timelines/README.md)
-[![极限搭档](portal/tethered.jpg)](tethered/README.md)
+| 深渊同行 | 荒岛余生 | 午夜博物馆 |
+| --- | --- | --- |
+| ![深渊同行](portal/deep.jpg) | ![荒岛余生](portal/island.jpg) | ![午夜博物馆](portal/museum.jpg) |
+| 双人星球 | 双生纪元 | 极限搭档 |
+| ![双人星球](portal/planet.jpg) | ![双生纪元](portal/timelines.jpg) | ![极限搭档](portal/tethered.jpg) |
 
 ## Ubuntu、WSL 和云端开发
 
-main 已包含两个游戏的完整源码。在 Node.js 20 以上版本中运行以下命令。实际测试环境为 Ubuntu 24.04、Node.js 22 和 24。
+main 已包含六款游戏的完整源码。在 Node.js 20 以上版本中运行以下命令。实际测试环境为 Ubuntu 24.04、Node.js 22 和 24。
 
     npm ci
     npm test
@@ -32,15 +39,19 @@ main 已包含两个游戏的完整源码。在 Node.js 20 以上版本中运行
     sudo systemctl enable --now html5games
     sudo systemctl status html5games
 
-示例用一个独立动态账号监听 TCP 80，需保证该端口空闲且云端安全组允许用户访问。生产环境如有域名和证书，建议让反向代理处理 HTTPS，服务绑定本地高端口，同时保留 /timelines/ws 与 /tethered/ws 的 WebSocket Upgrade 以及完整路径。
+示例用一个独立动态账号监听 TCP 80，需保证该端口空闲且云端安全组允许用户访问。生产环境如有域名和证书，建议让反向代理处理 HTTPS，服务绑定本地高端口，同时保留各游戏入口下 ws 的 WebSocket Upgrade 以及完整路径，如 /deep/ws。
 
-房间及游戏状态仅在单进程内维护。重启会清空在线房间。请在无活动对局时更新服务。不存在账号注册、用户资料收集或持久消息存储。
+房间仅在单进程内维护。重启会清空在线房间。请在无活动对局时更新服务。《荒岛余生》和《双人星球》的存档保存在同屏设备或联机房主的浏览器中。清除浏览器站点数据将丢失本地存档。
 
 ## 分支同步
 
-main 用 Git subtree 集成两款独立游戏。游戏分支更新后，在工作区干净的 main 执行相应命令，同步后重新运行测试。
+main 用 Git subtree 集成六款独立游戏。游戏分支更新后，在工作区干净的 main 执行相应命令，同步后重新运行测试。
 
     git subtree pull --prefix=two-timelines origin codex/two-timelines
     git subtree pull --prefix=tethered origin codex/tethered
+    git subtree pull --prefix=into-the-deep origin codex/into-the-deep
+    git subtree pull --prefix=lost-together origin codex/lost-together
+    git subtree pull --prefix=midnight-museum origin codex/midnight-museum
+    git subtree pull --prefix=little-planet origin codex/little-planet
 
 若直接在 main 的游戏目录中开发，可用 git subtree split 分离对应目录的变更，核对后向对应游戏分支推送。

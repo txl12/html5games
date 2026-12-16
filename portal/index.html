@@ -1,26 +1,84 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>双人放映厅 · 两人一起玩</title><link rel="icon" href="data:,">
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101323">
+<title>双人放映厅 · 两人一起玩</title>
+<link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at top left,#24314a,transparent 66%),#0d101b;color:#f8f1e2;font-family:"Microsoft YaHei",sans-serif}
-main{width:min(1160px,90vw);padding:7vh 0}
-header,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
-header{margin-bottom:4vh}h1{font-size:clamp(27px,4vw,51px);margin:0;letter-spacing:.05em}small{color:#c0c9d9;font-size:14px}
-section{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-a{color:inherit;position:relative;text-decoration:none;border-radius:22px;border:1px solid #ffffff26;background:#ffffff08;overflow:hidden;transition:transform .25s}
-a:hover{transform:translateY(-5px);border-color:#fff9}
-img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
-article{padding:24px 5% 28px}h2{margin:0 0 9px;font-size:clamp(22px,2.4vw,33px)}
-b{float:right;background:#ffde96;color:#21172d;line-height:40px;text-align:center;width:40px;border-radius:50%}
-a+a b{background:#91dfff}
-footer{margin-top:4vh;border-top:1px solid #ffffff1a;padding-top:20px}
-@media(max-width:780px){section{grid-template-columns:1fr}main{padding:32px 0}header{margin-bottom:24px}small{font-size:13px}}
-</style></head><body><main>
-<header><h1>双人放映厅</h1><small>选一个故事，和搭档一起出发。</small></header>
-<section>
-<a href="/timelines/"><img src="timelines.jpg" alt="夜幕下的落星天文台"><article><b>→</b><h2>双生纪元</h2><small>落星天文台　·　跨越百年的双人解谜</small></article></a>
-<a href="/tethered/"><img src="tethered.jpg" alt="云海中的两位登山家"><article><b>→</b><h2>极限搭档</h2><small>风车群岛　·　绳索合作跳跃</small></article></a>
+html{color-scheme:dark;background:#0b0e1a}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 0% 0%,#203451,transparent 55%),radial-gradient(ellipse at 100% 88%,#251d3c,transparent 52%);color:#f9f5eb;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+main{width:min(1210px,90vw);margin:auto;padding:clamp(25px,5vh,68px) 0}
+header,footer,.bar,.label{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:clamp(20px,3.6vh,40px)}
+h1{font-size:clamp(30px,3.2vw,48px);line-height:1.2;letter-spacing:.045em;margin:0}
+header p{font-size:clamp(13px,1.2vw,16px);margin:11px 0 0;color:#c0cce0}
+small{font-size:13px;color:#a7b5ce}
+.logo{color:#ffe3aa;flex:none;width:47px;height:47px}
+.brand{display:flex;align-items:center;gap:17px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(15px,1.75vw,25px)}
+a{display:block;text-decoration:none;color:inherit;overflow:hidden;position:relative;border-radius:19px;background:#181e2f;border:1px solid #ffffff21;box-shadow:0 9px 22px #06081730;transition:transform .24s,border-color .24s}
+figure{margin:0;position:relative;overflow:hidden}
+img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .55s}
+figure:after{content:"";position:absolute;inset:0;background:linear-gradient(155deg,#12172e42,transparent 35%)}
+.label{position:absolute;top:13px;left:13px;letter-spacing:.06em;font-size:12px;font-weight:600;background:#0f1628d9;color:#fff;border:1px solid #ffffff36;border-radius:2em;padding:5px 12px;z-index:1}
+.label:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.bar{padding:clamp(14px,1.48vw,23px) clamp(14px,1.55vw,24px)}
+h2{font-size:clamp(21px,1.75vw,27px);line-height:1.34;letter-spacing:.05em;margin:0 0 5px}
+.bar p{margin:0;color:#bec9db;font-size:clamp(12px,1.04vw,15px);line-height:1.55}
+.go{width:36px;height:36px;flex:none;display:grid;place-items:center;background:#ffffff0a;border-radius:50%;color:var(--accent);border:1px solid #ffffff2e;transition:background .24s,color .24s}
+.go svg{width:19px}
+a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+@media(hover:hover){a:hover{transform:translateY(-4px);border-color:var(--accent)}a:hover img{transform:scale(1.04)}a:hover .go{background:var(--accent);color:#172238}}
+footer{border-top:1px solid #ffffff1f;padding-top:18px;margin-top:30px;flex-wrap:wrap}
+@media(max-width:1030px){.grid{grid-template-columns:1fr 1fr}.brand{gap:10px}.logo{width:38px}.bar p{font-size:14px}}
+@media(max-width:640px){.grid{grid-template-columns:1fr}header small,.logo{display:none}header p{line-height:1.7}.bar{padding:17px 19px}footer{margin-top:22px}}
+@media(prefers-reduced-motion:reduce){a,img{transition:none}}
+</style>
+</head><body><main>
+<header><div>
+<div class="brand">
+<svg class="logo" viewBox="0 0 48 48" stroke="currentColor" fill="none" stroke-width="3.4" stroke-linecap="round" aria-hidden="true">
+<rect x="3" y="11" width="36" height="29" rx="7" transform="rotate(-12 21 25)"/>
+<rect x="9" y="10" width="36" height="29" rx="7" fill="#1e304b" transform="rotate(9 27 24)"/>
+<path d="M18 23v4m17-4v4" stroke-width="4.5"/><path d="M24 28q3 3 6 0" stroke-width="2.2"/>
+</svg>
+<h1>双人放映厅</h1></div>
+<p>选一款游戏，一人创建房间，另一人输入五位房间码。</p></div>
+<small>双人联机　 /　 同屏游玩</small></header>
+<section class="grid" aria-label="选择游戏">
+<a href="/deep/" style="--accent:#69e9e1">
+<figure><img src="deep.jpg" alt=""><span class="label">深海探险</span></figure>
+<div class="bar"><div><h2>深渊同行</h2><p>分工驾驶潜艇，找回沉船档案</p></div>
+<span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.2" aria-hidden="true"><path d="M3 12H21 M14 5L21 12L14 19"/></svg></span>
+</div></a>
+<a href="/island/" style="--accent:#ffcc73">
+<figure><img src="island.jpg" alt=""><span class="label">生存建造</span></figure>
+<div class="bar"><div><h2>荒岛余生</h2><p>采集、钓鱼，造一艘离岛的木筏</p></div>
+<span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.2" aria-hidden="true"><path d="M3 12H21 M14 5L21 12L14 19"/></svg></span>
+</div></a>
+<a href="/museum/" style="--accent:#ffa39e">
+<figure><img src="museum.jpg" alt=""><span class="label">1 对 1</span></figure>
+<div class="bar"><div><h2>午夜博物馆</h2><p>交换怪盗和馆长的身份，猜对方去哪</p></div>
+<span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.2" aria-hidden="true"><path d="M3 12H21 M14 5L21 12L14 19"/></svg></span>
+</div></a>
+<a href="/planet/" style="--accent:#8ad7ff">
+<figure><img src="planet.jpg" alt=""><span class="label">休闲养成</span></figure>
+<div class="bar"><div><h2>双人星球</h2><p>用日光与月露，唤醒五座小岛</p></div>
+<span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.2" aria-hidden="true"><path d="M3 12H21 M14 5L21 12L14 19"/></svg></span>
+</div></a>
+<a href="/timelines/" style="--accent:#e5b7ff">
+<figure><img src="timelines.jpg" alt=""><span class="label">时空解谜</span></figure>
+<div class="bar"><div><h2>双生纪元</h2><p>相隔一百年，一起修好天文台</p></div>
+<span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.2" aria-hidden="true"><path d="M3 12H21 M14 5L21 12L14 19"/></svg></span>
+</div></a>
+<a href="/tethered/" style="--accent:#bcf591">
+<figure><img src="tethered.jpg" alt=""><span class="label">合作闯关</span></figure>
+<div class="bar"><div><h2>极限搭档</h2><p>拉紧绳索，越过十三座浮岛</p></div>
+<span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.2" aria-hidden="true"><path d="M3 12H21 M14 5L21 12L14 19"/></svg></span>
+</div></a>
 </section>
-<footer><small>两台设备用房间码联机，也可以共用一台电脑。</small><small>手机请横屏游玩</small></footer>
+<footer><small>共用一台设备时，选择「同屏双人」或「同屏轮流玩」。</small><small>手机请横屏游玩</small></footer>
 </main></body></html>
