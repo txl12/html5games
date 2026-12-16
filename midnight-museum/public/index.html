@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#141428">
+<title>午夜博物馆 · 月下珍藏</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="lobby.css"><link rel="stylesheet" href="game.css">
+</head><body class="stars">
+<canvas id="world"></canvas>
+<div id="journey" hidden>
+  <header><div id="score"></div><div id="round"></div></header>
+  <div id="halls"></div>
+  <footer><div id="brief"></div>
+    <button id="power" aria-pressed="false"></button>
+    <button id="commit" class="primary"></button>
+  </footer>
+  <div id="curtain" hidden><article><small>AFTER HOURS　 /　 交接</small><h2 id="pass"></h2>
+    <p>请上一位玩家移开视线</p><button id="ready" class="primary">查看展厅</button></article></div>
+</div>
+<script type="module" src="main.js"></script></body></html>
