@@ -1,0 +1,44 @@
+#journey{background:linear-gradient(#060d23ac,transparent 22%,transparent 75%,#080b1fed)}
+#year{position:absolute;top:2vh;left:4vw;font:normal 6.6vh Georgia;color:#fff0cc;text-shadow:0 2px 9px #000;z-index:2;pointer-events:none}
+#year small{font:500 2.2vh var(--title)}
+#swap{position:absolute;top:3vh;left:50%;transform:translateX(-50%);z-index:2;padding:.45em 1.3em}
+#spot{position:absolute;display:grid;transform:translate(-50%,-20%);place-items:center;background:none;border:0;gap:1.8vh}
+#spot em{display:block;width:4vh;height:4vh;transform:rotate(45deg);background:#ffeeac;border:.75vh double #91643a;box-shadow:0 0 0 3px #fff4cf,0 0 38px 18px #ffe69f9e;animation:float 2s ease-in-out infinite}
+#spot b{background:#151322ef;border:1px solid #ffcc81;padding:.4em 1.2em;white-space:nowrap}
+@keyframes float{50%{transform:translateY(-8px) rotate(45deg);filter:brightness(1.3)}}
+#story{position:absolute;bottom:4vh;left:10%;width:80%;font:500 clamp(13px,2.6vh,27px)/1.6 var(--title);text-align:center;letter-spacing:.08em;color:#fff2d8;text-shadow:0 2px 4px black;pointer-events:none}
+#desk{position:absolute;inset:0;background:#070c1c91;display:grid;place-items:center;backdrop-filter:blur(5px)}
+#apparatus{position:relative;margin-top:9vh;width:min(80vw,90vh);padding:3.4vh 5.6vh 3.7vh;background:radial-gradient(at 50% 0,#293654,#121726 72%);outline:1px solid #ffcc8270;outline-offset:-.8vh;border:1px solid var(--edge);box-shadow:0 3vh 10vh #080e22b8;text-align:center;animation:appear .25s ease-out}
+#apparatus h2{margin-bottom:1.4vh}
+#apparatus h2 small{font:italic 2.3vh Georgia}
+#apparatus p{color:#fff0d7;font-size:clamp(12px,2.15vh,24px);line-height:1.65;letter-spacing:.045em}
+#close{position:absolute;right:2vh;top:1.4vh;border:0;font:4vh Georgia;background:none;padding:0 1vh}
+fieldset{margin:2.5vh 0;padding:0;border:none}
+fieldset:disabled button{opacity:.75}
+.paper,.target{color:#39281c;background:linear-gradient(90deg,#d1ab71,#fff1c6 22%,#ffe3aa 74%,#d1ab71);padding:1.1vh 0;box-shadow:0 6px 18px #090a1688;font-weight:700;letter-spacing:.05em}
+.paper b{display:inline-block;font:bold 4vh/1.25 monospace;width:19%;letter-spacing:.08em}
+.letters{font:700 4.2vh/2 var(--title)}
+.keys,.dials,footer{display:flex;justify-content:space-between;align-items:center}
+.keys button{font:600 3.6vh var(--title);width:18%;padding:1.3vh 0;background:linear-gradient(#544032,#2f2021);border:3px double #efc281}
+.keys small{display:block;font:bold 2.6vh monospace;margin-top:.45vh}
+.target b{font:700 4vh Georgia;vertical-align:middle}
+.dials{justify-content:space-evenly;margin-top:3vh}
+.face{display:grid;place-items:center;width:17vh;aspect-ratio:1;border:4px double currentColor;background:repeating-conic-gradient(#f5d178 0deg 2deg,#261d23 2deg 45deg);border-radius:50%;position:relative;box-shadow:0 4px 18px #0008}
+.face b{display:grid;place-items:center;width:80%;height:80%;border-radius:50%;background:radial-gradient(#224969,#0d1c35);font:4.8vh Georgia}
+.face i{position:absolute;inset:0;transform:rotate(var(--a))}
+.face i:before{content:'◆';position:absolute;top:-1vh;left:50%;transform:translateX(-50%);font-size:3vh;color:#8bfffa;text-shadow:0 0 9px #91f7ff}
+.dials button{padding:0 1.9vh;font-size:3.5vh;margin:1.5vh .4vh 0}
+footer{padding-top:1.6vh;border-top:1px solid #ffeec036}
+footer button{padding:.57em 1.6em}
+.beam{width:52vh;aspect-ratio:1.5;margin:auto;position:relative;background-color:#0a1124;background-image:linear-gradient(#dfbb8b30 1px,transparent 1px),linear-gradient(90deg,#dfbb8b30 1px,transparent 1px);background-size:calc(100% / 6) 25%;border:1px solid #e5b67060}
+.beam svg{width:100%;height:100%;fill:none;stroke:#ffe5a2;stroke-width:5;filter:drop-shadow(0 0 6px #ffa64e)}
+.source,.sink{position:absolute;transform:translate(-50%,-50%);font-size:5vh;line-height:1}
+.source{top:62.5%;left:0}.sink{top:37.5%;left:100%;color:#4f7795}
+.lit .sink{color:white;text-shadow:0 0 18px #5df0ff}
+.glass{position:absolute;transform:translate(-50%,-50%)!important;width:12%;aspect-ratio:1;padding:0;border:2px solid #ffca6e;background:#54372899}
+.glass.g1{border-color:#62e7ff;color:#62e7ff;background:#15374c99;border-radius:50%}
+.glass i{display:block;background:currentColor;width:100%;height:.6vh}
+.glass:disabled{opacity:.88}
+@media(max-height:500px){#apparatus{width:75vw}#year small{display:none}#swap{font-size:11px}#apparatus p{line-height:1.3}#story{width:90%;left:5%}}
+.face{margin-inline:auto}
+@media(max-height:500px){.dials button{min-width:38px;min-height:32px}.glass:after{content:"";position:absolute;inset:-5px}#close{min-width:32px;min-height:32px}}
