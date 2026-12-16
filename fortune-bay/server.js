@@ -39,6 +39,14 @@ async function serve(req,res,base){
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const key=()=>randomBytes(24).toString('base64url');
 const code=()=>Array.from({length:5},()=>alphabet[randomInt(alphabet.length)]).join('');
+// Monotonic deadlines live only in memory. SQLite stores intervals, so a
+// clock adjustment or an empty room cannot spend any of the next session.
+const now=()=>Math.floor(performance.now());
+const closingMs=12000;
+function updateClock(r,t=now()){
+ const s=r.state;
+ if(s?.timed&&s.phase!=='over'&&r.deadline!=null)s.remainingMs=Math.max(0,r.deadline-t);
+}
 function disk(folder){
  const {DatabaseSync}=createRequire(import.meta.url)('node:sqlite');
  if(folder!==':memory:')mkdirSync(folder,{recursive:true,mode:0o700});
@@ -48,7 +56,10 @@ function disk(folder){
  const up=db.prepare('INSERT OR REPLACE INTO matches VALUES(?,?,?)'),get=db.prepare('SELECT body FROM matches WHERE code=?');
  const cutoff=()=>Date.now()-7*86400000;
  del.run(cutoff());
- return {save(r){up.run(r.code,Date.now(),JSON.stringify({code:r.code,names:r.names,keys:r.keys,config:r.config,state:r.state,rev:r.rev}));},
+ return {save(r){
+   const closingLeft=r.finalUntil==null?undefined:Math.max(0,r.finalUntil-now());
+   up.run(r.code,Date.now(),JSON.stringify({code:r.code,names:r.names,keys:r.keys,config:r.config,state:r.state,rev:r.rev,closingLeft}));
+  },
   load(c){const row=get.get(c);return row?JSON.parse(row.body):null;},tidy(){del.run(cutoff());},close(){db.close();}};
 }
 export function mount(server,base='/',folder=process.env.BAY_DATA_DIR||process.env.STATE_DIRECTORY||join(process.cwd(),'bay-data')){
@@ -70,31 +81,70 @@ export function mount(server,base='/',folder=process.env.BAY_DATA_DIR||process.e
  const emit=(r,m)=>r.peers.forEach(c=>send(c,m));
  function save(r){
   if(!r.state||closed)return;
+  updateClock(r);
   try{data().save(r);}catch(e){console.error('Bay save',e.message);emit(r,{type:'alert',text:'存档写入失败，请暂时不要退出'});}
  }
  const online=r=>r.peers.map(c=>!!c);
  function sync(r){
+  const t=now();updateClock(r,t);
   const state=r.state?{...r.state}:null;
   if(state){delete state._rng;delete state._deck;}
   r.peers.forEach((c,i)=>send(c,{type:'room',code:r.code,seat:i,token:r.keys[i],names:r.names,online:online(r),host:r.peers.findIndex(Boolean),
-   config:r.config,state,rev:r.rev,delay:Math.max(0,r.ready-Date.now()),timeout:Math.max(0,r.until-Date.now()),last:r.last}));
+   config:r.config,state,rev:r.rev,delay:Math.max(0,r.ready-t),timeout:Math.max(0,r.until-t),last:r.last}));
+  if(r.finalUntil!=null&&!r.announced&&state?.phase!=='over'){
+   r.announced=true;
+   emit(r,{type:'alert',text:'20 分钟已到，完成本轮后结算。每位最多 12 秒收尾，超时由机器人代打。'});
+  }
  }
  function schedule(r,delay=0,grace=0){
-  clearTimeout(r.timer);
-  const s=r.state,t=Date.now();r.ready=t+delay;r.until=0;
+  clearTimeout(r.timer);r.timer=null;
+  const s=r.state,t=now();r.ready=t+delay;r.until=0;
   if(!s||s.phase==='over'||!r.peers.some(Boolean))return;
   const i=actor(s),bot=s.players[i]?.bot;
-  const wait=bot?timeForBot(s.phase)/r.config.speed:!r.peers[i]?3200+grace:s.phase==='trade'?25000:65000;
+  let wait=bot?Math.ceil(timeForBot(s.phase)/r.config.speed):!r.peers[i]?3200+grace:s.phase==='trade'?25000:65000;
+  if(s.timed){
+   r.deadline??=t+s.remainingMs;
+   updateClock(r,t);
+   if(s.remainingMs===0){
+    // The entire remaining turn shares a budget. Items, offers, resuming
+    // the same seat and bot subactions must not restart its allowance.
+    if(r.finalTurn!==s.turn){
+     r.finalTurn=s.turn;
+     r.finalUntil=r.ready+(r.closingLeft??closingMs);
+     delete r.closingLeft;
+    }
+    if(!bot)wait=Math.min(!r.peers[i]?1500:s.phase==='trade'?5000:closingMs,
+      Math.max(r.last?.auto?420:0,r.finalUntil-r.ready));
+   }else if(s.remainingMs<=delay+wait){
+    // Expiry takes precedence over a longer idle timer. Preserve any dice
+    // animation that is still running and sync even if rev has not changed.
+    r.until=Math.min(r.ready+wait,r.deadline+closingMs);
+    r.timer=setTimeout(()=>{
+     if(closed||!r.peers.some(Boolean))return;
+     schedule(r,Math.max(0,r.ready-now()));save(r);sync(r);
+    },s.remainingMs);
+    return;
+   }
+  }
   r.until=r.ready+wait;
   r.timer=setTimeout(()=>{
-   if(!r.peers.some(Boolean))return;
+   if(closed||!r.peers.some(Boolean))return;
    const move=botMove(s);
    if(move)play(r,i,move,true);
   },wait+delay);
  }
+ function seatChanged(r,grace=0){
+  // Once a seat has run out of time, keep its pending automatic action.
+  // A reconnect loop must not repeatedly defer the bot's short pacing delay.
+  const t=now();
+  if(r.timer&&r.finalUntil!=null&&t>=r.finalUntil&&r.peers.some(Boolean))return;
+  schedule(r,Math.max(0,r.ready-t),grace);
+ }
  function play(r,i,m,auto=false){
-  const s=r.state;
-  if(!s||s.phase==='over'||actor(s)!==i||(!auto&&(m.rev!==r.rev||Date.now()<r.ready-80)))return false;
+  const s=r.state,t=now();
+  if(!s||s.phase==='over'||actor(s)!==i)return false;
+  if(!auto&&(m.rev!==r.rev||t<r.ready-80||(r.finalUntil!=null&&t>=r.finalUntil)))return false;
+  updateClock(r,t);
   if(!apply(s,i,{a:m.a,k:m.k}))return false;
   r.last={a:m.a,k:m.k,i,auto};r.rev++;
   schedule(r,m.a==='roll'?Math.ceil(timeForRoll(s)/r.config.speed):0);
@@ -107,7 +157,7 @@ export function mount(server,base='/',folder=process.env.BAY_DATA_DIR||process.e
   if(!r.state){
    for(const list of [r.names,r.keys,r.peers])list.splice(i,1);
   }else if(!r.peers.some(Boolean)||actor(r.state)===i){
-   schedule(r,Math.max(0,r.ready-Date.now()),explicit?0:7000);
+   seatChanged(r,explicit?0:7000);
   }
   if(!r.peers.some(Boolean)){clearTimeout(r.timer);save(r);rooms.delete(r.code);}
   else sync(r);
@@ -145,7 +195,7 @@ export function mount(server,base='/',folder=process.env.BAY_DATA_DIR||process.e
       r.config=options(r.config,r.names.length);
      }
      const old=r.peers[i];c.room=r;r.peers[i]=c;rooms.set(r.code,r);old?.close(4001);
-     if(r.state&&(!r.timer||actor(r.state)===i))schedule(r,Math.max(0,Math.min(3200,r.ready-Date.now())));
+     if(r.state&&(!r.timer||(!old&&actor(r.state)===i)))seatChanged(r);
      sync(r);return;
     }catch(e){console.error(e.message);return fail('联机服务暂不可用，请先玩本机模式');}
    }
@@ -173,15 +223,19 @@ export function mount(server,base='/',folder=process.env.BAY_DATA_DIR||process.e
    if(m.type==='again'&&r.state?.phase==='over'){
     const connected=r.peers.flatMap((v,j)=>v?[j]:[]);
     for(const f of ['peers','keys','names'])r[f]=connected.map(j=>r[f][j]);
+    delete r.deadline;delete r.finalUntil;delete r.finalTurn;delete r.closingLeft;delete r.announced;
     r.state=null;r.rev++;r.last=null;r.config=options(r.config,r.names.length);sync(r);
    }
   });
  });
  const ping=setInterval(()=>{for(const c of wss.clients){if(!c.alive)c.terminate();else{c.alive=false;c.ping();}}},18000);
  const tidy=setInterval(()=>{try{db?.tidy();}catch(e){console.error(e.message);}},3600000);
+ const checkpoint=setInterval(()=>{
+  for(const r of rooms.values())if(r.state?.timed&&r.state.phase!=='over')save(r);
+ },5000);
  function flush(){for(const r of rooms.values())save(r);}
  server.on('close',()=>{
-  flush();closed=true;clearInterval(ping);clearInterval(tidy);
+  flush();closed=true;clearInterval(ping);clearInterval(tidy);clearInterval(checkpoint);
   for(const r of rooms.values())clearTimeout(r.timer);
   for(const c of wss.clients)c.terminate();
   rooms.clear();wss.close();db?.close();

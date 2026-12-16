@@ -1,8 +1,7 @@
 import * as T from './three.js';
-import {tiles} from './rules.js';
 import {colors} from './table.js';
 
-const illustrations={start:0,fair:1,bank:2,festival:3,event:4,gift:5,tax:6};
+const illustrations={start:0,fair:1,bank:2,festival:3,event:4,gift:5,tax:6,exchange:8,expo:11,raffle:14,works:10};
 const decorative=new Image();
 decorative.src=new URL('treasures.png',import.meta.url).href;
 const loaded=decorative.decode().catch(()=>null);
@@ -13,9 +12,104 @@ function stamp(c,k,x,y,w,h){
  c.drawImage(decorative,sw*(k%4)+2,sh*Math.floor(k/4)+2,sw-4,sh-4,x,y,w,h);
  c.restore();
 }
-export function tileTexture(id){
+// Rectangular lots on the grand board keep lettering upright on all four
+// sides. Owned lots reserve the top or left area for their physical buildings.
+function rectangular(t,wide){
+ const canvas=document.createElement('canvas');
+ const w=wide?384:208,h=wide?208:384;
+ canvas.width=w;canvas.height=h;
+ const c=canvas.getContext('2d'),tex=new T.CanvasTexture(canvas);
+ tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=6;
+ const rect=(x,y,width,height,r,fill)=>{
+  c.beginPath();c.roundRect(x,y,width,height,r);
+  c.fillStyle=fill;c.fill();
+ };
+ const gradient=(x,y,X,Y,...colors)=>{
+  const g=c.createLinearGradient(x,y,X,Y);
+  colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color));return g;
+ };
+ function label(value,x,y,maxWidth,size,col,numeric=false){
+  const string=String(value);
+  c.save();
+  c.font='900 '+size+'px '+(numeric?'Arial,':'')+'"Microsoft YaHei","PingFang SC",sans-serif';
+  c.textAlign='center';c.textBaseline='alphabetic';
+  const metrics=c.measureText(string);
+  c.translate(x,y+(metrics.actualBoundingBoxAscent-metrics.actualBoundingBoxDescent)*.5);
+  c.scale(Math.min(1,maxWidth/Math.max(1,metrics.width)),1);
+  c.fillStyle=col;c.strokeStyle=col;c.lineWidth=numeric?.54:2.05;
+  c.lineJoin='round';c.strokeText(string,0,0);c.fillText(string,0,0);
+  c.restore();
+ }
+ const brass=gradient(0,0,w,h,'#ecb25e','#fff1ae','#b86722','#fbe299','#bf7431');
+ const ivory=gradient(0,0,w*.28,h,'#fffced','#fff6d9','#ffe5b5');
+ let args,released=false;
+ function paint(owner=-1,level=0,rent=0,single=false){
+  args=[owner,level,rent,single];
+  const own=owner>=0,accent=own?colors[owner]:t.color;
+  c.fillStyle='#6a381f';c.fillRect(0,0,w,h);
+  rect(2,2,w-4,h-4,17,brass);
+  c.save();rect(7,7,w-14,h-14,13,ivory);c.clip();
+  if(t.kind==='land'){
+   // The district stripe and three enamel studs stay visible after purchase.
+   c.fillStyle=gradient(0,0,wide?42:0,wide?0:49,t.color,t.color,'#152d43');
+   c.fillRect(0,0,wide?38:w,wide?h:44);
+   for(let j=-1;j<2;j++){
+    const x=wide?22:w*.5+34*j,y=wide?h*.5+j*34:24;
+    c.save();c.translate(x,y);c.rotate(Math.PI*.25);
+    c.fillStyle=j?'#ffcb68':'#fff9be';c.fillRect(-8,-8,16,16);c.restore();
+   }
+   c.fillStyle=brass;c.fillRect(wide?37:0,wide?0:42,wide?5:w,wide?h:6);
+   if(own){
+    const left=wide?(single?235:153):0,top=wide?0:(single?171:147);
+    c.fillStyle=gradient(left,top,w*.76,h,accent,accent,'#133351');
+    c.fillRect(left,top,w,h);
+    c.fillStyle='#13244249';c.fillRect(left,top,w,h);
+    c.fillStyle=brass;c.fillRect(left,top,wide?5:w,wide?h:6);
+    const cx=wide?(left+w-6)/2:104;
+    label(t.name,cx,wide?58:top+61,wide?w-left-24:176,wide?(single?70:81):84,'#fffceb');
+    label('租'+rent,cx,wide?151:320,wide?w-left-27:168,wide?68:74,'#fff2b5');
+   }else if(single){
+    const left=wide?171:0,top=wide?0:214;
+    c.fillStyle=brass;c.fillRect(left,top,wide?5:w,wide?h:6);
+    label(t.name,wide?276:104,wide?58:257,wide?184:175,wide?83:79,'#102d40');
+    label(t.price,wide?276:104,wide?149:335,wide?167:163,wide?85:78,'#68321b',true);
+   }else{
+    label(t.name,wide?207:104,wide?62:155,wide?302:179,wide?96:t.name.length>2?91:109,'#102d40');
+    if(wide){
+     stamp(c,7,88,119,72,72);
+     label(t.price,246,158,180,87,'#68321b',true);
+    }else{
+     c.fillStyle='#9f603961';c.fillRect(23,240,162,3);
+     label(t.price,104,303,169,96,'#68321b',true);
+    }
+   }
+  }else{
+   c.fillStyle=gradient(0,0,w,h,'#fff0ba',t.color,t.color);c.fillRect(0,0,w,h);
+   const size=wide?181:192,X=wide?92:104,Y=wide?104:118;
+   c.save();c.translate(X,Y);
+   for(let k=0;k<24;k++){
+    c.rotate(Math.PI/12);c.beginPath();c.moveTo(0,0);c.lineTo(13,224);c.lineTo(-13,224);
+    c.fillStyle='#fff7be36';c.fill();
+   }
+   c.restore();
+   const light=c.createRadialGradient(X,Y,1,X,Y,size*.59);
+   light.addColorStop(0,'#fffcce');light.addColorStop(1,'#ffefce00');
+   c.fillStyle=light;c.fillRect(0,0,w,h);
+   stamp(c,illustrations[t.kind]??5,X-size/2,Y-size/2,size,size);
+   c.fillStyle='#08223da8';c.fillRect(wide?176:0,wide?0:223,w,h);
+   c.fillStyle=brass;c.fillRect(wide?176:0,wide?0:222,wide?6:w,wide?h:6);
+   label(t.name,wide?278:104,wide?104:300,wide?177:174,wide?92:110,'#ffffe6');
+  }
+  c.restore();
+  tex.needsUpdate=true;
+ }
+ paint();loaded.then(()=>{if(!released)paint(...args);});
+ return {tex,paint,dispose(){released=true;tex.dispose();canvas.width=canvas.height=1;}};
+}
+export function tileTexture(t,shape='square'){
+ if(shape!=='square')return rectangular(t,shape==='wide');
  const canvas=document.createElement('canvas');canvas.width=canvas.height=384;
- const c=canvas.getContext('2d'),t=tiles[id];
+ const c=canvas.getContext('2d');
  const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8;
  const rect=(x,y,w,h,r,fill,stroke,width=2)=>{
   c.beginPath();c.roundRect(x,y,w,h,r);
@@ -90,7 +184,9 @@ export function tileTexture(id){
   rect(12,12,360,360,21,null,'#fff5cbac',5);
   tex.needsUpdate=true;
  }
- paint();loaded.then(()=>paint(...args));return {tex,paint};
+ let released=false;
+ paint();loaded.then(()=>{if(!released)paint(...args);});
+ return {tex,paint,dispose(){released=true;tex.dispose();canvas.width=canvas.height=1;}};
 }
 
 // A brass marquetry border with a varnished walnut edge.
