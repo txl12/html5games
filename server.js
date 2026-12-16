@@ -6,7 +6,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {randomBytes,randomInt} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {WebSocketServer} from 'ws';
-import {create,apply,actor,botMove} from './public/rules.js';
+import {create,apply,actor,botMove,hydrate} from './public/rules.js';
 import {options,lineup,nameOf,timeForRoll,timeForBot} from './public/table.js';
 
 const root=fileURLToPath(new URL('./public',import.meta.url));
@@ -132,7 +132,7 @@ export function mount(server,base='/',folder=process.env.BAY_DATA_DIR||process.e
       r=rooms.get(id);
       if(!r&&typeof m.token==='string'){
        r=data().load(id);
-       if(r)Object.assign(r,{peers:r.names.map(()=>null),ready:0,until:0});
+       if(r)Object.assign(r,{state:hydrate(r.state),peers:r.names.map(()=>null),ready:0,until:0});
       }
       if(!r)return fail('找不到房间，请检查房间码或重新开局');
      }else return fail('请检查房间码');

@@ -11,6 +11,9 @@ const melodies = {
   turn:  [[0,392,.18,.044],[.101,523,.32,.048]],
   join:  [[0,587,.21,.038],[.093,784,.32,.04]],
   trade: [[0,440,.19,.046],[.079,659,.22,.039],[.154,554,.16,.039],[.215,880,.31,.037]],
+  tradeBuy: [[0,349,.123,.044],[.062,523,.148,.042],[.132,698,.23,.038],[.204,880,.38,.033]],
+  tradeSell: [[0,784,.151,.041],[.055,659,.144,.039],[.126,523,.224,.036],[.202,392,.39,.044]],
+  news: [[0,784,.38,.042],[.159,523,.38,.04],[.302,659,.497,.037]],
   win:   [[0,349,.28,.057],[.112,440,.19,.052],[.232,523,.21,.054],
           [.35,698,.32,.061],[.58,784,.15,.049],[.69,880,.62,.062],
           [.7,523,.69,.041],[.73,349,.78,.052],[.81,1047,.85,.034]],
@@ -19,7 +22,7 @@ const melodies = {
 
 export function createSound() {
   let ctx, main, music, fx, dust, muted=false, active=null, next=null, selected='title';
-  let serial=0, retry=0;
+  let serial=0, retry=0, brass, tooth=0;
   const channels=[], offsets={}, last={};
   function gain(output,value) {
     const node=ctx.createGain();
@@ -147,12 +150,44 @@ export function createSound() {
     source.connect(filter).connect(envelope(at,length,amp));
     source.start(at,Math.random()*.041);source.stop(at+length+.005);
   }
+  function flourish(t) {
+    // Cup-muted trumpets, a lower trombone harmony, snare pickup and bell run.
+    brass??=ctx.createPeriodicWave(new Float32Array(10),
+      new Float32Array([0,1,.56,.41,.22,.14,.082,.051,.028,.016]));
+    for (const [dt,hz,length] of [[0,349,.132],[.136,440,.118],[.266,523,.195],
+      [.514,698,.124],[.647,784,.109],[.779,880,.614]]) {
+      const start=t+dt;
+      for (const [ratio,amp,lag] of [[1,.038,0],[1.003,.018,.009],[.5,.029,.015]]) {
+        const osc=ctx.createOscillator(),env=gain(fx,0);
+        const at=start+lag,f=hz*ratio;
+        osc.setPeriodicWave(brass);
+        osc.frequency.setValueAtTime(f*.972,at);
+        osc.frequency.exponentialRampToValueAtTime(f,at+.025);
+        env.gain.setValueAtTime(0,at);
+        env.gain.linearRampToValueAtTime(amp,at+.019);
+        env.gain.linearRampToValueAtTime(amp*.72,at+length*.69);
+        env.gain.exponentialRampToValueAtTime(.0001,at+length+.081);
+        osc.connect(env);osc.start(at);osc.stop(at+length+.094);
+      }
+      tone(start+.012,hz*2,.372,.023);
+    }
+    for (let k=0;k<8;k++) noise(t+.452+k*.04,1900,.071,.04+k*.006);
+    for (let j=0;j<4;j++) noise(t+.779+j*.131,6500,.263,.069/(j+1));
+    for (const [j,hz] of [523,698,880,1047,1397].entries()) tone(t+.792+j*.057,hz,.61,.031);
+  }
   function play(id) {
     if (!ctx || muted || document.hidden || !fx) return;
     const now=ctx.currentTime+.003;
-    if (now-(last[id]??-1)<(id==='roll'?.27:id==='step'?.049:.061)) return;
+    if (now-(last[id]??-1)<(id==='roll'?.27:id==='step'?.049:id==='tick'?.026:id==='prize'?.94:.061)) return;
     last[id]=now;
-    if (id==='roll') {
+    if (id==='tick') {
+      const hz=[918,864,891,866][tooth++%4];
+      noise(now,2750,.032,.111);
+      tone(now,hz,.046,.047,'triangle');
+      tone(now+.009,hz*.52,.058,.031);
+    } else if (id==='prize') {
+      flourish(now);
+    } else if (id==='roll') {
       // Two distinct ivory dice, with increasing impact rate as they settle.
       for (const [start,hz] of [[0,512],[.048,642]]) {
         for (const [i,t] of [0,.146,.253,.339,.408,.459,.5,.532].entries()) {
@@ -166,6 +201,12 @@ export function createSound() {
       tone(now,292+Math.random()*63,.087,.05,'triangle');
       noise(now,950,.051,.045);
     } else {
+      if (id==='news') noise(now,3010,.193,.036);
+      if (id==='tradeBuy'||id==='tradeSell') {
+        noise(now,1370,.053,.101);
+        noise(now+.055,2170,.071,.059);
+        tone(now+.021,252,.08,.042,'triangle');
+      }
       if (id==='card') noise(now,3200,.225,.064);
       if (id==='build') for (const dt of [0,.105]) noise(now+dt,512,.101,.28);
       if (id==='click') noise(now,2300,.054,.054);
