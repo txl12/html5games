@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#102e41">
+<title>云海彼端 · Beyond the Clouds</title>
+<link rel="icon" href="data:,">
+<link rel="preload" as="image" href="keyart.png">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="chart.css"><link rel="stylesheet" href="logbook.css">
+<link rel="stylesheet" href="decor.css">
+</head>
+<body>
+<canvas id="world"></canvas>
+<div id="front">
+ <div class="cover"></div><div class="grain"></div>
+ <a id="lounge" href="../" hidden>‹　双人放映厅</a>
+ <div class="title">
+  <svg id="crest" viewBox="0 0 320 64" fill="none" stroke="currentColor" stroke-width="1.2">
+   <path d="M0 35h109l18-8h13m40 0h13l18 8h109M64 42h55l13-6m56 0l13 6h55"/>
+   <circle cx="160" cy="32" r="22"/><circle cx="160" cy="32" r="17"/>
+   <path d="M160 1l4 27 24 4-24 4-4 27-4-27-24-4 24-4Z" fill="#ffdf9a"/>
+   <path d="m131 22-16-1 12 6m62-5 16-1-12 6M142 13l7 7m22 24 7 7m-36 0 7-7m22-24 7-7"/>
+  </svg>
+  <h1>云海彼端</h1><div class="english">BEYOND THE CLOUDS</div>
+  <p>第一卷　 ·　 聆听风的方向</p>
+  <div class="start-grid">
+    <button id="start" class="gold" data-ico="sail">启程</button>
+    <button id="join" data-ico="crew">加入同行</button>
+    <button id="records" data-ico="book">航程存档</button>
+  </div>
+ </div>
+ <div class="bottom"><button id="how">航行指南</button><i></i><button id="prefs">设置</button></div>
+ <div class="stamp">THE WIND ARCHIPELAGO　 /　 01</div>
+</div>
+<section id="loading" hidden><span class="spinner"></span><h2 id="loadText">正在展开航图</h2><div id="loadBar"></div><small>云海上的一天，有十六分钟。</small></section>
+<div id="game" hidden>
+ <div id="hud">
+  <div id="identity">
+    <button id="pin" title="主线指引" aria-label="主线指引" data-ico="compass"></button>
+    <div><strong id="zone"></strong><div id="metric"></div></div>
+  </div>
+  <button id="goal" title="点击查看旅程"><span id="objective"></span><small id="task"></small></button>
+  <div id="nav"></div>
+  <div id="windrose"><span id="heading"></span></div>
+  <div id="target" hidden><span></span><i></i></div><div id="other" hidden></div>
+  <div id="hint"></div>
+  <div id="status"></div>
+  <div id="joystick"><i></i></div>
+  <div id="controls">
+   <div id="vertical"><button data-down="rise">升</button><button data-down="fall">降</button></div>
+   <div id="touch"><button data-down="run">快</button><button id="jump">跳</button></div>
+   <button id="helm">甲板</button><button id="use" class="gold"></button>
+  </div>
+  <button id="radio"></button>
+ </div>
+ <div id="shutter" hidden><div><button id="photoMode">镜头</button><button id="grading">色调</button><button id="photoMinus">−</button><button id="photoPlus">＋</button><button id="shoot" class="gold">保存照片</button><button id="photoExit">退出</button></div></div>
+</div>
+<div id="chart" hidden></div><div id="book" hidden></div><div id="decor" hidden></div>
+<aside id="dialog" hidden><section id="card"></section></aside>
+<div id="toast" role="status" hidden></div>
+<div id="rotate"><span>↻</span><b>请横过手机，展开这片云海</b><small>BEYOND THE CLOUDS</small></div>
+<script type="module" src="main.js"></script>
+</body></html>
