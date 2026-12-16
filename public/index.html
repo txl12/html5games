@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#041528"><title>深渊同行 · 蓝鲸遗音</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="lobby.css"><link rel="stylesheet" href="dive.css">
+</head><body class="dive">
+<canvas id="world"></canvas>
+<section id="bridge" hidden>
+  <div id="gauge"><div id="role"></div><b id="depth"></b><span id="power"></span><div class="meter"><div id="charge"></div></div></div>
+  <div id="task"><div id="progress"></div><strong id="station"></strong></div>
+  <div id="driver"><div id="stick"><span>＋</span><b></b></div>
+    <button data-key="16">悬停<small>空格</small></button><small>W A S D　/　方向键</small></div>
+  <div id="instruction"><div id="next"></div><div class="meter"><div id="work"></div></div></div>
+  <div id="engineer">
+    <button data-key="1">声呐<small>J</small></button>
+    <button data-key="2">抓取<small>按住 K</small></button>
+    <button data-key="4">护盾<small>L</small></button>
+  </div>
+</section>
+<script type="module" src="main.js"></script></body></html>

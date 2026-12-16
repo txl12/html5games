@@ -32,6 +32,20 @@ export function lobby({title,roles,localLabel,subtitle,english,guide,render,loca
       osc.connect(gain).connect(audio.destination);osc.start(at);osc.stop(at+length+.05);
     }
   }
+  // A drifting, breathy whale call. Pitch glides underneath the music.
+  function call(delay=0){
+    if(!audio||muted)return;
+    const t=audio.currentTime+delay;
+    for(const [overtone,volume] of [[1,.066],[2.012,.024],[3.05,.008]]){
+      const voice=audio.createOscillator(),g=audio.createGain();
+      for(const [dt,hz] of [[0,91],[.43,151],[.72,133],[1.36,164],[2.18,92],[3.72,60]])
+        voice.frequency.exponentialRampToValueAtTime(hz*overtone,t+dt);
+      g.gain.setValueAtTime(.0001,t);
+      g.gain.exponentialRampToValueAtTime(volume,t+.7);
+      g.gain.exponentialRampToValueAtTime(.0001,t+3.8);
+      voice.connect(g).connect(audio.destination);voice.start(t);voice.stop(t+3.9);
+    }
+  }
   function startAudio(){
     if(!window.AudioContext)return;
     if(!audio){
@@ -39,11 +53,12 @@ export function lobby({title,roles,localLabel,subtitle,english,guide,render,loca
       track=setInterval(()=>{
         if(muted||document.hidden||paused)return;
         const chord=[0,-5,-9,-7][(beat>>3)%4];
-        if(beat%8===0){tone(chord-12,4,.045);tone(chord-5,3,.025);}
+        if(beat%8===0){tone(chord-24,6,.065);tone(chord-5,3,.025);}
+        if(beat%32===5)call();
         const n=[0,2,4,2,6,5,3,2,1,2,4,5,7,4,2,1][beat%16];
         if(beat%8!==7)tone(scale[n]+(beat%4===0?0:12),sky?1.4:2.8,.022);
         beat++;
-      },sky?365:590);
+      },sky?365:710);
     }
     audio.resume().catch(()=>{});
   }
@@ -142,6 +157,7 @@ export function lobby({title,roles,localLabel,subtitle,english,guide,render,loca
   }
   function finish(heading,html){
     if(won)return;won=true;paused=false;$('pause').hidden=$('note').hidden=true;
+    call(1.25);call(4.8);
     [0,4,7,12,16,19].forEach((n,i)=>tone(n,1.5,.09,i*.14));
     panel('win',heading,html,[['再玩一局',()=>{
       if(mode==='online')return send('again');
