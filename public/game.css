@@ -1,0 +1,25 @@
+body{background:#87cfea}
+.sky button{box-shadow:0 .55vh 0 #17385852,0 .9vh 1.8vh #1b397232;font-weight:800}
+.sky #home:before{content:"";position:absolute;inset:0 -12% 0 0;z-index:-1;background:linear-gradient(90deg,#d4f8ffb3,#b4e7ff75 62%,transparent)}
+.sky .primary,.sky .stack button:first-child{background:linear-gradient(#ffef90,#ffbc26);border:2px solid #fff5bc;box-shadow:0 .65vh #ba5b18,0 1.2vh 1.8vh #47372142}
+h1{font-weight:1000;color:#fffcf1;transform:rotate(-5deg) skewX(-5deg);letter-spacing:.02em;font-size:min(8.5vw,15vh);paint-order:stroke fill;-webkit-text-stroke:min(.82vw,1.46vh) #133967;text-shadow:0 .06em #9bdaf2,0 .115em #133967,0 .18em .11em #1f34605c}
+.sky .edition{font:bold min(1.6vw,3vh) Arial;letter-spacing:.35em;color:#133967;transform:rotate(-5deg) translateX(-1.5vw)}
+.sky .chapter{margin:3.1vh auto 4.6vh;font-weight:900;letter-spacing:.11em;color:#fff9da;background:#153969;padding:.31em 1.3em;border-radius:.6em;transform:rotate(-4deg);font-size:min(1.35vw,2.6vh)}
+.sky #guide{color:#133967;background:#ffffffac;text-decoration:none;border-radius:2em;padding:.35em 1.45em;margin-top:3vh}
+.tag,#stats,#prompt{position:absolute;white-space:nowrap;color:white;font-weight:800;background:#17355be8;border-radius:2em;box-shadow:0 .32em .7em #193c661a;pointer-events:none}
+.tag{transform:translate(-50%,-70%);font-size:clamp(11px,1.95vh,21px);background:#de4323;border:2px solid white;padding:.1em .65em}
+#tag1{background:#176ecd}
+#stats{top:3.2vh;left:3vw;padding:.56em 1.35em;color:#fff6d6;border:2px solid #fff9}
+#prompt{bottom:5vh;left:50%;transform:translateX(-50%);padding:.58em 1.35em;background:#163454da;font-size:min(2.2vh,2.1vw)}
+#retry{position:absolute;left:3vw;bottom:5vh}
+#pad,#pad2{display:none}
+@media(pointer:coarse){
+ #pad,#pad2{display:flex;position:absolute;bottom:4vh;left:3vw;right:3vw;gap:1.4vw;pointer-events:none}
+ #pad button,#pad2 button{pointer-events:auto;touch-action:none;border-radius:50%;width:min(10vw,17vh);aspect-ratio:1;padding:0;background:#ffffffce;font-size:4.3vh}
+ #pad button:nth-child(3){margin-left:auto}#pad button:last-child,#pad2 button:last-child{background:#ffd04c}
+ #pad button.pressed,#pad2 button.pressed{background:#93f7ea;transform:translateY(3px)}
+ #pad.dual{right:52vw}#pad2.dual{left:52vw}
+ #pad.dual button{border:3px solid #fa5c30}#pad2.dual button{border:3px solid #3995ff}
+ #prompt{bottom:24vh;font-size:2.7vh}
+ #retry{bottom:auto;left:47vw;top:3.2vh}
+}
