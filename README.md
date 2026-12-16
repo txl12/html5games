@@ -1,9 +1,12 @@
 # 双人放映厅
 
-六款独立的中文 H5 双人游戏。打开主页选择同一款游戏，一人建房，另一人在自己的设备输入五位房间码。也能在一台设备上同屏玩。手机请横屏。所有场景和声音在浏览器中实时生成。
+七款独立的中文 H5 游戏。打开主页选择同一款游戏，一人建房，另一人在自己的设备输入五位房间码。手机请横屏。《云海彼端》可单人游玩或双人联机，其余六款也能在一台设备上同屏玩。
+
+[![云海彼端实机画面](portal/clouds.jpg)](beyond-clouds/README.md)
 
 | 游戏 | 入口 | 玩法 | 独立分支 |
 | --- | --- | --- | --- |
+| [云海彼端](beyond-clouds/README.md) | /clouds/ | 在 15 座浮岛之间远航，修复风塔，参加飞行试炼，布置飞空艇 | [codex/beyond-clouds](https://github.com/txl12/html5games/tree/codex/beyond-clouds) |
 | [深渊同行](into-the-deep/README.md) | /deep/ | 蓝鲸遗音，驾驶员与工程师回收沉船档案并返航 | [codex/into-the-deep](https://github.com/txl12/html5games/tree/codex/into-the-deep) |
 | [荒岛余生](lost-together/README.md) | /island/ | 珊瑚湾，一起搭建营地、钓鱼、造筏离岛 | [codex/lost-together](https://github.com/txl12/html5games/tree/codex/lost-together) |
 | [午夜博物馆](midnight-museum/README.md) | /museum/ | 月下珍藏，怪盗和馆长交换身份进行八轮对决 | [codex/midnight-museum](https://github.com/txl12/html5games/tree/codex/midnight-museum) |
@@ -19,7 +22,7 @@
 
 ## Ubuntu、WSL 和云端开发
 
-main 已包含六款游戏的完整源码。在 Node.js 20 以上版本中运行以下命令。实际测试环境为 Ubuntu 24.04、Node.js 22 和 24。
+main 已包含七款游戏的完整源码。请使用 Node.js 22.13 或更高版本，建议使用 Node.js 24。开发环境为 WSL Ubuntu，部署环境为 Ubuntu 24.04。
 
     npm ci
     npm test
@@ -43,9 +46,11 @@ main 已包含六款游戏的完整源码。在 Node.js 20 以上版本中运行
 
 房间仅在单进程内维护。重启会清空在线房间。请在无活动对局时更新服务。《荒岛余生》和《双人星球》的存档保存在同屏设备或联机房主的浏览器中。清除浏览器站点数据将丢失本地存档。
 
+《云海彼端》的航程持久化在服务器 SQLite 中。systemd 服务示例使用 /var/lib/html5games 作为独立存档目录。手动启动可指定 CLOUDS_DATA_DIR，默认写入工作目录下的 cloud-data。请使用 SQLite 在线备份或停服后备份整个目录。房间码只在航程在线时有效，换设备前请在「同行」中复制私人密钥。详见[航程存档说明](beyond-clouds/README.md#航程存档)。
+
 ## 分支同步
 
-main 用 Git subtree 集成六款独立游戏。游戏分支更新后，在工作区干净的 main 执行相应命令，同步后重新运行测试。
+main 用 Git subtree 集成七款独立游戏。游戏分支更新后，在工作区干净的 main 执行相应命令，同步后重新运行测试。
 
     git subtree pull --prefix=two-timelines origin codex/two-timelines
     git subtree pull --prefix=tethered origin codex/tethered
@@ -53,5 +58,6 @@ main 用 Git subtree 集成六款独立游戏。游戏分支更新后，在工�
     git subtree pull --prefix=lost-together origin codex/lost-together
     git subtree pull --prefix=midnight-museum origin codex/midnight-museum
     git subtree pull --prefix=little-planet origin codex/little-planet
+    git subtree pull --prefix=beyond-clouds origin codex/beyond-clouds
 
 若直接在 main 的游戏目录中开发，可用 git subtree split 分离对应目录的变更，核对后向对应游戏分支推送。

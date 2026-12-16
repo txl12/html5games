@@ -7,8 +7,9 @@ import { mount as deep } from './into-the-deep/server.js';
 import { mount as island } from './lost-together/server.js';
 import { mount as museum } from './midnight-museum/server.js';
 import { mount as planet } from './little-planet/server.js';
+import { mount as clouds } from './beyond-clouds/server.js';
 const root = new URL('./portal/',import.meta.url);
-const mounts={deep,island,museum,planet,timelines,tethered};
+const mounts={clouds,deep,island,museum,planet,timelines,tethered};
 const covers=Object.keys(mounts).map(id=>id+'.jpg');
 const files=new Map(['index.html',...covers].map(name=>['/'+name,readFileSync(new URL(name,root))]));
 const games=Object.keys(mounts).map(id=>'/'+id+'/');
@@ -22,15 +23,23 @@ function portal(req,res){
     'Cache-Control':'no-cache','Content-Security-Policy':"default-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'"});
   res.end(files.get(path));
 }
-export function createHub(){
+export function createHub({dataDir}={}){
   const server=http.createServer(portal);
   server.on('upgrade',(req,socket)=>{
     if(!games.some(p=>req.url.startsWith(p)))socket.destroy();
   });
-  for(const [id,mount] of Object.entries(mounts))mount(server,'/'+id+'/');
+  for(const [id,mount] of Object.entries(mounts)){
+    if(id==='clouds')server.flushWorlds=mount(server,'/clouds/',dataDir);
+    else mount(server,'/'+id+'/');
+  }
   return server;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const port=Number(process.env.PORT||8080);
-  createHub().listen(port,process.env.HOST||'0.0.0.0',()=>console.log('Games listening on '+port));
+  const server=createHub();
+  for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>{
+    server.flushWorlds();
+    process.exit(0);
+  });
+  server.listen(port,process.env.HOST||'0.0.0.0',()=>console.log('Games listening on '+port));
 }
