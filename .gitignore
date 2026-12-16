@@ -1,5 +1,6 @@
 node_modules/
 cloud-data/
+bay-data/
 *.sqlite*
 *.log
 .env

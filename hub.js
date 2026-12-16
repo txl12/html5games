@@ -8,8 +8,9 @@ import { mount as island } from './lost-together/server.js';
 import { mount as museum } from './midnight-museum/server.js';
 import { mount as planet } from './little-planet/server.js';
 import { mount as clouds } from './beyond-clouds/server.js';
+import { mount as bay } from './fortune-bay/server.js';
 const root = new URL('./portal/',import.meta.url);
-const mounts={clouds,deep,island,museum,planet,timelines,tethered};
+const mounts={bay,clouds,deep,island,museum,planet,timelines,tethered};
 const covers=Object.keys(mounts).map(id=>id+'.jpg');
 const files=new Map(['index.html',...covers].map(name=>['/'+name,readFileSync(new URL(name,root))]));
 const games=Object.keys(mounts).map(id=>'/'+id+'/');
@@ -28,10 +29,13 @@ export function createHub({dataDir}={}){
   server.on('upgrade',(req,socket)=>{
     if(!games.some(p=>req.url.startsWith(p)))socket.destroy();
   });
+  const saves=[];
   for(const [id,mount] of Object.entries(mounts)){
-    if(id==='clouds')server.flushWorlds=mount(server,'/clouds/',dataDir);
-    else mount(server,'/'+id+'/');
+    const base='/'+id+'/';
+    if(id==='clouds'||id==='bay')saves.push(mount(server,base,dataDir));
+    else mount(server,base);
   }
+  server.flushWorlds=()=>saves.forEach(save=>save());
   return server;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){

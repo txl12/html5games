@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "workspaces": ["two-timelines","tethered","into-the-deep","lost-together","midnight-museum","little-planet","beyond-clouds"],
+  "workspaces": ["two-timelines","tethered","into-the-deep","lost-together","midnight-museum","little-planet","beyond-clouds","fortune-bay"],
   "scripts": {
     "start": "node hub.js",
     "test": "node --test test/hub.test.js && npm test --workspaces"

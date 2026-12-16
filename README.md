@@ -1,11 +1,14 @@
-# 双人放映厅
+# 游戏放映厅
 
-七款独立的中文 H5 游戏。打开主页选择同一款游戏，一人建房，另一人在自己的设备输入五位房间码。手机请横屏。《云海彼端》可单人游玩或双人联机，其余六款也能在一台设备上同屏玩。
+八款独立的中文 H5 游戏。联机时选择同一款游戏，由一人开房，朋友在各自设备输入五位房间码。《金湾商会》支持 1 至 6 人，可选机器人，支持手机横竖屏。《云海彼端》可单人游玩或双人联机，其余六款双人游戏也能在一台设备上同屏玩。
 
-[![云海彼端实机画面](portal/clouds.jpg)](beyond-clouds/README.md)
+| [金湾商会](fortune-bay/README.md) | [云海彼端](beyond-clouds/README.md) |
+| --- | --- |
+| ![金湾商会实机画面](portal/bay.jpg) | ![云海彼端实机画面](portal/clouds.jpg) |
 
 | 游戏 | 入口 | 玩法 | 独立分支 |
 | --- | --- | --- | --- |
+| [金湾商会](fortune-bay/README.md) | /bay/ | 1 至 6 人的海港地产游戏，可独自挑战、同机轮流玩或联机，可选机器人 | [codex/fortune-bay](https://github.com/txl12/html5games/tree/codex/fortune-bay) |
 | [云海彼端](beyond-clouds/README.md) | /clouds/ | 在 15 座浮岛之间远航，修复风塔，参加飞行试炼，布置飞空艇 | [codex/beyond-clouds](https://github.com/txl12/html5games/tree/codex/beyond-clouds) |
 | [深渊同行](into-the-deep/README.md) | /deep/ | 蓝鲸遗音，驾驶员与工程师回收沉船档案并返航 | [codex/into-the-deep](https://github.com/txl12/html5games/tree/codex/into-the-deep) |
 | [荒岛余生](lost-together/README.md) | /island/ | 珊瑚湾，一起搭建营地、钓鱼、造筏离岛 | [codex/lost-together](https://github.com/txl12/html5games/tree/codex/lost-together) |
@@ -22,7 +25,7 @@
 
 ## Ubuntu、WSL 和云端开发
 
-main 已包含七款游戏的完整源码。请使用 Node.js 22.13 或更高版本，建议使用 Node.js 24。开发环境为 WSL Ubuntu，部署环境为 Ubuntu 24.04。
+main 已包含八款游戏的完整源码。请使用 Node.js 22.13 或更高版本，建议使用 Node.js 24。开发环境为 WSL Ubuntu，部署环境为 Ubuntu 24.04。
 
     npm ci
     npm test
@@ -44,13 +47,15 @@ main 已包含七款游戏的完整源码。请使用 Node.js 22.13 或更高版
 
 示例用一个独立动态账号监听 TCP 80，需保证该端口空闲且云端安全组允许用户访问。生产环境如有域名和证书，建议让反向代理处理 HTTPS，服务绑定本地高端口，同时保留各游戏入口下 ws 的 WebSocket Upgrade 以及完整路径，如 /deep/ws。
 
-房间仅在单进程内维护。重启会清空在线房间。请在无活动对局时更新服务。《荒岛余生》和《双人星球》的存档保存在同屏设备或联机房主的浏览器中。清除浏览器站点数据将丢失本地存档。
+房间仅在单进程内维护。重启会断开在线连接。请在无活动对局时更新服务。《荒岛余生》和《双人星球》的存档保存在同屏设备或联机房主的浏览器中。清除浏览器站点数据将丢失本地存档。
+
+《金湾商会》本机比赛自动保存在浏览器。联机比赛写入独立的 bay.sqlite，目录依次取 BAY_DATA_DIR、systemd 的 STATE_DIRECTORY 或工作目录下的 bay-data。超过七天未更新的联机对局会定期清理。原浏览器可通过席位凭证重连，详情见[商会手册](fortune-bay/README.md)。
 
 《云海彼端》的航程持久化在服务器 SQLite 中。systemd 服务示例使用 /var/lib/html5games 作为独立存档目录。手动启动可指定 CLOUDS_DATA_DIR，默认写入工作目录下的 cloud-data。请使用 SQLite 在线备份或停服后备份整个目录。房间码只在航程在线时有效，换设备前请在「同行」中复制私人密钥。详见[航程存档说明](beyond-clouds/README.md#航程存档)。
 
 ## 分支同步
 
-main 用 Git subtree 集成七款独立游戏。游戏分支更新后，在工作区干净的 main 执行相应命令，同步后重新运行测试。
+main 用 Git subtree 集成八款独立游戏。游戏分支更新后，在工作区干净的 main 执行相应命令，同步后重新运行测试。
 
     git subtree pull --prefix=two-timelines origin codex/two-timelines
     git subtree pull --prefix=tethered origin codex/tethered
@@ -59,5 +64,6 @@ main 用 Git subtree 集成七款独立游戏。游戏分支更新后，在工�
     git subtree pull --prefix=midnight-museum origin codex/midnight-museum
     git subtree pull --prefix=little-planet origin codex/little-planet
     git subtree pull --prefix=beyond-clouds origin codex/beyond-clouds
+    git subtree pull --prefix=fortune-bay origin codex/fortune-bay
 
 若直接在 main 的游戏目录中开发，可用 git subtree split 分离对应目录的变更，核对后向对应游戏分支推送。
