@@ -1,0 +1,175 @@
+/* Keep the small pre-charter bag and the landing banner independent. */
+#panel[data-screen=bag]:has(.supplyDeck,.cardPicker){
+ width:min(96vw,670px);max-height:96dvh;padding:clamp(15px,2.6vmin,26px);
+ font-size:clamp(14px,1.05vw,16px);font-variant-numeric:tabular-nums
+}
+#panel[data-screen=bag]:has(.cardShop){width:min(96vw,900px)}
+#panel[data-screen=bag]:has(.stops){width:min(96vw,780px)}
+#panel[data-screen=bag]:has(.supplyDeck,.cardPicker) h2{font-size:1.62em;margin-bottom:.46em}
+.supplyDeck .bagCash{margin:.76em 0 .46em;gap:.58em;align-items:center}
+.supplyDeck .bagCash b{font-size:1.18em}
+.supplyDeck .bagGrid{gap:.58em;margin-top:.7em}
+.supplyDeck .bagItem{padding:.59em .72em;gap:.7em}
+.supplyDeck .bagItem>div{min-width:0}
+.supplyDeck .bagItem .enamel,.cardPicker .enamel{width:3.58em}
+.supplyDeck .cardActions{gap:.32em}
+.supplyDeck .cardActions button{min-height:2.76em;font-weight:700;padding:.33em .12em}
+.supplyDeck .cardActions [data-card^="item-"]{grid-row:1;background:#196562;border-color:#52c4ab99}
+.supplyDeck .cardActions [data-card^="sellItem-"]{font-size:.88em;width:100%;padding-inline:.45em}
+.cardShop .bagGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.77em}
+.cardShop .bagItem{
+ grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto;align-items:center;
+ position:relative;overflow:hidden;padding:.94em;gap:.72em;
+ background:radial-gradient(ellipse at 8% 0%,#5ad3bd26,transparent 70%),linear-gradient(135deg,#114151,#041e33);
+ border:1px solid #c5ede838;box-shadow:inset 0 1px #ffffff09
+}
+.cardShop .bagItem .enamel{width:3.08em}
+.cardShop .cardActions{grid-column:1/-1}
+.cardShop .cardActions button{
+ width:100%;font-size:.94em;background:linear-gradient(108deg,#71512377,#80512952);
+ box-shadow:inset 0 1px #fff4be17;border-color:#ebb76566
+}
+.cardShop .cardActions button:enabled:hover{border-color:#ffd685;background-color:#79582e}
+.cardShop .bagItem:has(button:enabled):hover{border-color:#f2cd84aa}
+.cardShop .bagItem em{white-space:nowrap}
+#panel .cardShop .bagItem p{line-height:1.38}
+.targetHead,.targetActions,.rivalInfo{display:flex;align-items:center}
+.targetHead{
+ gap:1em;padding:.79em 1em;background:linear-gradient(110deg,#26747255,#14425233);
+ border:1px solid #8bddd444;border-radius:16px
+}
+.targetHead strong{color:#ffe3a4;font-size:1.09em}
+.targetHead small{margin-left:.94em;font-weight:700;color:#c3ede2}
+#panel .targetHead p{font-size:.95em;line-height:1.45;margin:.26em 0 0;color:#cde5e3}
+.travelFrom{margin:.86em 0 .69em;color:#9ee3d9;font-size:.94em;font-weight:700}
+.targetGrid{display:grid;gap:.48em}
+.targetGrid.stops{grid-template-columns:repeat(4,minmax(0,1fr))}
+.targetOption{
+ position:relative;display:grid;min-width:0;text-align:left;justify-content:stretch;
+ padding:.82em .65em;line-height:1.35;gap:.24em .48em;background:#031e31a6;
+ color:#ffefd3;font-weight:600;border-color:#90cbce44;border-radius:13px
+}
+.targetOption:hover:enabled{background:#205266}
+.targetOption[aria-pressed=true]{
+ background:linear-gradient(130deg,#6f522d99,#72572833);border-color:#ffcf72;
+ box-shadow:0 0 0 1px #ffda8388,inset 0 1px 12px #fabe421a
+}
+.stops .targetOption{grid-template-columns:auto minmax(0,1fr)}
+.targetOption .step{
+ align-self:stretch;grid-row:1/3;display:grid;place-items:center;border-radius:10px;
+ background:#196268;color:#b2f3df;min-width:2.8em;font-size:.98em;font-weight:850
+}
+.intercepted .step{background:#8c4833;color:#ffce9d}
+[aria-pressed=true]>.step{background:linear-gradient(#ffe5a6,#f8bb57);color:#503413}
+.stops .targetOption strong,.targetOption small,.rivalInfo strong,.rivalResult{
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0
+}
+.targetOption small{color:#bedadf;font-size:.83em;font-weight:500}
+.targetOption[aria-pressed=true] small{color:#f7e0aa}
+.rivals .targetOption{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;padding:.66em 1em;gap:.83em}
+.rivals .face{width:3em;box-shadow:0 0 0 1px #efd8a385,0 2px 6px #01132177}
+.rivalInfo{flex-direction:column;align-items:stretch;gap:.21em;min-width:0}
+.rivalResult{display:block;color:#8ee0c4;text-align:right;font-size:.96em}
+.rivalResult.guarded{color:#ffca89}
+.targetReadout{
+ display:grid;gap:.23em;margin-top:.83em;padding:.72em .91em;line-height:1.44;
+ background:#021c2d82;border-left:3px solid #f4bf62;border-radius:3px 11px 11px 3px;overflow-wrap:anywhere
+}
+.targetReadout strong{font-size:1.02em;color:#ffda90}
+.targetReadout small{font-size:.92em;color:#d3eae9}
+.targetActions{gap:.62em;margin-top:.94em}
+.targetActions button{flex:1;min-height:3em}
+.targetActions button.gold{flex:1.65}
+@media(max-width:760px),(max-height:735px){
+ #panel[data-screen=bag]:has(.supplyDeck,.cardPicker){padding:15px;font-size:14px}
+ .supplyDeck .bagGrid{gap:.48em}
+ .supplyDeck .bagItem{padding:.55em .63em;gap:.6em}
+ .cardShop .bagItem .enamel{width:2.62em}
+ .supplyDeck .bagCash{margin:.47em 0 .34em}
+ .targetOption .step{min-width:2.62em}
+ .targetGrid.stops{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:660px){
+ #panel[data-screen=bag]:has(.supplyDeck,.cardPicker){padding:14px 11px;max-height:97dvh}
+ .cardShop .bagGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cardShop .bagItem{gap:.47em .58em;padding:.61em}
+ .cardShop .bagItem:last-child:nth-child(odd){grid-column:1/-1;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto}
+ .cardShop .bagItem:last-child:nth-child(odd) .cardActions{grid-column:auto}
+ .cardShop .bagItem:last-child:nth-child(odd) button{padding-inline:.58em}
+ .supplyDeck:not(.cardShop) .enamel,.cardPicker .enamel{width:2.94em}
+ #panel .cardShop .bagItem p{font-size:.83em}
+ .targetHead{padding:.66em;gap:.78em}
+ .targetGrid{gap:.43em}
+ .targetOption{padding:.65em .42em;gap:.27em .36em;font-size:.98em}
+ .stops .targetOption{grid-template-columns:1fr;text-align:center;gap:.13em}
+ .targetOption .step{grid-row:auto;justify-self:center;min-width:3.4em;padding:.12em .33em;margin-bottom:.14em}
+ .rivals .targetOption{gap:.55em;padding:.72em .56em}
+ .rivals .face{width:2.56em}
+ .rivalResult{font-size:.88em}
+ .rivalInfo small{font-size:.82em}
+ .targetReadout{padding:.61em .68em;gap:.16em}
+ .targetActions button{min-height:3.16em;padding-inline:.42em}
+ .targetActions{margin-top:.73em}
+}
+@media(max-width:380px){
+ #panel[data-screen=bag]:has(.supplyDeck,.cardPicker){font-size:13px}
+ .supplyDeck:not(.cardShop) .bagItem{grid-template-columns:auto minmax(0,1fr) auto}
+ .supplyDeck:not(.cardShop) .cardActions{grid-column:auto;grid-auto-flow:row}
+ .supplyDeck:not(.cardShop) .cardActions button{width:7em}
+ .supplyDeck:not(.cardShop) .enamel{width:2.52em}
+ .cardShop .bagItem .enamel{width:2.32em}
+ .cardShop .bagItem strong{font-size:1em}
+ .cardShop .bagItem{gap:.39em;padding:.5em}
+ .rivals .face{width:2.26em}
+ .rivals .targetOption{gap:.35em}
+}
+@media(max-height:695px) and (orientation:portrait){
+ #panel[data-screen=bag]:has(.supplyDeck,.cardPicker){padding-block:11px}
+ #panel[data-screen=bag]:has(.supplyDeck,.cardPicker) .kicker{display:none}
+ #panel[data-screen=bag]:has(.supplyDeck,.cardPicker) #panelClock{
+  display:block;position:absolute;right:4.7em;top:1.66em;letter-spacing:0
+ }
+ .cardShop .bagGrid{gap:.4em;margin-top:.42em}
+ #panel .cardShop .bagItem p{margin-top:.13em}
+ .supplyDeck .bagItem{padding-block:.39em}
+ .targetHead{padding-block:.39em}
+ .travelFrom{margin:.63em 0}
+ .targetOption{padding-block:.42em}
+}
+@media(max-height:545px) and (orientation:landscape){
+ #panel[data-screen=bag]:has(.supplyDeck,.cardPicker){font-size:12px;width:97vw;max-height:99dvh;padding:10px 13px}
+ #panel[data-screen=bag]:has(.supplyDeck,.cardPicker) h2{font-size:1.43em;margin-bottom:.38em}
+ #panel[data-screen=bag]:has(.supplyDeck,.cardPicker) .kicker{display:none}
+ #panel[data-screen=bag]:has(.supplyDeck,.cardPicker) #panelClock{
+  display:block;position:absolute;right:4.7em;top:1.62em;letter-spacing:0
+ }
+ .supplyDeck .bagTabs{width:49%;position:absolute;top:.45em;left:22%;padding:.12em}
+ .supplyDeck .bagTabs button{padding:.45em .22em}
+ .supplyDeck .bagGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.4em;margin-top:.4em}
+ .supplyDeck .bagItem,.cardShop .bagItem:last-child:nth-child(odd){
+  grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto;padding:.45em .58em;gap:.39em .62em
+ }
+ .supplyDeck .bagItem .enamel{width:2.57em}
+ .supplyDeck .cardActions,.cardShop .bagItem:last-child:nth-child(odd) .cardActions{
+  grid-column:1/-1;grid-auto-flow:column;align-items:center
+ }
+ .supplyDeck .cardActions button{width:100%;min-height:2.55em;font-size:1em}
+ .supplyDeck .bagCash{margin:.83em 0 .32em}
+ #panel .supplyDeck .bagItem p{line-height:1.32;font-size:.92em}
+ #panel .supplyDeck .bagHint{position:absolute;right:1.22em;top:3.23em;font-size:1em}
+ #panel .supplyDeck:not(.cardShop) .bagHint{position:static;font-size:.97em;margin:0}
+ .targetHead{display:flex;gap:.9em;padding:.46em .66em}
+ .targetHead .enamel{width:2.35em}
+ #panel .targetHead p{font-size:.97em;margin:.12em 0 0}
+ .travelFrom{margin:.43em 0}
+ .targetGrid.stops{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .stops .targetOption{grid-template-columns:auto minmax(0,1fr);padding:.45em .62em;text-align:left;gap:.11em .53em}
+ .targetOption .step{grid-row:1/3;min-width:3.03em;margin:0}
+ .stops .targetOption small{font-size:.94em}
+ .targetGrid.rivals{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .rivals .targetOption{padding:.48em .63em}
+ .rivals .face{width:2.3em}
+ .targetReadout{padding:.4em .71em;margin-top:.56em;gap:.08em}
+ .targetActions{margin-top:.47em}
+ .targetActions button{min-height:2.7em;padding-block:.44em}
+}

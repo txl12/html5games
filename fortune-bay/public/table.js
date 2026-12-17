@@ -42,5 +42,9 @@ export function lineup(names,cfg,models=[]){
  }
  return row;
 }
-export function timeForRoll(s){return 960+Math.abs(s.move?.steps||0)*116+180+(s.move?.hospital!=null?1400:0);}
-export function timeForBot(phase){return ({roll:640,trade:1050,debt:780,buy:820,end:640})[phase]||720;}
+export function timeForRoll(s){return 960+Math.abs(s.move?.steps||0)*116+(s.move?.barrier?380:180)+(s.move?.hospital!=null?1400:0);}
+export function timeForBot(phase,last){
+ // A seat's next action should not cut short a portal or the coin flight.
+ if(phase==='roll'&&last?.a==='item'&&last.k>=6)return 1200;
+ return ({roll:640,trade:1050,debt:780,buy:820,end:640})[phase]||720;
+}

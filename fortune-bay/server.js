@@ -101,7 +101,7 @@ export function mount(server,base='/',folder=process.env.BAY_DATA_DIR||process.e
   const s=r.state,t=now();r.ready=t+delay;r.until=0;
   if(!s||s.phase==='over'||!r.peers.some(Boolean))return;
   const i=actor(s),bot=s.players[i]?.bot;
-  let wait=bot?Math.ceil(timeForBot(s.phase)/r.config.speed):!r.peers[i]?3200+grace:s.phase==='trade'?25000:65000;
+  let wait=bot?Math.ceil(timeForBot(s.phase,r.last)/r.config.speed):!r.peers[i]?3200+grace:s.phase==='trade'?25000:65000;
   if(s.timed){
    r.deadline??=t+s.remainingMs;
    updateClock(r,t);
@@ -145,8 +145,8 @@ export function mount(server,base='/',folder=process.env.BAY_DATA_DIR||process.e
   if(!s||s.phase==='over'||actor(s)!==i)return false;
   if(!auto&&(m.rev!==r.rev||t<r.ready-80||(r.finalUntil!=null&&t>=r.finalUntil)))return false;
   updateClock(r,t);
-  if(!apply(s,i,{a:m.a,k:m.k}))return false;
-  r.last={a:m.a,k:m.k,i,auto};r.rev++;
+  if(!apply(s,i,{a:m.a,k:m.k,target:m.target}))return false;
+  r.last={a:m.a,k:m.k,i,auto,...(m.a==='item'&&m.k>=6?{target:m.target}:{})};r.rev++;
   schedule(r,m.a==='roll'?Math.ceil(timeForRoll(s)/r.config.speed):0);
   save(r);sync(r);return true;
  }

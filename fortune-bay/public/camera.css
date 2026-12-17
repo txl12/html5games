@@ -1,0 +1,31 @@
+#view #orbit svg{display:block;width:1.55em;min-width:1.55em;height:1.55em}
+#needle{transform-origin:16px 16px}
+#view #orbit[aria-expanded=true]{color:#fff7d4;background:linear-gradient(#337775,#164957);border-color:#f8d575}
+#orbitTools{position:absolute;bottom:14px;right:14px;z-index:4;width:min(268px,88%);color:#fff3c6;padding:10px 13px 8px;font-size:13px;border-radius:19px;border:1px solid #ffc470bc;background:linear-gradient(138deg,#144a54f7,#062438f5);box-shadow:inset 0 0 0 3px #001f3055,0 9px 28px #02192961}
+#orbitTools>div,#orbitTools label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#orbitTools button{font-size:22px;min-height:36px;min-width:39px;padding:0 .34em;color:#ffdb92;border:1px solid #ffedaa45;background:#ffffff0b;border-radius:11px}
+#orbitTools #north{font-size:14px;padding:0 1.12em;background:#166357}
+#orbitTools #hideOrbit{margin-left:auto;font-weight:400;border-radius:50%;color:#ffebbb}
+#orbitTools label{font-weight:700;min-height:34px;white-space:nowrap}
+#orbitTools input{min-width:0;flex:1;height:30px;accent-color:#ffc56b;touch-action:none;padding:0;border:0;background:none;cursor:ew-resize}
+#orbitTools output{min-width:3em;text-align:right;color:#9ff3da;font-variant-numeric:tabular-nums}
+#orbitTools button:active{background:#157777}
+#incident.interactive{background:linear-gradient(125deg,#092b45f2,#216369f2);border-color:#ffde86}
+#incident.interactive .enamel{width:2.55em}
+#panel .roadAlert{padding:.8em 1em;border-radius:13px;border:1px solid #ffcc7b80;background:#ed79431e;color:#ffe2ae}
+#itinerary .barred em{color:#ffe087}
+#flat .barred{outline:2px dashed #ffbc63;outline-offset:-4px}
+@media (orientation:portrait),(max-width:1100px){
+ #view{display:flex;left:50%;top:5px;transform:translateX(-50%);max-width:99%}
+ #view button{font-size:12px;min-width:34px;min-height:35px;padding:.35em .61em}
+ #orbitTools{bottom:7px;right:7px}
+}
+@media (max-width:355px),(max-height:480px){
+ #view{gap:4px}
+ #view button{min-height:31px;font-size:11px;padding:.36em .47em}
+ #orbitTools{padding:8px 11px}
+ #orbitTools label{min-height:30px}
+}
+@media (orientation:landscape) and (max-height:560px){
+ #view{left:max(6px,env(safe-area-inset-left));transform:none}
+}
