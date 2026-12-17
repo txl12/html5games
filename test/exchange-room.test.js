@@ -130,6 +130,42 @@ test('the server prices item orders, rejects repeated and out-of-turn orders, an
   assert.deepEqual(restored.state,bought.state);
 });
 
+test('targeted cards survive reconnection, reject tampered targets and settle a single roadblock on remote dice',async t=>{
+ const {seat,request,open,close}=await room(t);
+ const a=await seat(),b=await seat();
+ const {code,token:hostKey}=await request(a,{type:'create',config:{edition:3,revision:4,mapSize:64,speed:3}});
+ const {token}=await request(b,{type:'join',code},a);
+ let r=await request(a,{type:'start'},b);
+ const move=async (ws,other,a,k,target)=>{
+  r=await request(ws,{type:'action',rev:r.rev,a,k,target},other);
+  if(r.delay)await sleep(r.delay+50);
+  return r.state;
+ };
+ const id=r.state.map.find(t=>t.kind==='land'&&t.id>=2&&t.id<12).id;
+ await move(a,b,'buyItem',6);
+ const badTarget={type:'action',rev:r.rev,a:'item',k:6,target:48};
+ assert.equal((await request(a,badTarget)).type,'error');
+ assert.equal((await request(b,{...badTarget,target:id})).type,'error');
+ const placed=await move(a,b,'item',6,id);
+ assert.deepEqual(placed.blocks,[{id,owner:0}]);assert.equal(r.last.target,id);
+ const rolled=await move(a,b,'roll');
+ assert.equal(rolled.move.barrier,undefined);
+ await move(a,b,rolled.phase==='buy'?'skip':'end');
+ await move(b,a,'buyItem',9);
+ const locked=await move(b,a,'item',9,12);
+ assert.equal(locked.players[1].remote,12);
+ await close();await open();
+ const c=await seat(),d=await seat();
+ await request(c,{type:'resume',code,token:hostKey});
+ r=await request(d,{type:'resume',code,token},c);
+ assert.deepEqual(r.state,locked);
+ const stopped=await move(d,c,'roll');
+ assert.deepEqual(stopped.dice,[6,6]);
+ assert.equal(stopped.move.steps,id);
+ assert.deepEqual(stopped.move.barrier,{id,owner:0});
+ assert.equal(stopped.phase,'buy');assert.deepEqual(stopped.blocks,[]);
+});
+
 test('a pre-market SQLite save keeps its property and turn and receives a single opening ticket',async t=>{
   const {dir,seat,request,open,close}=await room(t);
   const a=await seat();

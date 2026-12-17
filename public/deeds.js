@@ -74,26 +74,10 @@ export function buildEstate(pad,owner,level){
  const base=new T.Mesh(pier(w,d,y+(pad.shape==='twin'?.17:1.08),owner,a,b),finish);
  base.receiveShadow=base.castShadow=true;dock.add(base);
  const building=house(dock,owner,level,pad.t);
- const k=Math.min(w*.837,d*1.092);
- const depth=Math.min(k,d*(road?.863:1.062));
- const shift=d*(road?.096:.026);
- building.position.set(0,.031,shift);
- // Test the actual roof silhouette against the rear street. A narrow
- // steeple can rise higher than a flat roof without obscuring a price.
- let ceiling=k;
- if(road){
-  building.updateWorldMatrix(true,true);
-  const inv=building.matrixWorld.clone().invert(),v=new T.Vector3();
-  const clearance=z+shift-road.z-road.d*.5-.051;
-  building.traverse(mesh=>{
-   if(!mesh.isMesh)return;
-   const g=mesh.geometry.attributes.position,local=inv.clone().multiply(mesh.matrixWorld);
-   for(let i=0;i<g.count;i++){
-    v.fromBufferAttribute(g,i).applyMatrix4(local);
-    if(v.y<.02)continue;
-    ceiling=Math.min(ceiling,(clearance+v.z*depth)/v.y);
-   }
-  });
- }
- return {dock,building,k,depth,ceiling:road?Math.max(.12,ceiling):Infinity};
+ // A deed keeps its proportions as the camera orbits. Roof height is
+ // independent of angle, row and any taller buildings next door.
+ const k=Math.min(w*.837,d*1.092),height=k*(1.065+.033*level);
+ building.position.set(0,.031,d*(road?.078:.026));
+ building.scale.set(k,height,k);
+ return {dock,building,k,height};
 }

@@ -5,6 +5,8 @@ import {createCity} from './city.js';
 import {riverLayout} from './river.js';
 import {plotsFor,estateSites} from './parcel.js';
 import {buildEstate} from './deeds.js';
+import {mapExtent,foreground,readableCaption} from './orbit.js';
+import {createTactics} from './tactics.js';
 import {createPort} from './ports.js';
 import {createDistrict} from './district.js';
 const {PI,sin,cos,min,max}=Math;
@@ -76,11 +78,12 @@ function classicTown(scene,region){
  }
  return (t,n,extra)=>{tickCity(t,n,extra);tickSea(t,n);};
 }
-export function createBoard(canvas,{select,play,onView}){
+export function createBoard(canvas,{select,play,onView,onCamera}){
  const renderer=new T.WebGLRenderer({canvas,alpha:false,antialias:true,powerPreference:'high-performance'});
  const small=matchMedia('(pointer:coarse)').matches;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
- const scene=new T.Scene(),camera=new T.OrthographicCamera(-18,18,16,-16,.1,230);
+ const scene=new T.Scene(),camera=new T.OrthographicCamera(-18,18,16,-16,.1,560);
+ const tactics=createTactics(scene);
  const sun=new T.DirectionalLight(0xffefdf,2.1),hemi=new T.HemisphereLight(0xfffdfa,0xe1bd91,1.72);
  sun.position.set(-13,30,10);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20,near:1,far:80});
  sun.shadow.camera.updateProjectionMatrix();sun.shadow.mapSize.setScalar(small?1024:2048);sun.shadow.normalBias=.021;sun.shadow.bias=-.00023;
@@ -113,7 +116,7 @@ export function createBoard(canvas,{select,play,onView}){
   // Mesh templates in models.js are shared. Release only board-specific
   // textures, top planes and materials when loading an older save.
   for(const p of pads){
-   scene.remove(p.root);p.top.geometry.dispose();p.top.material.dispose();p.dispose();
+   scene.remove(p.root);p.label.material.dispose();p.top.geometry.dispose();p.top.material.dispose();p.dispose();
   }
   // First-generation river saves used a fixed route instead of t.xy.
   // Recover those exact grid points to reserve plots in the new scenery.
@@ -128,14 +131,15 @@ export function createBoard(canvas,{select,play,onView}){
   const sites=estateSites(positions,plots,tiles[0].xy);
   pads=tiles.map((t,id)=>{
    const rect=positions[id],{x,z,w,d,shape}=rect;
-   const root=group(scene,x,rect.y-.211,z),{tex,paint,dispose}=tileTexture(t,shape,sites[id]&&{x:sites[id].x-x,z:sites[id].z-z});
+   const root=group(scene,x,rect.y-.211,z),{tex,paint,dispose}=tileTexture(t,shape);
    root.userData.id=id;
    const inset=twin?.062:shape==='square'?.083:.048;
    if(twin)geo(root,bevel(w+.095,.511,d+.095,.139),0x10374a,0,-.244,0);
    geo(root,bevel(w-inset,.41,d-inset,shape==='square'?.107:.067,4),0xf6b552,0,0,0);
    const top=geo(root,new T.PlaneGeometry(w-inset-.018,d-inset-.018),new T.MeshBasicMaterial({map:tex}),0,.211,0);
    top.rotation.x=-PI/2;top.castShadow=false;top.userData.id=id;
-   return {...rect,t,root,top,paint,dispose,stamp:'',estate:null,site:sites[id]};
+   const label=readableCaption(top);
+   return {...rect,t,root,top,label,paint,dispose,stamp:'',estate:null,site:sites[id],facing:null};
   });
  }
  // Coin cache on the marked robbery stop, separate from the temporary spray.
@@ -171,6 +175,7 @@ export function createBoard(canvas,{select,play,onView}){
    if(tokens[i]?.model===model)continue;
    if(tokens[i])scene.remove(tokens[i].base);
    tokens[i]={...piece(scene,model,i),model};
+   foreground(tokens[i].base);tokens[i].base.userData.token=true;
   }
  }
  // A luminous plinth marks the active merchant even when several pieces
@@ -193,6 +198,7 @@ export function createBoard(canvas,{select,play,onView}){
  const tmp=new T.Object3D();sparks.frustumCulled=false;sparks.visible=false;
  let state,motion=null,pop=null,night=0,targetNight=0,last=0,speed=1,lastStep=0;
 
+ foreground(pointer);foreground(tray,10);
  const arrows=[];
  for(const [k,c] of [[1,0x123550],[.723,0xffdc72]]){
   const m=new T.InstancedMesh(needle,new T.MeshBasicMaterial({color:c}),64);
@@ -206,8 +212,8 @@ export function createBoard(canvas,{select,play,onView}){
    m.count=pads.length;
    pads.forEach((p,i)=>{
     const q=step(i,dir);
-    const offset=p.z===q.z?0:min(p.w,q.w)*.342;
-    tmp.position.set((p.x+q.x)*.5+offset,max(p.y,q.y)+.082+(1-k)*.064,(p.z+q.z)*.5);
+    const [ex,ez]=arrowInset(p,q);
+    tmp.position.set((p.x+q.x)*.5+ex,max(p.y,q.y)+.082+(1-k)*.064,(p.z+q.z)*.5+ez);
     tmp.rotation.set(-PI*.5,0,-Math.atan2(q.x-p.x,p.z-q.z));
     tmp.scale.setScalar(k*(twin?.43:pads.length===56?.248:.307));
     tmp.updateMatrix();m.setMatrixAt(i,tmp.matrix);
@@ -217,22 +223,56 @@ export function createBoard(canvas,{select,play,onView}){
  }
  const step=(id,n)=>pads[(id+n+pads.length)%pads.length];
  const size={w:1,h:1},contacts=new Map();
- let zoom=1,tilt=1.045,dx=0,dz=0,drag,mode='auto',seat=-1;
+ const rad=PI/180,defaultTilt=47*rad;
+ let yaw=0,tilt=defaultTilt,face=0,reported='',magnify=1;
+ let zoom=1,dx=0,dz=0,drag,mode='auto',seat=-1,swap=null;
+ // Texture quadrants follow the viewer. Actual route coordinates, ramps,
+ // buildings and the direction of travel remain fixed in world space.
+ function faceCards(){
+  const quarter=PI/2;
+  face=Math.round(yaw/quarter)*quarter;
+  for(const p of pads){
+   const rect=p.w!==p.d,odd=rect&&Math.abs(sin(face))>.5;
+   if(p.facing===face)continue;
+   if(!!p.swapped!==odd){
+    const {tex,paint,dispose}=tileTexture(p.t,odd?(p.shape==='tall'?'wide':'tall'):p.shape);
+    p.dispose();p.top.material.map=p.label.material.map=tex;
+    Object.assign(p,{paint,dispose,swapped:odd});if(p.ink)paint(...p.ink);
+   }
+   p.facing=face;
+   p.top.rotation.set(-PI/2,face,0,'YXZ');
+   p.top.scale.set(odd?p.d/p.w:1,odd?p.w/p.d:1,1);
+   laneDirection=null;
+  }
+ }
+ function arrowInset(p,q){
+  const a=cos(face),b=sin(face);
+  return p.z!==q.z?[a*min(p.w,q.w)*.342,0]:[0,-b*min(p.d,q.d)*.342];
+ }
  function changeMode(next,lock=seat){
   const changed=mode!==next||seat!==lock;
   mode=next;seat=lock;
   if(changed)onView?.(mode,seat);
  }
  function halfHeight(){
-  const ratio=size.h/size.w;
-  if(district)return max(district.halfX*ratio,district.halfZ*sin(tilt)+1.72);
-  return max(17.28*ratio,17.59*sin(tilt)+1.01);
+  return mapExtent(district?.halfX??17.28,district?.halfZ??17.59,yaw,tilt,size.h/size.w);
  }
  function cameraView(){
   const half=halfHeight()/zoom,r=half*size.w/size.h;
   Object.assign(camera,{left:-r,right:r,top:half,bottom:-half});
-  camera.position.set(dx,86*sin(tilt),86*cos(tilt)+dz);
+  camera.position.set(dx+216*cos(tilt)*sin(yaw),216*sin(tilt),216*cos(tilt)*cos(yaw)+dz);
   camera.lookAt(dx,0,dz);camera.updateProjectionMatrix();camera.updateMatrixWorld();
+  const angle=(Math.round(yaw/rad)%360+360)%360,elevation=Math.round(tilt/rad);
+  const key=angle*100+elevation;
+  if(reported!==key){reported=key;onCamera?.(angle,elevation);}
+ }
+ function orbit(angle,pitch=tilt){
+  const before=halfHeight()/zoom;
+  yaw=Math.atan2(sin(angle),cos(angle));tilt=max(34*rad,min(79*rad,pitch));
+  faceCards();
+  if(mode!=='reset')zoom=max(1,halfHeight()/before);
+  if(!swap&&(!motion||(performance.now()-motion.start)*speed>960+motion.steps*116+(Number.isInteger(motion.hospital)?1246:0)))track(0,null,true);
+  cameraView();
  }
  function track(dt,path,instant=false){
   if(!state||mode==='free'||mode==='reset')return;
@@ -248,9 +288,10 @@ export function createBoard(canvas,{select,play,onView}){
   let x=X*.942+(b.x-X+(target.x-b.x)*f)*.215;
   const distance=min(id,pads.length-id);
   const entry=(port==='us'||port==='kr')?max(0,1-distance/3):0;
-  let z=Z*.918+(b.z-Z+(target.z-b.z)*f)*.225-(at.y+(a.y-at.y)*f+.15)/Math.tan(tilt)-entry*(port==='us'?1.64:.485);
+  let z=Z*.918+(b.z-Z+(target.z-b.z)*f)*.225-entry*(port==='us'?1.64:.485);
   const w=size.w/size.h;
-  const horizontal=Math.abs(a.x-at.x)>Math.abs(a.z-at.z);
+  const horizontal=Math.abs((a.x-at.x)*cos(yaw)-(a.z-at.z)*sin(yaw))>
+   Math.abs((a.z-at.z)*cos(yaw)+(a.x-at.x)*sin(yaw));
   const across=size.w<=520?(pads.length===56?2.1:2.34):2.975;
   let visible=unit*max(horizontal?min(2.285,4.425/w):2.363,across/w)*(1+entry*(port==='us'?.286:.044));
   if(district){
@@ -259,20 +300,24 @@ export function createBoard(canvas,{select,play,onView}){
    const across=size.w<=520?3.559:4.697;
    const look=riding?.277:.132;
    x=X+(b.x-X+(target.x-b.x)*f)*look;
-   z=Z+(b.z-Z+(target.z-b.z)*f)*look-(at.y+(a.y-at.y)*f+.284)/Math.tan(tilt);
+   z=Z+(b.z-Z+(target.z-b.z)*f)*look;
    visible=unit*max(horizontal?1.222:1.543,across/(2*w));
-   if(riding&&path.transfer){
-    const {x:X,z:Z,y,arc}=path.transfer;
-    x=X;z=Z-(y+.331)/Math.tan(tilt);
-    visible+=arc*unit*.872;
-   }
   }
+  let focus=at.y+(a.y-at.y)*f+.351;
   if(!riding&&at.estate){
-   x+=(at.site.x-at.x)*.24;
-   z+=(at.site.z-at.z)*.227-.147;
-   if(district&&at.site.z<at.z-.1)visible=max(visible,unit*1.55);
+   const u=at.site.x-at.x,v=at.site.z-at.z;
+   x+=u*.273;z+=v*.273;focus+=.448;
+   if(district)visible=max(visible,unit*(1.453-.287*(u*sin(yaw)+v*cos(yaw))/unit));
   }
-  const k=instant||riding&&path.transfer?1:1-Math.exp(-dt*(riding?14*speed:8.75));
+  const flight=swap?.positions?.[who]||(riding&&path.transfer);
+  if(flight){
+   x=flight.x;z=flight.z;focus=flight.y+.331;
+   visible+=flight.arc*unit*1.115;
+  }
+  x-=sin(yaw)*focus/Math.tan(tilt);
+  z-=cos(yaw)*focus/Math.tan(tilt);
+  visible=max(2.32,visible/magnify);
+  const k=instant||flight?1:1-Math.exp(-dt*(riding?14*speed:8.75));
   dx+=(x-dx)*k;dz+=(z-dz)*k;
   zoom+=(max(1,halfHeight()/visible)-zoom)*(instant?1:1-Math.exp(-dt*7.2));
  }
@@ -297,9 +342,13 @@ export function createBoard(canvas,{select,play,onView}){
    if(mode==='free'||(mode==='follow'&&!s.players[seat]))changeMode('auto',-1);
   }
   state=s;speed=rate||1;targetNight=nightMode?1:0;
+  if(changed){faceCards();magnify=1;}
+  tactics.set(s,action,pads,speed);
   if(changed)night=targetNight;
   syncModels(s.players);
   const now=performance.now();
+  swap=action?.a==='item'&&action.k===7&&s.interaction?.k===7&&!s.interaction.blocked?
+    {...s.interaction,start:now,positions:{}}:null;
   motion=action?.a==='roll'&&s.move?{direction:1,...s.move,start:now}:null;lastStep=0;
   if(motion){
    if(motion.blocked==='guard'||motion.blocked==='bail')delete motion.hospital;
@@ -309,6 +358,7 @@ export function createBoard(canvas,{select,play,onView}){
    }
    play('roll');
   }
+  if(pop&&pads[pop.id]?.estate)pads[pop.id].estate.building.position.y=.031;
   if(['buy','upgrade','accept','sell','spin','invest','divest'].includes(action?.a)){
    pop={start:now,id:['sell','upgrade'].includes(action.a)?action.k:s.players[action.i??s.turn].pos};
   }
@@ -319,7 +369,7 @@ export function createBoard(canvas,{select,play,onView}){
    const dropped=id===hazard?s.droppedGold||0:0;
    const stamp=[owner,level,cost,count,dropped].join('.');
    if(pad.stamp===stamp)return;
-   pad.stamp=stamp;pad.single=single;pad.paint(owner,level,cost,single,count,dropped);
+   pad.stamp=stamp;pad.single=single;pad.ink=[owner,level,cost,single,count,dropped];pad.paint(...pad.ink);
    if(pad.owner!==owner||pad.level!==level){
     // Each dock is a child of the owning tile's pick group, so a tap on
     // the roof, quay or card resolves to the same deed and the same dialog.
@@ -339,9 +389,17 @@ export function createBoard(canvas,{select,play,onView}){
   sun.color.setHex(0xffefdb).lerp(new T.Color(0x89abff),night);sun.intensity=2.06-.93*night;
 
   tickTown(t,night,{round:state.round,festival:state.round%5===0});
-  for(const {estate} of pads)if(estate){
-   const {building,k,depth,ceiling}=estate;
-   building.scale.set(k,min(k,ceiling*Math.tan(tilt)),depth);
+  if(swap){
+   const u=min(1,(ms-swap.start)*speed/850),f=u*u*(3-2*u),arc=sin(PI*u);
+   const a=pads[swap.from],b=pads[swap.to],x=b.x-a.x,z=b.z-a.z;
+   const distance=Math.hypot(x,z)||1,skew=1.38*arc/distance;
+   const lift=max(3.6,min(9.5,distance*.29))*arc;
+   for(const id of [swap.i,swap.target]){
+    const sign=id===swap.i?1:-1,t=sign===1?f:1-f;
+    swap.positions[id]={x:a.x+x*t-z*sign*skew,z:a.z+z*t+x*sign*skew,
+     y:a.y+(b.y-a.y)*t+.024+lift,arc};
+   }
+   if(u>=1)swap=null;
   }
   const active=playerFor(state),tt=motion?(ms-motion.start)*speed/1000:-1;
   const dist=motion?min(motion.steps,max(0,(tt-.96)/.116)):0;
@@ -361,12 +419,13 @@ export function createBoard(canvas,{select,play,onView}){
   const dir=moving?motion.direction:state.players[active].direction||1;
   const current=transfer?(transfer.mix>.5?motion.hospital:motion.to):moving?(motion.from+dir*Math.floor(dist)+pads.length)%pads.length:state.players[active].pos;
   const at=pads[current],next=step(current,dir),f=dist%1;
-  track(dt,moving?{current,f,transfer}:null);cameraView();lane(dir);
+  track(dt,moving?{current,f,transfer}:null);cameraView();lane(dir);tactics.frame(ms,camera);
   if(tt>=0&&tt<1.41){
    // Keep both dice readable in the local view, even when locked to a spectator.
    const k=max(.48,min(2.42,camera.top*.126,camera.right*.172));
    tray.scale.setScalar(k);
-   tray.position.set(dx,9.5,dz+9.5/Math.tan(tilt)-4.35*k-camera.top*.326/sin(tilt));
+   const forward=9.5/Math.tan(tilt)-4.35*k-camera.top*.282/sin(tilt);
+   tray.rotation.y=yaw;tray.position.set(dx+forward*sin(yaw),9.5,dz+forward*cos(yaw));
   }
   rollDice(state.dice,tt);
   const {x:cx,z:cz,w,d}=at;
@@ -374,11 +433,12 @@ export function createBoard(canvas,{select,play,onView}){
   rings.scale.set(w/3,1,d/3);rings.position.set(cx,at.y+.031+sin(t*5)*.017,cz);
   rings.userData.id=current;pointer.userData.id=beacon.userData.id=current;
   const ax=next.x-cx,az=next.z-cz,r=.5+.018*sin(t*5.4);
-  const offset=az?min(w,next.w)*.342:0;
-  beacon.position.set(cx+ax*r+offset,max(at.y,next.y)+8,cz+az*r+7.95/Math.tan(tilt));
-  beacon.rotation.set(-tilt,0,-Math.atan2(ax,-az));
+  const [ex,ez]=arrowInset(at,next),forward=7.95/Math.tan(tilt);
+  const sx=ax*cos(yaw)-az*sin(yaw),sy=(az*cos(yaw)+ax*sin(yaw))*sin(tilt);
+  beacon.position.set(cx+ax*r+ex+forward*sin(yaw),max(at.y,next.y)+8,cz+az*r+ez+forward*cos(yaw));
+  beacon.rotation.set(-tilt,yaw,-Math.atan2(sx,-sy),'YXZ');
   beacon.scale.setScalar(twin?.539:pads.length===56?.337:.428);
-  beacon.visible=state.phase!=='over'&&!moving;
+  beacon.visible=state.phase!=='over'&&!moving&&!swap;
   for(let i=0;i<tokens.length;i++){
    const {base,head}=tokens[i],p=state.players[i];base.visible=!!p&&!p.out;
    if(!base.visible)continue;
@@ -387,7 +447,10 @@ export function createBoard(canvas,{select,play,onView}){
    let {x,z}=pad,y=pad.y+.011,scale=1;
    base.userData.id=p.pos;
 
-   if(transfer&&i===motion.i){
+   if(swap?.positions[i]){
+    const q=swap.positions[i];
+    x=q.x;y=q.y;z=q.z;scale=.799+q.arc*.227;
+   }else if(transfer&&i===motion.i){
     x=transfer.x;z=transfer.z;y=transfer.y;
     scale=.933+.085*transfer.arc;base.userData.id=current;
    }else if(moving&&i===motion.i){
@@ -415,14 +478,14 @@ export function createBoard(canvas,{select,play,onView}){
     }
    }else if(pad.single){
     // Reserve a full-width caption on the short side of each narrow lot.
-    if(pad.shape==='wide'){
+    if((pad.shape==='wide')!==!!pad.swapped){
      x-=.785;z+=.294;scale=.615;
     }else{
      z-=.261;scale=.626;
     }
    }else{
     // All guests now share the full card, including after construction.
-    const W=pad.w,D=pad.d,tall=pad.shape==='tall';
+    const W=pad.swapped?pad.d:pad.w,D=pad.swapped?pad.w:pad.d,tall=W<D;
     const cols=tall?(count<=3?1:2):count<=3?count:count===4?2:3;
     const rows=Math.ceil(count/cols),col=slot%cols,row=Math.floor(slot/cols);
     const n=min(cols,count-row*cols);
@@ -437,6 +500,11 @@ export function createBoard(canvas,{select,play,onView}){
     x+=(pad.x-x)*settle;z+=(pad.z-z)*settle;
     scale+=((!district&&pads.length===56?.817:1.051)-scale)*settle;
    }
+   if(!(moving&&motion.i===i)&&!swap?.positions[i]){
+    const u=x-pad.x,v=z-pad.z;
+    x=pad.x+u*cos(face)+v*sin(face);z=pad.z+v*cos(face)-u*sin(face);
+   }
+   base.rotation.y=yaw;head.rotation.x=-tilt*.88;
    base.position.set(x,y,z);
    base.scale.setScalar(scale);head.rotation.y=.16*sin(t*2+i);
    if(i===active){pointer.position.set(x,y,z);pointer.scale.setScalar(scale*(1.042+.068*sin(t*5)));}
@@ -446,7 +514,7 @@ export function createBoard(canvas,{select,play,onView}){
   if(transfer){
    escort.position.set(transfer.x,transfer.y,transfer.z);
    beaconRing.scale.setScalar(1.078+.143*sin(t*16));
-   med.rotation.x=-tilt;med.position.set(1.165,1.384,.11);
+   escort.rotation.y=yaw;med.rotation.x=-tilt;med.position.set(1.165,1.384,.11);
    flasher.color.setHex(sin(t*17)>0?0xe1223a:0x1384ff);
    if(!motion.spray){
     pop={id:motion.to,start:ms-elapsed*1000/speed};motion.spray=true;
@@ -455,14 +523,16 @@ export function createBoard(canvas,{select,play,onView}){
   cache.visible=hazard>=0&&state.droppedGold>0&&(!Number.isInteger(motion?.hospital)||elapsed>.305);
   if(cache.visible){
    const p=pads[hazard];
-   cache.position.set(p.x+.938,p.y+.048,p.z-.484);cache.userData.id=hazard;
+   cache.rotation.y=yaw;
+   cache.position.set(p.x+.938*cos(face)-.484*sin(face),p.y+.048,p.z-.484*cos(face)-.938*sin(face));
+   cache.userData.id=hazard;
    star.rotation.set(-tilt,0,t*1.611);star.scale.setScalar(.897+.234*sin(t*7));
   }
   sparks.visible=false;
   if(pop){
    const e=(ms-pop.start)*speed/930;
    const pad=pads[pop.id];
-   if(pad?.estate)pad.estate.building.scale.y*=e>=1?1:min(1,e*4)+.162*sin(PI*4*e)*(1-e);
+   if(pad?.estate)pad.estate.building.position.y=.031+(e>=1?0:.263*sin(PI*e)*(1-e));
    if(!pad||e>=1)pop=null;
    else{
     const {x,z}=pad.estate?pad.site:pad;sparks.visible=true;
@@ -485,12 +555,22 @@ export function createBoard(canvas,{select,play,onView}){
  }
  function view(action,lock){
   if(action==='reset'){adjust(1);return;}
-  if(action==='tilt'){tilt=tilt>1.2?.852:tilt<.94?1.045:1.339;cameraView();return;}
+  if(action==='north'){orbit(0,defaultTilt);return;}
+  if(action==='left'||action==='right'||action==='rotate'){
+   const degrees=action==='left'?-30:action==='right'?30:Number(lock);
+   if(Number.isFinite(degrees))orbit(yaw+degrees*rad);
+   return;
+  }
+  if(action==='pitch'){if(Number.isFinite(lock))orbit(yaw,lock*rad);return;}
+  if(action==='tilt'){
+   const p=Math.round(tilt/rad);
+   orbit(yaw,(p<43?47:p<56?63:p<70?76:36)*rad);return;
+  }
   if(action==='out'){adjust(zoom*.78);return;}
   if(action==='in'||action==='auto'||action==='follow'){
    const who=action==='auto'?-1:action==='follow'?lock:seat;
    changeMode(Number.isInteger(who)&&who>=0?'follow':'auto',who??-1);
-   if(action==='in'){track(0,null,true);cameraView();}
+   if(action==='in'){magnify=1;track(0,null,true);cameraView();}
   }
  }
  const ray=new T.Raycaster();
@@ -498,11 +578,23 @@ export function createBoard(canvas,{select,play,onView}){
   const b=canvas.getBoundingClientRect();
   ray.setFromCamera({x:(x-b.left)*2/b.width-1,y:1-(y-b.top)*2/b.height},camera);
   const objects=pads.map(p=>p.root);
+  objects.push(tactics.root);
   for(const {base} of tokens)if(base.visible)objects.push(base);
   if(pointer.visible)objects.push(pointer);
   if(beacon.visible)objects.push(beacon);
   if(cache.visible)objects.push(cache);
-  const hit=ray.intersectObjects(objects,true)[0];
+  // Tokens and the legible part of a caption can be drawn in front of
+  // roofs. Resolve taps in that same visual order, ignoring hidden markers.
+  const intersections=ray.intersectObjects(objects,true).filter(({object})=>{
+   for(let m=object;m;m=m.parent)if(!m.visible)return false;
+   return true;
+  });
+  const merchant=intersections.find(({object})=>{
+   for(let m=object;m;m=m.parent)if(m.userData.token)return true;
+  });
+  const label=intersections.find(({object,uv})=>object===pads[object.userData.id]?.top&&
+   uv&&uv.y>.07&&uv.y<.509&&Math.abs(uv.x-.5)<.46);
+  const hit=merchant??label??intersections[0];
   if(hit){
    for(let m=hit.object;m;m=m.parent){
     if(m.userData.id!=null)return select(m.userData.id);
@@ -517,45 +609,65 @@ export function createBoard(canvas,{select,play,onView}){
  }
  const midpoint=()=>{
   const [a,b]=contacts.values();
-  return b?{x:(a.x+b.x)*.5,y:(a.y+b.y)*.5,span:Math.hypot(a.x-b.x,a.y-b.y)}:a;
+  return b?{x:(a.x+b.x)*.5,y:(a.y+b.y)*.5,span:max(1,Math.hypot(a.x-b.x,a.y-b.y)),
+   angle:Math.atan2(b.y-a.y,b.x-a.x)}:a;
  };
- function begin(moved){
-  const point=midpoint();
-  drag=point?{...point,dx,dz,zoom,moved,scale:camera.top*2/size.h}:null;
+ // Project pixels onto the board plane in the current camera basis. This
+ // keeps the world point under a finger stationary when pinching or turning.
+ function ground(point,angle=yaw,scale=camera.top*2/size.h){
+  const b=canvas.getBoundingClientRect();
+  const u=(point.x-b.left-b.width*.5)*scale,v=(point.y-b.top-b.height*.5)*scale/sin(tilt);
+  return {x:u*cos(angle)+v*sin(angle),z:v*cos(angle)-u*sin(angle)};
  }
- canvas.style.touchAction='none';
+ function begin(moved,rotate=false){
+  const point=midpoint();
+  drag=point?{...point,dx,dz,yaw,tilt,moved,rotate,magnify,mode,anchor:ground(point),height:camera.top}:null;
+ }
+ canvas.style.touchAction='none';canvas.oncontextmenu=e=>e.preventDefault();
  canvas.onpointerdown=e=>{
-  if(e.button!==0||contacts.size===2)return;
+  if((e.button!==0&&e.button!==2)||contacts.size===2)return;
   canvas.setPointerCapture(e.pointerId);
-  contacts.set(e.pointerId,{x:e.clientX,y:e.clientY});begin(contacts.size===2);
+  contacts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  begin(contacts.size===2,e.button===2||e.shiftKey);
  };
  canvas.onpointermove=e=>{
   if(!drag||!contacts.has(e.pointerId))return;
   contacts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  const p=midpoint();
-  if(!drag.moved&&Math.hypot(drag.x-p.x,drag.y-p.y)<6)return;
+  const p=midpoint(),x=p.x-drag.x,y=p.y-drag.y;
+  if(!drag.moved&&Math.hypot(x,y)<5)return;
   drag.moved=true;
-  const b=canvas.getBoundingClientRect();
-  const next=drag.span?clampZoom(drag.zoom*p.span/drag.span):zoom;
-  const scale=drag.scale*drag.zoom/next;
-  dx=bound(drag.dx+(drag.x-b.left-b.width*.5)*drag.scale-(p.x-b.left-b.width*.5)*scale);
-  dz=bound(drag.dz+((drag.y-b.top-b.height*.5)*drag.scale-(p.y-b.top-b.height*.5)*scale)/sin(tilt),'z');
+  if(drag.rotate){
+   orbit(drag.yaw+x*.008,drag.tilt+y*.005);return;
+  }
+  let next=zoom;
+  if(drag.span){
+   const scale=p.span/drag.span;
+   if(drag.mode==='auto'||drag.mode==='follow'){
+    magnify=min(2.9,max(.4,drag.magnify*scale));
+    orbit(drag.yaw+p.angle-drag.angle);return;
+   }
+   orbit(drag.yaw+p.angle-drag.angle);
+   next=clampZoom(halfHeight()*scale/drag.height);
+  }
+  const now=ground(p,yaw,halfHeight()*2/(next*size.h));
+  dx=bound(drag.dx+drag.anchor.x-now.x);
+  dz=bound(drag.dz+drag.anchor.z-now.z,'z');
   adjust(next);
  };
  canvas.onpointerup=e=>{
   const d=drag;if(!contacts.delete(e.pointerId))return;
   begin(true);
-  if(d&&!d.moved&&Math.hypot(d.x-e.clientX,d.y-e.clientY)<=8)pick(e.clientX,e.clientY);
+  if(d&&!d.moved&&!d.rotate&&Math.hypot(d.x-e.clientX,d.y-e.clientY)<=8)pick(e.clientX,e.clientY);
  };
  canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(contacts.delete(e.pointerId))begin(true);};
  canvas.onwheel=e=>{
   e.preventDefault();
-  const b=canvas.getBoundingClientRect(),before=camera.top*2/size.h;
+  const before=ground(e);
   adjust(zoom*(e.deltaY<0?1.25:.8));
   if(zoom>1){
-   const diff=before-camera.top*2/size.h;
-   dx=bound(dx+(e.clientX-b.left-b.width*.5)*diff);
-   dz=bound(dz+(e.clientY-b.top-b.height*.5)*diff/sin(tilt),'z');
+   const after=ground(e);
+   dx=bound(dx+before.x-after.x);
+   dz=bound(dz+before.z-after.z,'z');
    cameraView();
   }
  };

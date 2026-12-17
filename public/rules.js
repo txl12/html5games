@@ -1,6 +1,8 @@
 // Fortune Bay. Serializable, deterministic game state shared by offline and online play.
 import {hydrateMarket,stockValue,marketChoices,tradeStock,spinWheel,closeMarket,marketBot,companiesFor,validOrder} from './market.js';
 import {buildAtlas} from './atlas.js';
+import {actionCards,targets,playTarget,previewMove,planCard} from './maneuvers.js';
+export {previewMove};
 import {currentRevision,opening,limits,coins,target,robberyMin,robberyMax,jailed} from './economy.js';
 export {companies,companiesFor,prizes,stockValue,tradeQty,orderKey,orderCompany,validOrder} from './market.js';
 export const items=[
@@ -8,13 +10,14 @@ export const items=[
   {name:'防潮堤',price:2000,desc:'抵消下一笔租金或税费，直至使用。'},
   {name:'包工队',price:1600,desc:'下一次翻修只需付一半费用。'},
   {name:'揽客券',price:2000,rewardOnly:true,desc:'立即获得 100，另加每级地产 45 的分红。'},
-  {name:'保镖卡',price:2200,protects:'robbery',desc:'遭遇打劫时自动消耗一张，不掉金币，也不用住院。'},
-  {name:'保释卡',price:1800,protects:'jail',desc:'停在监狱时自动消耗一张，免于监禁，照常收取收益。'}
+  {name:'保镖卡',price:2200,protects:'robbery',desc:'自动挡住一次打劫或抢夺，打劫时也无需住院。'},
+  {name:'保释卡',price:1800,protects:'jail',desc:'停在监狱时自动消耗一张，免于监禁，照常收取收益。'},
+  ...actionCards
 ];
 export const itemResale=k=>items[k].price/2;
 export const ticketResale=500;
 
-export const itemDetails=(s,k)=>k===3&&s.revision===currentRevision?'立即获得 1,000，另加每级地产 450 的分红。':items[k].desc;
+export const itemDetails=(s,k)=>k===6&&s.players.length===1?'在前方 1～12 格设置路障，自己经过时停下并触发落点。':k===3&&s.revision===currentRevision?'立即获得 1,000，另加每级地产 450 的分红。':items[k].desc;
 const districts=[
   ['渔人湾','#159f99',['鱼市','帆巷','海螺街','渔灯埠','白鹭堤']],
   ['珊瑚岸','#ee6753',['贝壳滩','灯塔街','礁湖','星沙湾','琉璃滩']],
@@ -92,6 +95,7 @@ export function hydrate(s){
   // A saved board's geometry is defined by its deeds, independent of menu defaults.
   s.timed??=false;
   if(s.timed)s.remainingMs??=1200000;
+  if(s.charter)s.blocks??=[];
   for(const p of s.players){p.restarts??=0;p.penalty??=0;}
   return hydrateMarket(s,tilesFor(s));
 }
@@ -177,17 +181,23 @@ export function choices(s){
   const i=s.turn,p=s.players[i],id=p.pos,a=[];
   const add=(action,label,desc='',k)=>a.push(k===undefined?{a:action,label,desc}:{a:action,label,desc,k});
   if(s.phase==='roll'){
-    add('roll',p.compass?'前进 6 格':'掷骰子',p.compass?'引航灯生效，两骰均为 3':'两枚骰子点数相加');
+    const locked=p.remote||Number(p.compass)*6;
+    const trip=locked?previewMove(s,i,locked):null;
+    add('roll',p.remote?'遥控 '+p.remote+' 点':p.compass?'前进 6 格':'掷骰子',trip?'前进 '+trip.steps+' 格'+(trip.barrier?' · 遇路障停下':''):'两枚骰子点数相加');
     if(s.charter){
       for(const k of new Set(p.items))
         add('sellItem','卖出'+items[k].name,'按标价的一半卖出一件，收回 '+itemResale(k)+' 金币。',k);
       if(!s.used.shop&&p.items.length<5)items.forEach((card,k)=>{
-        if(!card.rewardOnly&&canSpend(s,p,card.price))
+        if(!card.rewardOnly&&(!card.duel||s.players.length>1)&&canSpend(s,p,card.price))
           add('buyItem','购买'+card.name,'支付 '+card.price+' 金币。'+itemDetails(s,k),k);
       });
     }
     if(!s.used.item)for(const k of new Set(p.items)){
-      if(items[k].protects||(k===0&&p.compass)||(k===1&&p.shield)||(k===2&&p.coupon))continue;
+      if(k>=6){
+        if(s.charter)a.push(...targets(s,i,k));
+        continue;
+      }
+      if(items[k].protects||(k===0&&locked)||(k===1&&p.shield)||(k===2&&p.coupon))continue;
       add('item',items[k].name,itemDetails(s,k),k);
     }
     s.lots.forEach(({owner,level},k)=>{
@@ -226,6 +236,7 @@ function checkBalance(s,i){
   if(p.out||p.cash>s.floor)return;
   p.out=true;
   p.status='破产';p.skip=0;
+  if(s.charter){s.blocks=s.blocks.filter(b=>b.owner!==i);delete p.remote;}
   // The bank takes the collateral. Keep the actual closing balance visible.
   s.lots.forEach((l,id)=>{if(l.owner===i)s.lots[id]=zero();});
   for(const h of p.stocks){h.qty=0;h.cost=0;}
@@ -261,7 +272,7 @@ function liquidate(s){
     p.shield=p.coupon=p.compass=false;
     return {cash,land,stock,goods,tickets,total};
   });
-  s.lots=s.lots.map(zero);
+  s.lots=s.lots.map(zero);s.blocks=[];
   if(s.history?.length)s.history[s.history.length-1]=s.players.map(p=>p.cash);
   log(s,'终局变现 · 股票按收盘价，地产按市值七折，道具按半价，余券每张 '+ticketResale);
 }
@@ -326,7 +337,8 @@ function advance(s){
 function gift(s){
   const p=s.players[s.turn];
   if(p.items.length>=5){p.cash+=coins(s,120);return '道具已满，折现 '+coins(s,120);}
-  const k=random(s,s.charter?items.length:4);p.items.push(k);return '获得'+items[k].name;
+  const deck=s.charter?items.map((_,k)=>k).filter(k=>s.players.length>1||!items[k].duel):[0,1,2,3];
+  const k=deck[random(s,deck.length)];p.items.push(k);return '获得'+items[k].name;
 }
 function end(s,title,message){
   say(s,'end',title,message);log(s,s.players[s.turn].name+' · '+title+' · '+message);
@@ -388,14 +400,20 @@ function collectDrop(s,p,from,direction,steps){
 function roll(s){
   const tiles=tilesFor(s);
   const i=s.turn,p=s.players[i],from=p.pos;
-  const dice=s.dice=p.compass?[3,3]:[1+random(s,6),1+random(s,6)];
-  p.compass=false;
+  const remote=p.remote;
+  const dice=s.dice=remote?[Math.floor(remote/2),Math.ceil(remote/2)]:
+    p.compass?[3,3]:[1+random(s,6),1+random(s,6)];
+  p.compass=false;delete p.remote;
   const direction=p.direction===-1?-1:1;
-  const steps=dice[0]+dice[1],to=p.pos=(from+steps*direction+tiles.length)%tiles.length;
-  s.move={id:(s.move?.id||0)+1,i,from,to,steps,dice};
+  const trip=previewMove(s,i,dice[0]+dice[1]),{steps,to,barrier}=trip;
+  p.pos=to;
+  s.move={id:(s.move?.id||0)+1,i,from,dice,...trip};
+  if(remote)s.move.remote=remote;
+  if(barrier)s.blocks=s.blocks.filter(b=>b.id!==to);
   if(s.edition===3)s.move.direction=direction;
   const tile=tiles[to],lot=s.lots[to];
-  log(s,p.name+' 掷出 '+dice.join(' + ')+' → '+tile.name);
+  log(s,p.name+(remote?' 遥控 ':' 掷出 ')+dice.join(' + ')+
+    (barrier?' · 被'+s.players[barrier.owner].name+'的路障拦下，走 '+steps+' 格':'')+' → '+tile.name);
   // Do not count the departure space. Reversing and recrossing a port
   // cannot earn a second grant until the opposite port has been visited.
   const passed=id=>{
@@ -484,7 +502,7 @@ function roll(s){
 export function apply(s,i,m){
   if(!m||actor(s)!==i||i<0)return false;
   const order=s.edition===3&&(m.a==='invest'||m.a==='divest');
-  if(order?!validOrder(s,m.a,m.k):!choices(s).some(c=>c.a===m.a&&c.k===m.k))return false;
+  if(order?!validOrder(s,m.a,m.k):!choices(s).some(c=>c.a===m.a&&c.k===m.k&&c.target===m.target))return false;
   const tiles=tilesFor(s);
   const {a,k}=m,p=s.players[i],lot=s.lots[k];
   switch(a){
@@ -512,6 +530,12 @@ export function apply(s,i,m){
       log(s,p.name+' · '+s.message);break;
     case 'item':
       p.items.splice(p.items.indexOf(k),1);s.used.item=true;
+      if(k>=6){
+        s.message=playTarget(s,i,k,m.target);
+        log(s,p.name+' 使用'+items[k].name+' · '+s.message);
+        if(k===8)checkBalance(s,m.target);
+        break;
+      }
       if(k===0)p.compass=true;
       if(k===1)p.shield=true;
       if(k===2)p.coupon=true;
@@ -588,6 +612,8 @@ export function botMove(s){
     if(find('spin'))return find('spin');
     if(find('item',3))return find('item',3);
     if(s.charter){
+      const card=planCard(s,opts,reserve,rent,final);
+      if(card)return card;
       if(final)return find('roll');
       if(p.cash<0&&find('sellItem'))return find('sellItem');
       if(!easy&&!late&&!p.compass&&p.cash>reserve+6500){
@@ -599,7 +625,7 @@ export function botMove(s){
       }
     }
     if(find('item',1))return find('item',1);
-    const dest=(p.pos+(p.direction||1)*6+tiles.length)%tiles.length,d=s.lots[dest];
+    const dest=previewMove(s,i,6).to,d=s.lots[dest];
     if(find('item',0)&&(d.owner===i||['bank','festival','works','expo','exchange','raffle'].includes(tiles[dest].kind)||hard&&d.owner<0&&count(s,dest,i)>0))
       return find('item',0);
     if(find('item',2)&&levels(s,i))return find('item',2);
