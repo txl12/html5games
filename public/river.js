@@ -1,4 +1,5 @@
 import * as T from './three.js';
+export {pagoda,tower,channel};
 import {Model,bank,hotel,lamp,blooms,palm,umbrella,linerModel,cruiser,bakeCity,grain,cityFinish} from './city.js';
 
 const {sin,cos,PI,max,abs}=Math;
@@ -336,18 +337,19 @@ export function glows(scene,b,dusk,time){
  scene.add(lamps);
  return ()=>lamps.visible=dusk.value>.015;
 }
-function channel(scene,time,dusk,heights,pattern,ship){
+function channel(scene,time,dusk,heights,pattern,ship,region='',center=0){
  const mat=new T.ShaderMaterial({
-  uniforms:{time,dusk,heights,pattern,ship},
+  uniforms:{time,dusk,heights,pattern,ship,center:{value:center},zone:{value:({cn:1,us:2,kr:3})[region]||0}},
   vertexShader:'varying vec2 p;void main(){p=position.xy*vec2(1.,-1.);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`uniform float time,dusk;uniform vec4 ship;uniform sampler2D heights,pattern;varying vec2 p;
+  fragmentShader:`uniform float time,dusk,zone,center;uniform vec4 ship;uniform sampler2D heights,pattern;varying vec2 p;
    void main(){
     vec2 uv=p*.148+vec2(.061,.042)*time;
     float chop=texture2D(pattern,uv*.138).r-.5;
     float ripple=sin(p.y*13.+sin(p.x*4.+time*1.9)+time*2.4)+sin(p.y*7.6+sin(p.x*1.9-time)+time*1.2);
     ripple=.284*ripple+.313*chop;
     vec2 q=p+vec2(chop,ripple)*.474;
-    float river=1.-smoothstep(6.5,12.,abs(q.x));
+    float river=1.-smoothstep(6.5,12.,abs(q.x-center));
+    if(zone>1.5)river=.28+.34*(1.-smoothstep(5.,25.,length(q)));
     vec3 c=mix(vec3(.008,.126,.226),vec3(.008,.356,.436),river);
     c+=vec3(.013,.073,.091)*sin(p.y*1.8+cos(p.x*.55)+ripple);
     vec4 ref=vec4(0.);float shoal=0.;
@@ -360,6 +362,8 @@ function channel(scene,time,dusk,heights,pattern,ship){
      shoal+=smoothstep(.03,.09,k)*.263;
     }
     float bank=1.-smoothstep(.13,4.34,abs(abs(q.x)-7.47));
+    if(zone>.5)bank=clamp(shoal,.0,.87);
+    if(zone>1.5)c*=zone>2.5?vec3(1.8,1.32,1.16):vec3(.77,.82,1.16);
     c+=vec3(.017,.273,.18)*bank;
     c=mix(c,ref.rgb,.424*min(ref.a*3.2,1.));
     c=mix(c,vec3(.269,.873,.761),.489*shoal);
@@ -368,6 +372,7 @@ function channel(scene,time,dusk,heights,pattern,ship){
     c*=1.-dusk*.831;
     float edge=bank*(1.-smoothstep(18.,24.,abs(q.y)));
     float bridge=exp(-.69*abs(abs(q.y-1.4)-10.4))*(1.-smoothstep(5.,9.,abs(q.x)));
+    if(zone>.5){edge=bank;bridge=ref.a;}
     float lightLine=.36+.34*sin(q.x*8.1+1.58*ripple);
     float glimmer=smoothstep(.13,.66,.2+.41*sin(p.y*5.+ripple)+ripple);
     c+=dusk*vec3(.941,.361,.052)*(edge*.641+bridge*1.216)*lightLine*glimmer;

@@ -29,6 +29,10 @@ const listings=[
 ];
 export const companiesFor=s=>s.edition===3?listings:companies;
 
+// Prices, percentage moves and dividends are per share. Larger balances
+// buy more shares, so only lump sums and grants scale with the new economy.
+const largeEconomy=s=>s.edition===3&&s.revision===4;
+
 const dispatches=[
   ['新航线首航','船坞接下造船大单','远洋商队满载而归','浓雾封港','码头设备停机检修','航道清淤延误船期'],
   ['戏剧节门票售罄','游艇展吸引大批旅客','海滩入选度假指南','雨季提前到来','露天剧场暂停演出','海滨栈道临时封闭'],
@@ -56,6 +60,12 @@ export const prizes=[
   {name:'果社股',desc:'柠檬果社赠股 2 股',color:'#76a33d',stock:2,qty:2},
   {name:'揽客券',desc:'获得揽客券 1 张',color:'#ce5579',item:3}
 ];
+const scaledPrizes=prizes.map(p=>{
+  if(p.cash)return {...p,cash:p.cash*10,desc:'领取 '+p.cash*10+' 枚金币'};
+  if(p.qty)return {...p,qty:p.qty*10,desc:listings[p.stock].name+'赠股 '+p.qty*10+' 股'};
+  return p;
+});
+export const prizesFor=s=>largeEconomy(s)?scaledPrizes:prizes;
 
 function districtLevels(s,tiles,c){
   let total=0;
@@ -105,12 +115,16 @@ export function stockValue(s,i){
 }
 
 export function spinWheel(s,random){
-  const i=s.turn,p=s.players[i],index=random(s,prizes.length),prize=prizes[index];
+  const pool=prizesFor(s);
+  const i=s.turn,p=s.players[i],index=random(s,pool.length),prize=pool[index];
   s.used.spin=true;p.tickets--;
   let text=prize.desc;
   if(prize.cash)p.cash+=prize.cash;
   else if(prize.stock!==undefined)p.stocks[prize.stock].qty+=prize.qty;
-  else if(p.items.length>=5){p.cash+=120;text=prize.name+' · 道具已满，折现 120';}
+  else if(p.items.length>=5){
+    const cash=largeEconomy(s)?1200:120;
+    p.cash+=cash;text=prize.name+' · 道具已满，折现 '+cash;
+  }
   else p.items.push(prize.item);
   s.spin={id:(s.spin?.id??0)+1,i,index,text};
   return text;
@@ -234,6 +248,17 @@ export function closeMarket(s,tiles,random,log){
   }
 }
 
+// In the larger economy place an exact order using the same share-count
+// key as the human order form. Keep the old preset actions for replays.
+function botOrder(s,a,j,coins){
+  const price=s.market.quotes[j].price,buy=a==='invest';
+  const wanted=buy?Math.floor(coins/price):Math.ceil(coins/price);
+  const qty=Math.min(wanted,tradeLimit(s,a,j));
+  if(qty<=0)return;
+  return {a,k:orderKey(j,qty),label:(buy?'买入':'卖出')+companiesFor(s)[j].name+' '+qty+'股',
+    desc:(buy?'支付 ':'获得 ')+price*qty};
+}
+
 export function marketBot(s,opts,reserve){
   const i=s.turn,p=s.players[i];
   const sell=opts.filter(o=>o.a==='divest');
@@ -246,26 +271,35 @@ export function marketBot(s,opts,reserve){
     return sell.find(o=>proceeds(o)>=gap)||sell.at(-1);
   }
   if(s.used.stock)return;
-  const easy=s.difficulty==='friendly',hard=s.difficulty==='expert';
-  if(p.cash<reserve+90&&sell.length){
+  const easy=s.difficulty==='friendly',hard=s.difficulty==='expert',scale=largeEconomy(s)?10:1;
+  if(p.cash<reserve+90*scale&&sell.length){
     sell.sort((a,b)=>proceeds(a)-proceeds(b));
-    return sell.find(o=>proceeds(o)+p.cash>=reserve+300)||sell.at(-1);
+    const shortfall=reserve+300*scale-p.cash;
+    const offer=sell.find(o=>proceeds(o)>=shortfall)||sell.at(-1);
+    return scale===1?offer:botOrder(s,'divest',orderCompany(offer.k),shortfall);
   }
   if(finalRound(s)||(s.round+i-1)%(easy?5:hard?3:4))return;
   const listed=companiesFor(s);
   const holdings=stockValue(s,i);
-  const budget=Math.min(p.cash-reserve-400,(p.cash+holdings)*(easy?.14:hard?.32:.23)-holdings);
+  const liquid=p.cash+holdings;
+  const budget=Math.min(p.cash-reserve-400*scale,liquid*(easy?.14:hard?.32:.23)-holdings);
   if(budget<=0)return;
   const score=c=>{
     if(easy)return c.id===2?1:0;
     const q=s.market.quotes[c.id];
     const discount=(c.base*(1+q.levels*exposure(s)*.035)-q.price)/q.price;
-    const diversity=1/(p.stocks[c.id].qty+1);
+    const diversity=1/(p.stocks[c.id].qty/scale+1);
     const payout=(s.round-1)%listed.length===c.id?.06:0;
     return diversity*.12+payout+(hard?discount:discount*.5)+q.levels*.012;
   };
   const order=[...listed].sort((a,b)=>score(b)-score(a));
   for(const c of order){
+    if(scale>1){
+      // Aim for the allocation over multiple turns, retaining cash for land.
+      const offer=botOrder(s,'invest',c.id,Math.min(budget,liquid*(easy?.07:hard?.16:.115)));
+      if(offer)return offer;
+      continue;
+    }
     for(const tier of [2,1,0]){
       const k=c.id*10+tier;
       const offer=opts.find(o=>o.a==='invest'&&o.k===k);

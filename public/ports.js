@@ -1,4 +1,5 @@
 import * as T from './three.js';
+export {liberty,ballpark,spire,hanok,tower as observationTower};
 import {Model,bank,hotel,lamp,umbrella,bakeCity,grain,cityFinish,waterfront,cruise,cruiser} from './city.js';
 import {glows} from './river.js';
 

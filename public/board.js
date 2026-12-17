@@ -4,6 +4,7 @@ import {group,box,orb,cyl,geo,gold,bevel,piece,dice,house} from './models.js';
 import {createCity} from './city.js';
 import {riverLayout,createRiver} from './river.js';
 import {createPort} from './ports.js';
+import {createDistrict} from './district.js';
 const {PI,sin,cos,min,max}=Math;
 const V=(...x)=>new T.Vector3(...x);
 import {tileTexture,marquetry} from './gilt.js';
@@ -84,17 +85,25 @@ export function createBoard(canvas,{select,play,onView}){
  sun.shadow.camera.updateProjectionMatrix();sun.shadow.mapSize.setScalar(small?1024:2048);sun.shadow.normalBias=.021;sun.shadow.bias=-.00023;
  scene.add(sun,hemi);
 
+ let district=null;
  let pads=[],signature='',twin=false,port='',tickTown;
  const towns=new Map();
- function town(region){
-  port=region;twin=region==='cn';
+ function town(region,tiles){
+  district?.dispose();
+  district=tiles.every(t=>t.xy?.length===2)?createDistrict(scene,tiles):null;
+  port=region;twin=!!district||region==='cn';
+  if(district){
+   for(const v of towns.values())v.root.visible=false;
+   tickTown=district.tick;
+  }else{
   if(!towns.has(region)){
    const root=group(scene);
    towns.set(region,{root,tick:twin?createRiver(root):classicTown(root,region)});
   }
   for(const [key,v] of towns)v.root.visible=key===region;
   tickTown=towns.get(region).tick;
-  const r=twin?41:20;
+  }
+  const r=district?max(district.halfX,district.halfZ)*1.333:twin?41:20;
   sun.position.set(-13,30,10).multiplyScalar(twin?2:1);
   Object.assign(sun.shadow.camera,{left:-r,right:r,top:r,bottom:-r,far:4*r});
   sun.shadow.camera.updateProjectionMatrix();
@@ -106,8 +115,8 @@ export function createBoard(canvas,{select,play,onView}){
    scene.remove(p.root);p.top.geometry.dispose();p.top.material.dispose();p.dispose();
   }
   const local=tiles.find(t=>t.region)?.region;
-  town(tiles.length===64?'cn':local==='us'||local==='kr'?local:'classic');
-  const positions=layout(tiles.length);
+  town(tiles.length===64?'cn':local==='us'||local==='kr'?local:'classic',tiles);
+  const positions=district?.positions??layout(tiles.length);
   pads=tiles.map((t,id)=>{
    const rect=positions[id],{x,z,w,d,shape}=rect;
    const root=group(scene,x,rect.y-.211,z),{tex,paint,dispose}=tileTexture(t,shape);
@@ -120,6 +129,26 @@ export function createBoard(canvas,{select,play,onView}){
    return {...rect,t,root,top,paint,dispose,stamp:'',building:null};
   });
  }
+ // Coin cache on the marked robbery stop, separate from the temporary spray.
+ const cache=group(scene);
+ for(let k=0;k<3;k++)for(let j=0;j<k+2;j++){
+  const x=(k-1)*.289,z=k===1?.242:0;
+  cyl(cache,gold,x,.056+j*.102,z,.178,.18,.101,14);
+  cyl(cache,0xffdf68,x,.1+j*.102,z,.163,.164,.014,14);
+ }
+ const star=group(cache,.237,.669,0),shimmer=new T.MeshBasicMaterial({color:0xfff9a3});
+ for(const a of [0,PI/2])box(star,shimmer,0,0,0,.093,.461,.061).rotation.z=a;
+ const escort=group(scene);
+ const cross=new T.MeshBasicMaterial({color:0xfff8e9});
+ const flasher=new T.MeshBasicMaterial({color:0xf02742});
+ const med=group(escort);
+ const badge=cyl(med,flasher,0,0,0,.416,.416,.102,32);
+ badge.rotation.x=PI/2;
+ box(med,cross,0,0,.072,.571,.154,.046);
+ box(med,cross,0,0,.072,.154,.571,.046);
+ const beaconRing=geo(escort,new T.TorusGeometry(1.007,.057,8,44),cross,0,.06,0);
+ beaconRing.rotation.x=PI*.5;
+ let hazard=-1;
  const rings=group(scene);
  const halo=new T.MeshBasicMaterial({color:0xffe47b});
  for(const v of [-1,1]){
@@ -187,6 +216,7 @@ export function createBoard(canvas,{select,play,onView}){
  }
  function halfHeight(){
   const ratio=size.h/size.w;
+  if(district)return max(district.halfX*ratio,district.halfZ*sin(tilt)+1.48);
   return twin?max(34.9*ratio,21.7*sin(tilt)+1.64):max(14.49*ratio,14.86*sin(tilt)+.59);
  }
  function cameraView(){
@@ -206,15 +236,29 @@ export function createBoard(canvas,{select,play,onView}){
   // Look ahead through bends. Offsetting the board towards the far bank
   // leaves space for the character, its printed caption and the next turn.
   const X=at.x+(a.x-at.x)*f,Z=at.z+(a.z-at.z)*f;
-  const x=X*.942+(b.x-X+(target.x-b.x)*f)*.215;
+  let x=X*.942+(b.x-X+(target.x-b.x)*f)*.215;
   const distance=min(id,pads.length-id);
   const entry=(port==='us'||port==='kr')?max(0,1-distance/3):0;
-  const z=Z*.918+(b.z-Z+(target.z-b.z)*f)*.225-(at.y+(a.y-at.y)*f+.15)/Math.tan(tilt)-entry*(port==='us'?1.64:.485);
+  let z=Z*.918+(b.z-Z+(target.z-b.z)*f)*.225-(at.y+(a.y-at.y)*f+.15)/Math.tan(tilt)-entry*(port==='us'?1.64:.485);
   const w=size.w/size.h;
   const horizontal=Math.abs(a.x-at.x)>Math.abs(a.z-at.z);
   const across=size.w<=520?(pads.length===56?2.1:2.34):2.975;
-  const visible=unit*max(horizontal?min(2.285,4.425/w):2.363,across/w)*(1+entry*(port==='us'?.286:.044));
-  const k=instant?1:1-Math.exp(-dt*(riding?12*speed:7.15));
+  let visible=unit*max(horizontal?min(2.285,4.425/w):2.363,across/w)*(1+entry*(port==='us'?.286:.044));
+  if(district){
+   // The saved coordinates may surround a very wide or a tall bay. Keep
+   // only a few steps in frame, regardless of the full map dimensions.
+   const across=size.w<=520?3.559:4.697;
+   const look=riding?.277:.132;
+   x=X+(b.x-X+(target.x-b.x)*f)*look;
+   z=Z+(b.z-Z+(target.z-b.z)*f)*look-(at.y+(a.y-at.y)*f+.284)/Math.tan(tilt);
+   visible=unit*max(horizontal?1.222:1.543,across/(2*w));
+   if(riding&&path.transfer){
+    const {x:X,z:Z,y,arc}=path.transfer;
+    x=X;z=Z-(y+.331)/Math.tan(tilt);
+    visible+=arc*unit*.872;
+   }
+  }
+  const k=instant||riding&&path.transfer?1:1-Math.exp(-dt*(riding?14*speed:8.75));
   dx+=(x-dx)*k;dz+=(z-dz)*k;
   zoom+=(max(1,halfHeight()/visible)-zoom)*(instant?1:1-Math.exp(-dt*7.2));
  }
@@ -232,10 +276,10 @@ export function createBoard(canvas,{select,play,onView}){
   const tiles=tilesFor(s);
   // Different seeds can generate the same route length with entirely
   // different cities, region colours, grade, bridge parcels and prices.
-  const key=tiles.map(t=>[t.region,t.kind,t.name,t.grade,t.tier,t.group,t.color,t.price,t.bridge].join(':')).join('|');
+  const key=tiles.map(t=>[t.region,t.kind,t.name,t.grade,t.tier,t.group,t.color,t.price,t.bridge,t.xy].join(':')).join('|');
   const changed=signature!==key;
   if(changed){
-   signature=key;rebuild(tiles);laneDirection=null;pop=null;drag=null;contacts.clear();
+   signature=key;rebuild(tiles);hazard=tiles.findIndex(t=>t.kind==='robbery');laneDirection=null;pop=null;drag=null;contacts.clear();
    if(mode==='free'||(mode==='follow'&&!s.players[seat]))changeMode('auto',-1);
   }
   state=s;speed=rate||1;targetNight=nightMode?1:0;
@@ -259,9 +303,10 @@ export function createBoard(canvas,{select,play,onView}){
    const {owner,level}=s.lots[id],cost=owner>=0?rent(s,id):0;
    const count=s.players.filter(p=>!p.out&&p.pos===id).length;
    const single=count===1;
-   const stamp=[owner,level,cost,count].join('.');
+   const dropped=id===hazard?s.droppedGold||0:0;
+   const stamp=[owner,level,cost,count,dropped].join('.');
    if(pad.stamp===stamp)return;
-   pad.stamp=stamp;pad.single=single;pad.paint(owner,level,cost,single,count);
+   pad.stamp=stamp;pad.single=single;pad.paint(owner,level,cost,single,count,dropped);
    if(pad.owner!==owner||pad.level!==level){
     if(pad.building)pad.root.remove(pad.building);
     pad.building=owner<0?null:house(pad.root,owner,level,pad.t);
@@ -295,12 +340,23 @@ export function createBoard(canvas,{select,play,onView}){
   }
   const active=playerFor(state),tt=motion?(ms-motion.start)*speed/1000:-1;
   const dist=motion?min(motion.steps,max(0,(tt-.96)/.116)):0;
-  const moving=motion&&dist<motion.steps;
-  if(motion&&Math.floor(dist)>lastStep){lastStep=Math.floor(dist);play(moving?'step':'land');}
+  const walking=motion&&dist<motion.steps;
+  const elapsed=motion?tt-.96-motion.steps*.116:-1;
+  const rescue=Number.isInteger(motion?.hospital)&&elapsed>=0&&elapsed<1.246;
+  const moving=walking||rescue;
+  let transfer=null;
+  if(rescue){
+   const a=pads[motion.to],b=pads[motion.hospital];
+   const u=min(1,max(0,(elapsed-.278)/.857));
+   const mix=u*u*(3-2*u),arc=sin(PI*mix);
+   transfer={x:a.x+(b.x-a.x)*mix,z:a.z+(b.z-a.z)*mix,
+    y:a.y+(b.y-a.y)*mix+arc*6.9+.026,arc,mix};
+  }
+  if(motion&&Math.floor(dist)>lastStep){lastStep=Math.floor(dist);play(walking?'step':'land');}
   const dir=moving?motion.direction:state.players[active].direction||1;
-  const current=moving?(motion.from+dir*Math.floor(dist)+pads.length)%pads.length:state.players[active].pos;
+  const current=transfer?(transfer.mix>.5?motion.hospital:motion.to):moving?(motion.from+dir*Math.floor(dist)+pads.length)%pads.length:state.players[active].pos;
   const at=pads[current],next=step(current,dir),f=dist%1;
-  track(dt,moving?{current,f}:null);cameraView();lane(dir);
+  track(dt,moving?{current,f,transfer}:null);cameraView();lane(dir);
   if(tt>=0&&tt<1.41){
    // Keep both dice readable in the local view, even when locked to a spectator.
    const k=max(.48,min(2.42,camera.top*.126,camera.right*.172));
@@ -309,6 +365,7 @@ export function createBoard(canvas,{select,play,onView}){
   }
   rollDice(state.dice,tt);
   const {x:cx,z:cz,w,d}=at;
+  rings.visible=!transfer||transfer.arc<.05;
   rings.scale.set(w/3,1,d/3);rings.position.set(cx,at.y+.031+sin(t*5)*.017,cz);
   rings.userData.id=current;pointer.userData.id=beacon.userData.id=current;
   const ax=next.x-cx,az=next.z-cz,r=.5+.018*sin(t*5.4);
@@ -325,9 +382,12 @@ export function createBoard(canvas,{select,play,onView}){
    let {x,z}=pad,y=pad.y+.011,scale=1;
    base.userData.id=p.pos;
 
-   if(moving&&i===motion.i){
+   if(transfer&&i===motion.i){
+    x=transfer.x;z=transfer.z;y=transfer.y;
+    scale=.933+.085*transfer.arc;base.userData.id=current;
+   }else if(moving&&i===motion.i){
     x=cx+ax*f;z=cz+az*f;
-    y=at.y+.021+(next.y-at.y)*f+sin(f*PI)*1.43;scale=pads.length===56?.817:1.051;
+    y=at.y+.021+(next.y-at.y)*f+sin(f*PI)*1.43;scale=!district&&pads.length===56?.817:1.051;
     if(dist<1&&motion.origin){
      const {x:X,z:Z,k}=motion.origin;
      x+=(X-cx)*(1-f);z+=(Z-cz)*(1-f);scale+=(k-scale)*(1-f);
@@ -371,15 +431,31 @@ export function createBoard(canvas,{select,play,onView}){
     z+=(row-(rows-1)*.5)*gapZ+(pad.d-D)*.5+scale*.226;
    }
    if(!moving&&motion?.i===i){
-    const settle=max(0,1-(tt-.96-motion.steps*.116)/.135)**2;
+    const settle=max(0,1-(elapsed-(Number.isInteger(motion.hospital)?1.246:0))/.135)**2;
     x+=(pad.x-x)*settle;z+=(pad.z-z)*settle;
-    scale+=((pads.length===56?.817:1.051)-scale)*settle;
+    scale+=((!district&&pads.length===56?.817:1.051)-scale)*settle;
    }
    base.position.set(x,y,z);
    base.scale.setScalar(scale);head.rotation.y=.16*sin(t*2+i);
    if(i===active){pointer.position.set(x,y,z);pointer.scale.setScalar(scale*(1.042+.068*sin(t*5)));}
   }
   pointer.visible=state.phase!=='over';
+  escort.visible=!!transfer;
+  if(transfer){
+   escort.position.set(transfer.x,transfer.y,transfer.z);
+   beaconRing.scale.setScalar(1.078+.143*sin(t*16));
+   med.rotation.x=-tilt;med.position.set(1.165,1.384,.11);
+   flasher.color.setHex(sin(t*17)>0?0xe1223a:0x1384ff);
+   if(!motion.spray){
+    pop={id:motion.to,start:ms-elapsed*1000/speed};motion.spray=true;
+   }
+  }
+  cache.visible=hazard>=0&&state.droppedGold>0&&(!Number.isInteger(motion?.hospital)||elapsed>.305);
+  if(cache.visible){
+   const p=pads[hazard];
+   cache.position.set(p.x+.938,p.y+.048,p.z-.484);cache.userData.id=hazard;
+   star.rotation.set(-tilt,0,t*1.611);star.scale.setScalar(.897+.234*sin(t*7));
+  }
   sparks.visible=false;
   if(pop){
    const e=(ms-pop.start)*speed/930;
@@ -396,8 +472,8 @@ export function createBoard(canvas,{select,play,onView}){
   renderer.render(scene,camera);
  }
 
- const bound=(x,axis)=>{const limit=twin?(axis==='z'?18.62:32.5):13.25;return min(limit,max(-limit,x));};
- const clampZoom=x=>min(max(4,halfHeight()/3.397),max(1,x));
+ const bound=(x,axis)=>{const limit=district?(axis==='z'?district.halfZ:district.halfX):twin?(axis==='z'?18.62:32.5):13.25;return min(limit,max(-limit,x));};
+ const clampZoom=x=>min(max(4,halfHeight()/(district?2.43:3.397)),max(1,x));
  function adjust(next){
   zoom=clampZoom(next);
   if(zoom<=1.012){dx=dz=0;zoom=1;changeMode('reset');}
@@ -422,6 +498,7 @@ export function createBoard(canvas,{select,play,onView}){
   for(const {base} of tokens)if(base.visible)objects.push(base);
   if(pointer.visible)objects.push(pointer);
   if(beacon.visible)objects.push(beacon);
+  if(cache.visible)objects.push(cache);
   const hit=ray.intersectObjects(objects,true)[0];
   if(hit){
    for(let m=hit.object;m;m=m.parent){
