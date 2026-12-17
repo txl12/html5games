@@ -11,11 +11,39 @@ export const companies=[
    desc:'承包香水坊和宫殿工程，街区越繁荣，股息越丰厚。',volatility:8,yieldBase:3}
 ];
 
+// Legacy deeds belong to the original four issuers. Keep their indexes and
+// quote histories intact when opening a save on the expanded exchange.
+const listings=[
+  {...companies[0],groups:['蓝帆港'],desc:'承运港区货轮，船坞扩建能带动运量。'},
+  {...companies[1],groups:['珊瑚岸'],desc:'经营海滨酒店，旺季和淡季客流落差大。'},
+  {...companies[2],groups:['柠檬园'],desc:'收购果园和花田的作物，日常波动较小。'},
+  {...companies[3],groups:['日冕湾'],desc:'承包钟楼和宫殿工程，街区越繁荣，股息越丰厚。'},
+  {id:4,code:'TIDE',name:'潮汐渔业',color:'#129f99',base:29,payout:5,groups:['渔人湾'],
+   desc:'供应海港鲜鱼，渔获量随海况起伏。',volatility:7,yieldBase:1},
+  {id:5,code:'ARIA',name:'紫罗演艺',color:'#8b64c8',base:65,payout:6,groups:['紫罗庭'],
+   desc:'巡演与剧场经营，票房变化带来较大波动。',volatility:11,yieldBase:3},
+  {id:6,code:'VINE',name:'青藤酒庄',color:'#679a37',base:48,payout:7,groups:['橄榄岭'],
+   desc:'山谷酿坊以陈年佳酿著称，股价通常较平稳。',volatility:5,yieldBase:2},
+  {id:7,code:'ROSE',name:'蔷薇香坊',color:'#d86396',base:83,payout:8,groups:['蔷薇里'],
+   desc:'花市和香水作坊联营，出口订单影响收益。',volatility:9,yieldBase:3}
+];
+export const companiesFor=s=>s.edition===3?listings:companies;
+
 const dispatches=[
   ['新航线首航','船坞接下造船大单','远洋商队满载而归','浓雾封港','码头设备停机检修','航道清淤延误船期'],
   ['戏剧节门票售罄','游艇展吸引大批旅客','海滩入选度假指南','雨季提前到来','露天剧场暂停演出','海滨栈道临时封闭'],
   ['柠檬丰收','橄榄油斩获金奖','果汁订单翻番','霜冻影响果树开花','大风吹落果实','酒窖维修延迟发货'],
-  ['钟楼修缮落成','玫瑰香水畅销海外','承接新宫殿设计','进口石料涨价','玻璃穹顶工程延期','香水工坊遭遇缺货']
+  ['钟楼修缮落成','玫瑰香水畅销海外','承接新宫殿设计','进口石料涨价','玻璃穹顶工程延期','香水工坊遭遇缺货'],
+  ['渔获创下新高','冷链船队扩编','鲜鱼批发订单大增','风浪影响出海','鱼群迁往深海','冰库维护停产'],
+  ['新剧场场爆满','乐团巡演加场','画廊展览获奖','雨季取消露天演出','剧院装修停演','巡演车队故障'],
+  ['新酒斩获金奖','葡萄提前丰收','陈酿拍卖创纪录','冰雹影响收成','木桶供货延迟','酒窖维修滞销'],
+  ['香氛成为畅销礼物','调香师大赛夺冠','海外商行追加订单','玻璃瓶供货短缺','春雨影响花期','包装车间停工']
+];
+const reports=[
+  dispatches[0],
+  ['海滨音乐节开幕','游艇展吸引大批旅客','海滩入选度假指南','雨季提前到来','酒店泳池翻修','海滨栈道临时封闭'],
+  ['柠檬丰收','果酱获得金奖','果汁订单翻番','霜冻影响果树开花','大风吹落果实','糖厂延迟发货'],
+  ['钟楼修缮落成','观景台迎来客流高峰','承接新宫殿设计','进口石料涨价','玻璃穹顶工程延期','施工遭遇木材缺货']
 ];
 
 export const prizes=[
@@ -43,13 +71,13 @@ export function hydrateMarket(s,tiles){
   s.used.spin??=false;
   s.spin??=null;
   s.market??={};
-  const m=s.market;
+  const m=s.market,listed=companiesFor(s);
   m.round??=s.phase==='over'?s.round:s.round-1;
   m.opened??=m.round;
   m.headline??='金湾交易所开市';
-  m.detail??='四家公司轮流派息，街区建设和港口新闻将影响每轮收盘价。';
+  m.detail??=(s.edition===3?'八':'四')+'家公司轮流派息，街区建设和港口新闻将影响每轮收盘价。';
   m.quotes??=[];
-  for(const c of companies){
+  for(const c of listed){
     const q=m.quotes[c.id]??={};
     q.price??=c.base;
     q.prev??=q.price;
@@ -61,7 +89,7 @@ export function hydrateMarket(s,tiles){
   for(const p of s.players){
     p.tickets??=p.out||s.phase==='over'?0:1;
     p.stocks??=[];
-    for(const c of companies){
+    for(const c of listed){
       const h=p.stocks[c.id]??={};
       h.qty??=0;h.cost??=0;
     }
@@ -88,27 +116,42 @@ export function spinWheel(s,random){
   return text;
 }
 
-// k = 10 * company + lot size index. The authority derives both price and
-// actual quantity, including "all", using the state at the time of execution.
-export function tradeQty(s,a,k){
-  if(!Number.isInteger(k)||k<0||!['invest','divest'].includes(a))return 0;
-  const j=Math.floor(k/10),tier=k%10;
-  if(j>=companies.length||tier>3)return 0;
-  const emergency=s.phase==='debt'&&a==='divest';
-  if(!emergency&&(s.phase!=='roll'||s.used.stock))return 0;
-  const p=s.players[s.turn];
-  const h=p.stocks[j];
-  const cap=a==='invest'?Math.min(Math.floor(p.cash/s.market.quotes[j].price),s.timed?Math.max(0,50-h.qty):Infinity):h.qty;
-  const qty=[1,3,5,cap][tier];
-  return qty<=cap?qty:0;
+// Keep compact 10 * company + tier presets for AI and existing saves.
+// Exact amounts use a disjoint range, so even a huge holding never causes
+// choices() to allocate one action per share.
+export function orderKey(j,qty){
+  if(!Number.isInteger(j)||j<0||j>=listings.length||!Number.isSafeInteger(qty)||qty<1)return -1;
+  const k=100+10*(qty-1)+j;
+  return Number.isSafeInteger(k)?k:-1;
 }
+export const orderCompany=k=>k<100?Math.floor(k/10):k%10;
+export function tradeLimit(s,a,j){
+  if(!Number.isInteger(j)||j<0||j>=companiesFor(s).length||!['invest','divest'].includes(a))return 0;
+  const modern=s.edition===3;
+  const emergency=!modern&&s.phase==='debt'&&a==='divest';
+  if(!emergency&&(s.phase!=='roll'||s.used.stock))return 0;
+  const p=s.players[s.turn],h=p.stocks[j];
+  if(p.out)return 0;
+  if(a==='divest')return h.qty;
+  const funds=modern?Math.min(p.cash,p.cash-(s.floor??-1500)-1):p.cash;
+  const available=Math.floor(Math.max(0,funds)/s.market.quotes[j].price);
+  return !modern&&s.timed?Math.min(available,Math.max(0,50-h.qty)):available;
+}
+export function tradeQty(s,a,k){
+  if(!Number.isSafeInteger(k)||k<0||k>=100&&s.edition!==3)return 0;
+  const cap=tradeLimit(s,a,orderCompany(k));
+  if(!cap)return 0;
+  const qty=k>=100?Math.floor((k-100)/10)+1:[1,3,5,cap][k%10];
+  return qty>0&&qty<=cap?qty:0;
+}
+export const validOrder=(s,a,k)=>tradeQty(s,a,k)>0;
 
 export function marketChoices(s,add){
   if(s.phase==='roll'){
     if(!s.used.spin&&s.players[s.turn].tickets>0)add('spin','庆典抽奖','使用 1 张免费抽奖券');
     if(s.used.stock)return;
   }
-  for(const c of companies){
+  for(const c of companiesFor(s)){
     for(const a of ['invest','divest']){
       const buy=a==='invest';
       if(buy&&s.phase==='debt')continue;
@@ -124,36 +167,43 @@ export function marketChoices(s,add){
 }
 
 export function tradeStock(s,a,k){
-  const p=s.players[s.turn],j=Math.floor(k/10),h=p.stocks[j];
-  const qty=tradeQty(s,a,k),price=s.market.quotes[j].price,total=qty*price;
+  const qty=tradeQty(s,a,k);
+  if(!qty)return false;
+  const p=s.players[s.turn],j=orderCompany(k),h=p.stocks[j],c=companiesFor(s)[j];
+  const price=s.market.quotes[j].price,total=qty*price;
   s.used.stock=true;
   if(a==='invest'){
     p.cash-=total;h.qty+=qty;h.cost+=total;
-    return '买入'+companies[j].name+' '+qty+'股，支付 '+total;
+    return '买入'+c.name+' '+qty+'股，支付 '+total;
   }
   // Retain the remainder of the average cost on the remaining shares.
   const basis=Math.round(h.cost*qty/h.qty),gain=total-basis;
   h.qty-=qty;h.cost-=basis;p.cash+=total;p.realized+=gain;
-  return '卖出'+companies[j].name+' '+qty+'股，收回 '+total+'，盈亏 '+signed(gain);
+  return '卖出'+c.name+' '+qty+'股，收回 '+total+'，盈亏 '+signed(gain);
 }
 
 const signed=n=>n>0?'+'+n:String(n);
+const finalRound=s=>s.timed?s.remainingMs<=0:!s.survival&&s.round>=s.rounds;
+// Each new issuer tracks a single district. Normalize the extra deeds on
+// the larger boards to keep dividends comparable with the compact map.
+const exposure=s=>s.edition===3?(s.lots.length===64?.8:s.lots.length===56?1:2):s.lots.length===56?.5:1;
 
 export function closeMarket(s,tiles,random,log){
   const m=s.market;
   if(m.round>=s.round)return;
-  const spotlight=random(s,companies.length),news=random(s,6),shock=(news<3?1:-1)*(8+random(s,5));
-  const headline=dispatches[spotlight][news],payer=companies[(s.round-1)%4];
-  const festival=s.round%5===0&&(s.timed?s.remainingMs>0:s.round<s.rounds);
+  const listed=companiesFor(s);
+  const spotlight=random(s,listed.length),news=random(s,6),shock=(news<3?1:-1)*(8+random(s,5));
+  const headline=(s.edition===3&&reports[spotlight]||dispatches[spotlight])[news],payer=listed[(s.round-1)%listed.length];
+  const festival=s.round%5===0&&!finalRound(s);
   m.round=s.round;
-  for(const c of companies){
+  for(const c of listed){
     const q=m.quotes[c.id],levels=districtLevels(s,tiles,c),growth=levels-q.levels;
     const related=c.id===spotlight;
     // Opening new businesses affects demand immediately. Sustained street
     // development also supports a higher long-term price and larger dividends.
     const development=Math.max(-12,Math.min(12,growth*4));
     const demand=random(s,c.volatility*2+1)-c.volatility;
-    const scale=tiles.length===56?.5:1;
+    const scale=exposure(s);
     const fair=c.base*(1+levels*scale*.035);
     const correction=(fair-q.price)*.14;
     const move=development+demand+(related?shock:0);
@@ -169,7 +219,7 @@ export function closeMarket(s,tiles,random,log){
       demand?'客流 '+signed(demand)+'%':'',q.dividend?'每股派息 '+q.dividend:''].filter(Boolean).join(' · ')||'交易平稳';
   }
   const div=m.quotes[payer.id].dividend;
-  const focus=companies[spotlight];
+  const focus=listed[spotlight];
   m.headline=focus.name+' · '+headline;
   m.detail='消息影响 '+signed(shock)+'% · '+payer.name+'每股派息 '+div+(festival?' · 全员获赠 1 张抽奖券':'');
   log(s,'收盘 · '+m.headline+' · '+m.detail);
@@ -187,8 +237,9 @@ export function closeMarket(s,tiles,random,log){
 export function marketBot(s,opts,reserve){
   const i=s.turn,p=s.players[i];
   const sell=opts.filter(o=>o.a==='divest');
-  const proceeds=o=>tradeQty(s,o.a,o.k)*s.market.quotes[Math.floor(o.k/10)].price;
+  const proceeds=o=>tradeQty(s,o.a,o.k)*s.market.quotes[orderCompany(o.k)].price;
   if(s.phase==='debt'){
+    if(s.edition===3)return;
     const gap=s.debt.amount-p.cash;
     // Use liquid holdings before selling real estate at a discount.
     sell.sort((a,b)=>proceeds(a)-proceeds(b));
@@ -200,19 +251,20 @@ export function marketBot(s,opts,reserve){
     sell.sort((a,b)=>proceeds(a)-proceeds(b));
     return sell.find(o=>proceeds(o)+p.cash>=reserve+300)||sell.at(-1);
   }
-  if((s.timed?s.remainingMs<=0:s.round>=s.rounds)||(s.round+i-1)%(easy?5:hard?3:4))return;
+  if(finalRound(s)||(s.round+i-1)%(easy?5:hard?3:4))return;
+  const listed=companiesFor(s);
   const holdings=stockValue(s,i);
   const budget=Math.min(p.cash-reserve-400,(p.cash+holdings)*(easy?.14:hard?.32:.23)-holdings);
   if(budget<=0)return;
   const score=c=>{
     if(easy)return c.id===2?1:0;
     const q=s.market.quotes[c.id];
-    const discount=(c.base*(1+q.levels*(s.lots.length===56?.5:1)*.035)-q.price)/q.price;
+    const discount=(c.base*(1+q.levels*exposure(s)*.035)-q.price)/q.price;
     const diversity=1/(p.stocks[c.id].qty+1);
-    const payout=(s.round-1)%4===c.id?.06:0;
+    const payout=(s.round-1)%listed.length===c.id?.06:0;
     return diversity*.12+payout+(hard?discount:discount*.5)+q.levels*.012;
   };
-  const order=[...companies].sort((a,b)=>score(b)-score(a));
+  const order=[...listed].sort((a,b)=>score(b)-score(a));
   for(const c of order){
     for(const tier of [2,1,0]){
       const k=c.id*10+tier;

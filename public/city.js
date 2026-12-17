@@ -1,4 +1,5 @@
 import * as T from './three.js';
+export {Model,bank,hotel,lamp,blooms,palm,umbrella,linerModel,cruiser,waterfront,cruise};
 
 // One mesh per moving part. The sea uses distance to real quay outlines,
 // avoiding a baked illustration that would break when the camera tilts.
@@ -137,8 +138,8 @@ function bank(b,outline,h,color){
 
 // The height and albedo lookup is baked once from the actual building batch.
 // It drives diffuse contact shadows, shoreline reflections and ambient bounce.
-function bakeCity(model){
- const W=384,S=W/20.8,p=model.points,f=model.colors,tri=model.indices;
+export function bakeCity(model,span=20.8,W=384){
+ const S=W/span,p=model.points,f=model.colors,tri=model.indices;
  const bytes=new Uint8Array(W*W*4),raster=new Float32Array(p.length);
  for(let i=0;i<p.length;i+=3){
   raster[i]=p[i]*S+W*.5-.5;raster[i+1]=p[i+1]*41;raster[i+2]=p[i+2]*S+W*.5-.5;
@@ -157,13 +158,13 @@ function bakeCity(model){
    const ix=(m*W+l)*4,h=y+q*s+k*t;
    if(bytes[ix+3]>h)continue;
    for(let j=0;j<3;j++)bytes[ix+j]=min(f[a+j]*255,255);
-   bytes[ix+3]=h;
+   bytes[ix+3]=min(255,h);
   }
  }
  const tex=new T.DataTexture(bytes,W,W,T.RGBAFormat);
  tex.magFilter=tex.minFilter=T.LinearFilter;tex.needsUpdate=true;return tex;
 }
-function grain(){
+export function grain(){
  const W=128,data=new Uint8Array(W*W*4);let state=381;
  for(let i=0;i<data.length;i++)data[i]=(state=state*16807%2147483647)%256;
  const texture=new T.DataTexture(data,W,W,T.RGBAFormat);
@@ -173,7 +174,7 @@ function grain(){
  texture.needsUpdate=true;
  return texture;
 }
-function waterfront(scene,coasts,time,dusk,pattern,heights,liner){
+function waterfront(scene,coasts,time,dusk,pattern,heights,liner,region){
  const g=new T.PlaneGeometry(20.8,20.8,72,72);
  g.rotateX(-PI*.5);
  const pos=g.attributes.position,near=[];
@@ -188,10 +189,10 @@ function waterfront(scene,coasts,time,dusk,pattern,heights,liner){
  }
  g.setAttribute('coast',new T.Float32BufferAttribute(near,1));
  const mat=new T.ShaderMaterial({
-  uniforms:{time,dusk,pattern,heights,liner},
+  uniforms:{time,dusk,pattern,heights,liner,port:{value:region==='kr'?2:region==='us'?1:0}},
   vertexShader:`varying vec2 p; varying float d;attribute float coast;
    void main(){p=position.xz; d=coast;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader:`uniform float time,dusk;varying vec2 p;varying float d;
+  fragmentShader:`uniform float time,dusk,port;varying vec2 p;varying float d;
    uniform sampler2D heights,pattern;
    uniform vec4 liner;
    float hash(vec2 v){return fract(sin(dot(v,vec2(125.63,79.25)))*7534.44);}
@@ -249,7 +250,9 @@ function waterfront(scene,coasts,time,dusk,pattern,heights,liner){
     vec2 v=p-vec2(8.02,6.27);
     float sweep=dot(normalize(v),vec2(cos(.73*time),sin(.73*time)));
     float beam=smoothstep(.954,.997,sweep+.002*swell);
-    water+=dusk*beam*smoothstep(1.3,3.5,length(v))*(1.-smoothstep(3.,8.,length(v)))*vec3(.32,.27,.09);
+    if(port>1.5)water=water*vec3(.91,1.07,1.)+vec3(.041,.076,.026)*(1.-dusk);
+    else if(port>.5)water=water*vec3(.817,.657,.927)+vec3(.005,.013,.043);
+    else water+=dusk*beam*smoothstep(1.3,3.5,length(v))*(1.-smoothstep(3.,8.,length(v)))*vec3(.32,.27,.09);
     gl_FragColor=vec4(water,1.);
     #include <colorspace_fragment>
    }`
@@ -974,11 +977,7 @@ function promenade(b){
    for(let j=0;j<4;j++)b.rock(x-.193+j*.121,.9,-2.434+.064*sin(j*2),.088,.068,.081,j%2?red:brass);
  }
 }
-export function createCity(scene){
- const group=new T.Group();
- scene.add(group);
- const time={value:0},dusk={value:0},festival={value:0};
- const pattern={value:grain()},heights={value:null},liner={value:new T.Vector4(0,7,1,0)};
+export function cityFinish(time,dusk,festival,pattern,heights,span=20.8){
  const mat=new T.MeshPhongMaterial({vertexColors:true,side:T.DoubleSide,shininess:36,specular:0x383535});
  mat.onBeforeCompile=shader=>{
    Object.assign(shader.uniforms,{cityNight:dusk,cityTime:time,bayMask:heights,bayGrain:pattern,bayFest:festival});
@@ -992,7 +991,7 @@ export function createCity(scene){
     uniform sampler2D bayMask,bayGrain;
     varying vec3 vBay,vBayN,vDetail;
     float heightOcclusion(vec2 a,vec2 dir,float r,float y){
-      float h=texture2D(bayMask,(a+r*dir)/20.8+.5).w*6.22;
+      float h=texture2D(bayMask,(a+r*dir)/${span.toFixed(1)}+.5).w*6.22;
       return smoothstep(.034+r*.15,.081+.81*r,h-y);
     }
     float shadeBay(){
@@ -1043,7 +1042,7 @@ export function createCity(scene){
        float caustic=sin(p.y*26.+t)*.07+sin(p.x*22.+p.y*7.+t)*.066;
        totalEmissiveRadiance+=vec3(.006,.384,.412)*(.47+cityNight*.62+caustic);
      }
-     if(vDetail.z>1.5&&vDetail.z<2.5){
+     if(${span.toFixed(1)}<21.&&vDetail.z>1.5&&vDetail.z<2.5){
        float coast=length(vBay.xz-vec2(.39,-14.82))-12.84;
        float pool=exp(-pow(abs(coast-.067),2.)*6.87);
        totalEmissiveRadiance+=vec3(.337,.098,.008)*cityNight*pool*(.61+.32*cos(vBay.x*4.434));
@@ -1064,7 +1063,15 @@ export function createCity(scene){
      outgoingLight=light-high+high/(1.+high*3.9)+totalEmissiveRadiance;
      #include <opaque_fragment>`);
  };
- mat.customProgramCacheKey=()=> 'fortune-bay-enamel';
+ mat.customProgramCacheKey=()=> 'fortune-bay-enamel'+span;
+ return mat;
+}
+export function createCity(scene){
+ const group=new T.Group();
+ scene.add(group);
+ const time={value:0},dusk={value:0},festival={value:0};
+ const pattern={value:grain()},heights={value:null},liner={value:new T.Vector4(0,7,1,0)};
+ const mat=cityFinish(time,dusk,festival,pattern,heights);
  let seed=6779;
  const rand=()=> (seed=seed*16807%2147483647)/2147483647;
  const b=new Model();

@@ -4,14 +4,17 @@ import {mmss,voyageClock,voyageMs} from '../public/voyage.js';
 import {options,newTable,lineup} from '../public/table.js';
 import {create,actor,apply,botMove} from '../public/rules.js';
 
-test('new tables use the long tour even with legacy preferences; explicit settings persist',()=>{
+test('new tables use the 64-space timed edition with legacy preferences; explicit settings persist',()=>{
  const old={rounds:12,speed:3,bots:2,difficulty:'expert'};
- assert.deepEqual(newTable(old),{...old,mapSize:56,timed:true});
+ assert.deepEqual(newTable(old),{
+  ...old,edition:3,mapSize:64,timed:true,rounds:20,survival:false,floor:-1500,ceiling:30000
+ });
  const quick=options({...newTable(old),mapSize:32,timed:false},2);
  assert.deepEqual(newTable(quick),quick);
  assert.equal(options({mapSize:'56',timed:'false'}).timed,false);
  assert.equal(options({mapSize:48}).mapSize,32);
- assert.equal(newTable().mapSize,56);
+ assert.equal(newTable().mapSize,64);
+ assert.equal(newTable().edition,3);
  assert.equal(newTable().timed,true);
 });
 test('voyage clock is monotonic, pauses without drift and resumes across a new page',()=>{
@@ -32,9 +35,10 @@ test('voyage clock is monotonic, pauses without drift and resumes across a new p
  assert.equal(copy.left(),40000);
 });
 
-test('20 minutes uses real elapsed seconds, including at 3x speed, then closes on equal turns',()=>{
+test('legacy 56-space games still run 20 real minutes at 3x speed, closing on equal turns',()=>{
  for(const n of [1,2,4,6]){
-  const cfg=newTable({bots:0,speed:3}),roster=lineup(Array.from({length:n},(_,i)=>'玩家'+i),cfg);
+  const cfg=options({timed:true,mapSize:56,bots:0,speed:3});
+  const roster=lineup(Array.from({length:n},(_,i)=>'玩家'+i),cfg);
   const s=create(roster,{...cfg,seed:43427});
   const turns=roster.map(()=>0);
   let elapsed=0;
