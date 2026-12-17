@@ -41,6 +41,9 @@
 }
 #orderSlider::-moz-range-thumb{width:1.16em;height:1.16em;border-radius:50%;border:2px solid #fff2cd;background:var(--thumb)}
 #exchange.expanded .preview{color:#cee3e3;font-size:.94em}
+#exchange.expanded :is(.wealth,.preview,.position){flex-wrap:wrap;row-gap:.25em;font-variant-numeric:tabular-nums}
+#exchange.expanded .wealth b{white-space:nowrap}
+#exchange.expanded #order{padding-inline:.5em;white-space:normal;line-height:1.28}
 #orderBalance{color:#ffe2a0;font-weight:700}
 #orderBalance.borrowed{color:#ffab94}
 #exchange.expanded .exchangeFoot{margin-top:.82em}
@@ -79,6 +82,24 @@
  #exchange.expanded #priceChart{max-height:10.5dvh}
  #exchange.expanded .companyNote{display:flex;flex-wrap:wrap;align-items:center;gap:0 .55em}
  #exchange.expanded .order{gap:.29em}
+}
+@media(max-width:390px){
+ #exchange.expanded .wealth b{font-size:1.23em}
+ #exchange.expanded .quantity{grid-template-columns:1fr 1.91fr repeat(3,1fr) 1.36fr;gap:.28em}
+ #exchange.expanded :is(.position,.preview){font-size:.86em}
+}
+@media(max-height:695px) and (orientation:portrait){
+ #exchange.expanded .marketNews{display:none}
+ #exchange.expanded .symbols{margin-top:.46em}
+ #exchange.expanded #orderSlider{height:29px}
+ #exchange.expanded .order{gap:.22em}
+}
+@media(min-height:571px) and (max-height:635px) and (orientation:landscape){
+ #exchange.expanded .marketNews{padding-block:.42em;margin-block:.42em}
+ #exchange.expanded .tradeBody{margin-top:.54em}
+ #exchange.expanded .quantity :is(button,input){padding-block:.37em}
+ #exchange.expanded #order{padding-block:.52em}
+ #exchange.expanded #returnBoard{padding-block:.42em}
 }
 @media(max-height:570px) and (orientation:landscape){
  #panel[data-screen=exchange]:has(.expanded){padding:9px 14px;font-size:12px;max-height:99dvh}

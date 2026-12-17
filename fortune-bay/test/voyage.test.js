@@ -7,7 +7,7 @@ import {create,actor,apply,botMove} from '../public/rules.js';
 test('new tables use the 64-space timed edition with legacy preferences; explicit settings persist',()=>{
  const old={rounds:12,speed:3,bots:2,difficulty:'expert'};
  assert.deepEqual(newTable(old),{
-  ...old,edition:3,mapSize:64,timed:true,rounds:20,survival:false,floor:-1500,ceiling:30000
+  ...old,edition:3,revision:4,mapSize:64,timed:true,rounds:20,survival:false,floor:-15000,ceiling:300000
  });
  const quick=options({...newTable(old),mapSize:32,timed:false},2);
  assert.deepEqual(newTable(quick),quick);

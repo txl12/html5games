@@ -1,6 +1,7 @@
 // Fortune Bay. Serializable, deterministic game state shared by offline and online play.
 import {hydrateMarket,stockValue,marketChoices,tradeStock,spinWheel,closeMarket,marketBot,companiesFor,validOrder} from './market.js';
 import {buildAtlas} from './atlas.js';
+import {currentRevision,opening,limits,coins,target,robberyMin,robberyMax} from './economy.js';
 export {companies,companiesFor,prizes,stockValue,tradeQty,orderKey,orderCompany,validOrder} from './market.js';
 export const items=[
   {name:'引航灯',desc:'本回合两枚骰子都掷出 3，前进 6 格。'},
@@ -9,6 +10,7 @@ export const items=[
   {name:'揽客券',desc:'立即获得 100，另加每级地产 45 的分红。'}
 ];
 
+export const itemDetails=(s,k)=>k===3&&s.revision===currentRevision?'立即获得 1,000，另加每级地产 450 的分红。':items[k].desc;
 const districts=[
   ['渔人湾','#159f99',['鱼市','帆巷','海螺街','渔灯埠','白鹭堤']],
   ['珊瑚岸','#ee6753',['贝壳滩','灯塔街','礁湖','星沙湾','琉璃滩']],
@@ -80,7 +82,7 @@ function groupLots(s,id){
   return index.get(board[id].group)??[];
 }
 const canSpend=(s,p,cost)=>p.cash>=cost&&(s.edition!==3||p.cash-cost>s.floor);
-const bound=(v,lo,hi,fallback)=>Number.isSafeInteger(v)?Math.min(hi,Math.max(lo,v)):fallback;
+
 export function hydrate(s){
   if(!s)return s;
   // A saved board's geometry is defined by its deeds, independent of menu defaults.
@@ -111,6 +113,13 @@ export function rent(s,id,previewLevel){
   return Math.round(tilesFor(s)[id].price*[.24,.24,.53,.91][previewLevel??level]*factor);
 }
 const priceFor=(s,id)=>Math.ceil(value(s,id)*(125+10*count(s,id,s.turn))/500)*5;
+// Scramble nearby seeds before the first draw. A fixed movement item may
+// make a robbery the first random result of the entire session.
+function turnSeed(x){
+  x=Math.imul(x^(x>>>16),0x7feb352d);
+  x=Math.imul(x^(x>>>15),0x846ca68b);
+  return (x^(x>>>16))>>>0;
+}
 function random(s,n){
   let x=s._rng;
   x^=x<<13;x^=x>>>17;x^=x<<5;
@@ -124,32 +133,34 @@ function prepare(s){
   s.card=null;
   say(s,'roll','扬帆出发','掷出两枚骰子，沿海湾前进。掷骰前可使用道具或经营地产。');
 }
-export function create(players,{rounds=20,difficulty='normal',seed,mapSize,timed=false,edition,floor,ceiling,survival}={}){
+export function create(players,{rounds=20,difficulty='normal',seed,mapSize,timed=false,edition,revision,floor,ceiling,survival}={}){
   if(!Array.isArray(players)||players.length<1||players.length>6)throw RangeError('需要 1 至 6 位玩家');
   if(![12,20,32].includes(rounds))rounds=20;
   if(!['friendly','normal','expert'].includes(difficulty))difficulty='normal';
   const targets={friendly:[5000,9350,17700],normal:[6050,12200,25000],expert:[7100,15000,32000]};
   const timedTargets={friendly:32000,normal:55000,expert:85000};
   const rng=((seed??Math.random()*4294967296)>>>0)||0x109b7a3;
-  const board=edition===3?buildAtlas([32,56,64].includes(mapSize)?mapSize:64,rng):mapSize===56?grandTiles:tiles;
+  const settings=limits({revision:edition===3?revision:undefined,floor,ceiling});
+  const initial=settings.revision===currentRevision?opening:1800;
+  const board=edition===3?buildAtlas([32,56,64].includes(mapSize)?mapSize:64,rng,settings.revision):mapSize===56?grandTiles:tiles;
   survival=edition===3&&survival===true;
   timed=!survival&&timed===true;
-  ceiling=bound(ceiling,1801,999999,30000);
-  const goal=survival?ceiling:timed?timedTargets[difficulty]:targets[difficulty][[12,20,32].indexOf(rounds)];
-  const s={_rng:rng,_deck:[],difficulty,inquiries:{},
+  const goal=survival?settings.ceiling:target(settings,timed?timedTargets[difficulty]:targets[difficulty][[12,20,32].indexOf(rounds)]);
+  const s={_rng:settings.revision===currentRevision?turnSeed(rng):rng,_deck:[],difficulty,inquiries:{},
     timed,
-    turn:0,round:1,rounds,dice:[1,1],move:null,offer:null,debt:null,log:[],winner:-1,ranking:[],history:[players.map(()=>1800)],
+    turn:0,round:1,rounds,dice:[1,1],move:null,offer:null,debt:null,log:[],winner:-1,ranking:[],history:[players.map(()=>initial)],
     goal:players.length===1?goal:0,
-    players:players.map(({name,bot},i)=>({name:String(name||'商人'+(i+1)).slice(0,16),bot:!!bot,pos:0,cash:1800,
+    players:players.map(({name,bot},i)=>({name:String(name||'商人'+(i+1)).slice(0,16),bot:!!bot,pos:0,cash:initial,
       out:false,items:[0,2],shield:false,compass:false,coupon:false})),
     lots:board.map(zero)};
   if(edition===3){
-    Object.assign(s,{edition,map:board,survival,ceiling,floor:bound(floor,-99999,1799,-1500)});
+    Object.assign(s,{edition,map:board,survival,...settings});
+    if(settings.revision===currentRevision)s.droppedGold=0;
     s.players.forEach((p,i)=>Object.assign(p,{
       model:[0,1,2,3,4,5].includes(players[i].model)?players[i].model:i,direction:1,skip:0,status:'',interestPaid:0,lastPort:-1
     }));
   }
-  log(s,s.goal?'独自远航 · 目标净值 '+s.goal:'金湾商会开市 · 每人本金 1800');
+  log(s,s.goal?'独自远航 · 目标净值 '+s.goal:'金湾商会开市 · 每人本金 '+initial);
   prepare(s);return hydrate(s);
 }
 export const actor=s=>s.phase==='over'?-1:s.phase==='trade'?s.offer.to:s.turn;
@@ -163,7 +174,7 @@ export function choices(s){
     add('roll',p.compass?'前进 6 格':'掷骰子',p.compass?'引航灯生效，两骰均为 3':'两枚骰子点数相加');
     if(!s.used.item)for(const k of new Set(p.items)){
       if((k===0&&p.compass)||(k===1&&p.shield)||(k===2&&p.coupon))continue;
-      add('item',items[k].name,items[k].desc,k);
+      add('item',items[k].name,itemDetails(s,k),k);
     }
     s.lots.forEach(({owner,level},k)=>{
       if(owner===i&&level<3&&!s.used.upgrade&&canSpend(s,p,upgradeCost(s,k)))
@@ -192,7 +203,7 @@ export function choices(s){
     if(canSpend(s,p,tiles[id].price))add('buy','买下地产','支付 '+tiles[id].price);
     add('skip','放弃购买','保留现金');
   }
-  if(s.phase==='end')add('end','结束回合',s.goal?'游客收入 +'+levels(s,i)*20:'交给下一位商人');
+  if(s.phase==='end')add('end','结束回合',s.goal?'游客收入 +'+coins(s,levels(s,i)*20):'交给下一位商人');
   return a;
 }
 const lastRound=s=>!s.survival&&(s.timed?s.remainingMs<=0:s.round>=s.rounds);
@@ -241,7 +252,7 @@ function decided(s,closed=false){
 }
 function advance(s){
   if(s.goal&&!s.players[0].out){
-    const reward=20*levels(s,0);
+    const reward=coins(s,20*levels(s,0));
     s.players[0].cash+=reward;if(reward)log(s,'游客收入 +'+reward);
   }
   if(decided(s))return;
@@ -269,7 +280,7 @@ function advance(s){
 }
 function gift(s){
   const p=s.players[s.turn];
-  if(p.items.length>=5){p.cash+=120;return '道具已满，折现 120';}
+  if(p.items.length>=5){p.cash+=coins(s,120);return '道具已满，折现 '+coins(s,120);}
   const k=random(s,items.length);p.items.push(k);return '获得'+items[k].name;
 }
 function end(s,title,message){
@@ -293,15 +304,41 @@ function event(s){
   const i=s.turn,p=s.players[i];
   if(!s._deck.length)s._deck=Array.from({length:8},(_,k)=>k);
   const k=s._deck.splice(random(s,s._deck.length),1)[0];
-  const gains=[260,90+45*levels(s,i),0,0,180,0,0,330];
+  const gains=[260,90+45*levels(s,i),0,0,180,0,0,330].map(n=>coins(s,n));
   const names=['捕捞丰年','酒店旺季','旅人赠礼','暴雨抢修','古董拍卖','船厂招待','收藏家','邮轮靠岸'];
   let text='收入 +'+gains[k];
   if(k===2||k===6)text=gift(s);
   if(k===5){p.coupon=true;text='下一次翻修半价';}
-  if(k===3)text='抢修码头，支付 160';
+  if(k===3)text='抢修码头，支付 '+coins(s,160);
   s.card={name:names[k],text};
-  if(k===3)return pay(s,-1,160,names[k]);
+  if(k===3)return pay(s,-1,coins(s,160),names[k]);
   p.cash+=gains[k];end(s,names[k],text);
+}
+// A robbery ends on a second square. This is a transfer, not another roll:
+// it neither crosses the ports nor triggers the hospital's regular one-turn stay.
+function robbery(s,i){
+  const p=s.players[i],t=s.map[p.pos];
+  const loss=robberyMin+100*random(s,1+(robberyMax-robberyMin)/100);
+  s.move.loss=loss;
+  s.droppedGold+=loss;
+  p.cash-=loss;
+  checkBalance(s,i);
+  if(p.out)return end(s,'遭遇打劫','掉落 '+loss+' 金币，余额触及破产线。');
+  const distance=h=>(h.xy[0]-t.xy[0])**2+(h.xy[1]-t.xy[1])**2;
+  const hospital=s.map.filter(h=>h.kind==='hospital').sort((a,b)=>distance(a)-distance(b)||a.id-b.id)[0];
+  p.pos=hospital.id;p.status='住院';p.skip=1+random(s,3);
+  Object.assign(s.move,{hospital:p.pos,stay:p.skip});
+  end(s,'遭遇打劫','掉落 '+loss+' 金币，送到第 '+(p.pos+1)+' 格医院，住院 '+p.skip+' 回合。');
+}
+function collectDrop(s,p,from,direction,steps){
+  if(!s.droppedGold)return;
+  const at=s.map.findIndex(t=>t.kind==='robbery');
+  const distance=((at-from)*direction+s.map.length)%s.map.length;
+  if(distance>0&&distance<steps){
+    p.cash+=s.droppedGold;s.move.pickedUp=s.droppedGold;
+    log(s,p.name+' 途经打劫格，捡回散落的 '+s.droppedGold+' 金币');
+    s.droppedGold=0;
+  }
 }
 function roll(s){
   const tiles=tilesFor(s);
@@ -320,22 +357,24 @@ function roll(s){
     const distance=((id-from)*direction+tiles.length)%tiles.length;
     return distance>0&&distance<=steps&&p.lastPort!==id;
   };
+  collectDrop(s,p,from,direction,steps);
   if(passed(0)){
     if(s.edition===3)p.lastPort=0;
-    const income=460+levels(s,i)*35;
+    const income=coins(s,460+levels(s,i)*35);
     p.cash+=income;p.tickets++;
     log(s,p.name+' 航运收入 +'+income+' · 抽奖券 +1');
     if(!to)return end(s,'抵达起航港','航运收入 +'+income+' · 抽奖券 +1');
   }
   if((tiles===grandTiles||s.edition===3)&&passed(tiles.length/2)){
     if(s.edition===3)p.lastPort=tiles.length/2;
-    const supply=320+levels(s,i)*20;
+    const supply=coins(s,320+levels(s,i)*20);
     p.cash+=supply;p.tickets++;
     log(s,p.name+' 半程补给 +'+supply+' · 抽奖券 +1');
   }
   switch(tile.kind){
     case 'start':return end(s,'返回起航港','已领过航运收入，经过银行后可再次领取。');
-    case 'theft':return pay(s,-1,220,'遭遇扒手');
+    case 'robbery':return robbery(s,i);
+    case 'theft':return pay(s,-1,coins(s,220),'遭遇扒手');
     case 'hospital':case 'jail':
       p.skip=tile.kind==='hospital'?1:2;
       p.status=p.skip===1?'住院':'监禁';
@@ -346,12 +385,13 @@ function roll(s){
     case 'exchange':{
       const companies=companiesFor(s);
       const j=random(s,companies.length);
-      p.stocks[j].qty+=2;
-      return end(s,'证交所赠股',companies[j].name+' +2 股');
+      const shares=s.revision===currentRevision?20:2;
+      p.stocks[j].qty+=shares;
+      return end(s,'证交所赠股',companies[j].name+' +'+shares+' 股');
     }
     case 'expo':{
       const groups=new Set(tiles.filter(t=>s.lots[t.id].owner===i).map(t=>t.group));
-      const revenue=120+groups.size*45;
+      const revenue=coins(s,120+groups.size*45);
       p.cash+=revenue;
       return end(s,'博览会','进驻 '+groups.size+' 个街区，参展收入 +'+revenue);
     }
@@ -360,18 +400,18 @@ function roll(s){
     case 'works':{
       const best=tiles.filter(t=>s.lots[t.id].owner===i&&s.lots[t.id].level<3)
         .sort((a,b)=>value(s,b.id)-value(s,a.id))[0];
-      if(!best){p.cash+=160;return end(s,'工坊补贴','没有可翻修的地产，补贴 +160');}
+      if(!best){p.cash+=coins(s,160);return end(s,'工坊补贴','没有可翻修的地产，补贴 +'+coins(s,160));}
       const upgraded=s.lots[best.id];
       upgraded.level++;
       return end(s,'工坊翻修',best.name+' 免费升至 '+upgraded.level+' 级');
     }
     case 'event':return event(s);
     case 'gift':return end(s,'打开宝箱',gift(s));
-    case 'tax':return pay(s,-1,tile.name==='关税'?140:200,tile.name);
-    case 'fair':p.cash+=70;return end(s,'市集开张','收入 +70，'+gift(s));
-    case 'festival':p.cash+=240;return end(s,'花车巡游','收入 +240，'+gift(s));
+    case 'tax':return pay(s,-1,coins(s,tile.name==='关税'?140:200),tile.name);
+    case 'fair':p.cash+=coins(s,70);return end(s,'市集开张','收入 +'+coins(s,70)+'，'+gift(s));
+    case 'festival':p.cash+=coins(s,240);return end(s,'花车巡游','收入 +'+coins(s,240)+'，'+gift(s));
     case 'bank':{
-      const interest=180+levels(s,i)*25;
+      const interest=coins(s,180+levels(s,i)*25);
       p.cash+=interest;return end(s,'银行分红','利息与分红 +'+interest);
     }
     case 'land':
@@ -412,8 +452,8 @@ export function apply(s,i,m){
       if(k===0)p.compass=true;
       if(k===1)p.shield=true;
       if(k===2)p.coupon=true;
-      if(k===3)p.cash+=100+45*levels(s,i);
-      s.message=k===3?'分红 +'+(100+45*levels(s,i)):items[k].desc;
+      if(k===3)p.cash+=coins(s,100+45*levels(s,i));
+      s.message=k===3?'分红 +'+coins(s,100+45*levels(s,i)):items[k].desc;
       log(s,p.name+' 使用'+items[k].name+' · '+s.message);break;
     case 'upgrade':
       p.cash-=upgradeCost(s,k);lot.level++;p.coupon=false;s.used.upgrade=true;
@@ -465,13 +505,14 @@ export function botMove(s){
   const tiles=tilesFor(s);
   const opts=choices(s),find=(a,k)=>opts.find(c=>c.a===a&&(k===undefined||c.k===k));
   const p=s.players[i],easy=s.difficulty==='friendly',hard=s.difficulty==='expert';
-  const reserve=Math.max(s.edition===3?s.floor+220:0,s.goal?90:easy?440:hard?200:280);
+  const cushion=coins(s,220);
+  const reserve=Math.max(s.edition===3?s.floor+cushion:0,coins(s,s.goal?90:easy?440:hard?200:280));
   const final=lastRound(s),late=!s.survival&&(s.timed?s.remainingMs<=90000:s.round>=s.rounds-5);
   if(s.phase==='trade'){
     const {id,price,from}=s.offer;
     const single=count(s,id,i)===1;
     const premium=price>=value(s,id)*1.45&&count(s,id,from)<groupLots(s,id).length-1;
-    return (p.cash<220||final||single&&(!hard||late||premium))&&find('accept')||find('reject');
+    return (p.cash<cushion||final||single&&(!hard||late||premium))&&find('accept')||find('reject');
   }
   if(s.phase==='buy'){
     return find('buy')&&(p.cash-tiles[p.pos].price>=reserve||hard&&count(s,p.pos,i)>0||s.goal)?find('buy'):find('skip');
@@ -494,7 +535,7 @@ export function botMove(s){
     if(best&&buildNow)return best;
     if(!easy&&!final&&(s.survival||(s.timed?s.remainingMs>45000:s.round<s.rounds-2))&&(s.round+i)%(s.timed||s.survival?6:3)===0){
       const candidates=opts.filter(c=>c.a==='offer'&&count(s,c.k,i)>=Math.min(2,groupLots(s,c.k).length-1)&&p.cash-priceFor(s,c.k)>reserve&&
-        ((!s.timed&&!s.survival)||count(s,c.k,s.lots[c.k].owner)===1||s.players[s.lots[c.k].owner].cash<220)&&
+        ((!s.timed&&!s.survival)||count(s,c.k,s.lots[c.k].owner)===1||s.players[s.lots[c.k].owner].cash<cushion)&&
         (!s.inquiries[i+'-'+c.k]||s.round-s.inquiries[i+'-'+c.k]>=(s.timed||s.survival?18:9)));
       const deal=candidates.sort((a,b)=>count(s,b.k,i)-count(s,a.k,i)||rent(s,b.k)-rent(s,a.k))[0];
       if(deal)return deal;
@@ -502,7 +543,7 @@ export function botMove(s){
     const trade=marketBot(s,opts,reserve);
     if(trade)return trade;
     // Sell weaker deeds first when the overdraft threatens the seat.
-    if(s.edition===3&&p.cash<0&&(p.cash<=-400||p.cash-s.floor<=220)){
+    if(s.edition===3&&p.cash<0&&(p.cash<=-coins(s,400)||p.cash-s.floor<=cushion)){
       const yieldOf=id=>rent(s,id)*count(s,id,i)/sellPrice(s,id);
       const deeds=opts.filter(c=>c.a==='sell').sort((a,b)=>yieldOf(a.k)-yieldOf(b.k));
       if(deeds.length)return deeds[0];

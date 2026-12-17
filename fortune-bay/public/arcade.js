@@ -1,5 +1,5 @@
 import {stockValue,tradeQty,choices,actor,prizes} from './rules.js';
-import {companiesFor,orderKey,tradeLimit} from './market.js';
+import {companiesFor,orderKey,tradeLimit,prizesFor} from './market.js';
 
 const $=k=>document.getElementById(k);
 const cash=v=>v.toLocaleString('zh-CN');
@@ -95,7 +95,7 @@ export function createArcade({state,player,mode,panel,close,mine,act,play,toast}
     '<div class="tradeBody"><section class="plot"><div class="stockName '+mark(q)+'"><b>'+c.name+' <small>'+c.code+'</small></b><strong>'+q.price+' <em>'+pct(q)+'</em></strong></div>'+
      line(q,m)+'<div class="companyNote"><b>'+q.reason+'</b><p>'+c.desc+'</p><p>关联 '+c.groups.join('、')+'　·　本轮派息 '+due.name+'</p></div></section>'+
     '<section class="order"><div class="wealth"><span>现金<b>'+cash(p.cash)+'</b></span><span>总持仓市值<b>'+cash(stockValue(s,i))+'</b></span><span>累计股息<b>'+cash(p.dividends)+'</b></span></div>'+
-    '<div class="position"><span>持有 '+h.qty+' 股　均价 '+avg+'</span><b class="'+(delta<0?'down':delta?'up':'even')+'">浮动盈亏 '+sign(delta)+'</b></div>'+
+    '<div class="position"><span>持有 '+cash(h.qty)+' 股　均价 '+avg+'</span><b class="'+(delta<0?'down':delta?'up':'even')+'">浮动盈亏 '+sign(delta)+'</b></div>'+
     '<div class="sides"><button id="sideBuy" aria-pressed="'+(!sell)+'" '+(emergency?'disabled':'')+'>买入</button><button id="sideSell" aria-pressed="'+sell+'">卖出</button></div>'+
     controls+'<button id="order" class="gold" disabled></button><p class="orderHint" aria-live="polite"></p>'+
     '</section></div><div class="exchangeFoot"><span>'+terms+'</span><button id="returnBoard">返回棋盘</button></div>';
@@ -178,7 +178,7 @@ export function createArcade({state,player,mode,panel,close,mine,act,play,toast}
   panel('carnival','海港嘉年华','<div class="fairBody">'+wheelGraphic()+
    '<section class="ticketBooth"><div class="ticketCount"></div><div id="prizeText" aria-live="polite"></div><button id="spin" class="gold"></button>'+
    '<p>开局、经过起航港和每 5 轮庆典各得一张券。'+(state().edition===3||state().lots.length===56?'半程补给送 1 张，券亭送 2 张。':'')+'掷骰前每轮可抽一次。</p>'+
-   '<details><summary>八种奖品 · 每种概率 12.5%</summary>'+prizes.map(p=>'<p>'+p.name+'　'+p.desc+'</p>').join('')+'</details>'+
+   '<details><summary>八种奖品 · 每种概率 12.5%</summary>'+prizesFor(state()).map(p=>'<p>'+p.name+'　'+p.desc+'</p>').join('')+'</details>'+
    '<button id="carnivalExit">返回棋盘</button></section></div>',[],'FORTUNE BAY　 /　 CARNIVAL');
   $('spin').onclick=()=>{
    const deal=mine()&&choices(state()).find(v=>v.a==='spin');

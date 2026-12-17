@@ -1,3 +1,6 @@
+import {makeLayout} from './layout.js';
+import {currentRevision,robberyMin,robberyMax} from './economy.js';
+
 // Original in-game districts link each group of deeds to a listed company.
 // City names are scenery. Prices and district assignments are invented for play.
 const wards=[
@@ -47,6 +50,7 @@ const routes={
  }
 };
 const stops={
+ robbery:['打劫','#aa2536','随机掉落 '+robberyMin+'～'+robberyMax+' 金币，随即送至最近的医院，住院 1～3 回合。下一位经过且未在此停留的玩家能捡走金币。'],
  start:['起航','#178f87','经过时获 460 加每级地产 35 和一张抽奖券。与对岸银行交替领取。'],
  bank:['银行','#3372aa','经过时补给 320 加每级地产 20 和一张抽奖券。停留另领 180 加每级 25。'],
  theft:['遭窃','#8d4664','遗失钱包，扣除 220 金币。防潮堤无法阻止失窃。'],
@@ -63,7 +67,19 @@ const stops={
  raffle:['券亭','#ce5965','获赠 2 张嘉年华抽奖券。'],
  works:['工坊','#9369b2','免费翻修净值最高的可升级地产。没有合适地产时获得 160。']
 };
-export function buildAtlas(size=64,seed){
+const updatedDescriptions={
+ start:'经过时获 4,600 加每级地产 350 和一张抽奖券。与对岸银行交替领取。',
+ bank:'经过时补给 3,200 加每级地产 200 和一张抽奖券。停留另领 1,800 加每级 250。',
+ theft:'遗失钱包，扣除 2,200 金币。防潮堤无法阻止失窃。',
+ fair:'收获一件随机道具和 700 集市收入。',
+ festival:'花车巡游，获得 2,400 和一件随机道具。',
+ tax:'缴纳 1,400 关税，可用防潮堤抵消。',
+ exchange:'随机获赠一家公司的 20 股股票。',
+ expo:'参展收入 1,200，每个已进驻的街区另加 450。',
+ works:'免费翻修净值最高的可升级地产。没有合适地产时获得 1,600。'
+};
+export function buildAtlas(size=64,seed,revision){
+ const fresh=revision===currentRevision;
  if(![32,56,64].includes(size))throw RangeError('未知地图');
  let x=(seed>>>0)^0xabc871e9;
  // Map rolls do not consume or disclose the server dice stream.
@@ -77,10 +93,16 @@ export function buildAtlas(size=64,seed){
   for(let j=a.length-1;j>0;j--){const k=pick(j+1);[a[k],a[j]]=[a[j],a[k]];}
   return a;
  }
+ const layout=fresh?makeLayout(size,seed):null;
  const fixed=new Map([[0,'start'],[size/2,'bank']]);
  const needed=['theft','jail','hospital','reverse','event','tax','fair','gift','works','raffle'];
  if(size>=56)needed.push('exchange','expo','festival','reverse');
- if(size===64){
+ if(fresh){
+  // Keep parcel counts unchanged. The new stop replaces a duplicate theft
+  // or one of the two item stops, never the hospital, jail or bank.
+  if(size===64)needed.push('hospital','robbery','tax','event');
+  else needed[needed.indexOf(pick(2)?'gift':'fair')]='robbery';
+ }else if(size===64){
   needed.push('hospital','theft','tax','event');
   const central=shuffle(['reverse','expo']);
   for(const [k,id] of [8,40].entries()){
@@ -105,7 +127,7 @@ export function buildAtlas(size=64,seed){
  const otherCities=shuffle(names[3].slice(1)).filter(name=>!anchors.includes(name));
  const cities=shuffle([...anchors,...otherCities.slice(0,8-anchorCount)]);
  const piles=names.slice(0,3).map(shuffle);
- const prices=[[140,11],[270,11],[390,12],[560,15]];
+ const prices=fresh?[[600,17],[2500,14],[4100,17],[6200,29]]:[[140,11],[270,11],[390,12],[560,15]];
  const parcels=[];
  for(let j=0;j<8;j++){
   const count=Math.floor(slots/8)+Number(j<slots%8);
@@ -114,16 +136,18 @@ export function buildAtlas(size=64,seed){
   for(const tier of shuffle(tiers)){
    const name=tier===3?cities[j]:piles[tier].pop();
    const grade=grades[tier];
-   const price=prices[tier][0]+pick(prices[tier][1])*10;
+   const bargain=fresh&&tier===0&&j===0;
+   const price=prices[tier][0]+pick(bargain?4:prices[tier][1])*(fresh?100:10);
    parcels.push({kind:'land',name,group,color,grade,tier,price,
     desc:grade+' · '+group+'　集齐本街区 '+count+' 处地产可获得额外租金加成。'});
   }
  }
  return Array.from({length:size},(_,id)=>{
-  const bridge=size===64&&(id>=6&&id<=10||id>=38&&id<=42);
+  const place=layout?{id,region,xy:layout.points[id],...(id===0?{routeName:layout.name}:{})}:
+   {id,region,bridge:size===64&&(id>=6&&id<=10||id>=38&&id<=42)};
   const kind=fixed.get(id);
-  if(!kind)return {id,region,bridge,...parcels.shift()};
+  if(!kind)return {...place,...parcels.shift()};
   const [name,color,desc]=stops[kind];
-  return {id,region,bridge,kind,name,color,desc:(scenes[kind]||'')+desc,price:0,group:''};
+  return {...place,kind,name,color,desc:(scenes[kind]||'')+(fresh?updatedDescriptions[kind]??desc:desc),price:0,group:''};
  });
 }

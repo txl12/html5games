@@ -6,7 +6,8 @@ const decorative=new Image();
 decorative.src=new URL('treasures.png',import.meta.url).href;
 const incidents=new Image();
 incidents.src=new URL('incidents.png',import.meta.url).href;
-const loaded=Promise.all([decorative,incidents].map(image=>image.decode().catch(()=>null)));
+const robbery=new Image();robbery.src=new URL('robbery.svg',import.meta.url).href;
+const loaded=Promise.all([decorative,incidents,robbery].map(image=>image.decode().catch(()=>null)));
 Object.assign(illustrations,{theft:16,hospital:17,jail:18,reverse:19});
 function stamp(c,k,x,y,w,h){
  const incident=k>=16,src=incident?incidents:decorative,n=incident?2:4;
@@ -193,7 +194,7 @@ export function tileTexture(t,shape='square'){
   for(const i of [43,59,98,272,322,346]){
    c.fillStyle=i%3?'#69ad43':'#28754a';c.beginPath();c.arc(i,129,13,0,Math.PI*2);c.fill();
   }
-  rect(0,140,384,32,0,grad(0,140,0,170,'#128b9b','#63c7b6'));
+  rect(0,140,384,32,0,grad(0,140,0,170,t.region==='us'?'#164075':'#128b9b',t.region==='us'?'#3575b8':'#63c7b6'));
   for(let j=0;j<17;j++)rect(10+(j*87)%360,145+j%5*4,14+j%13,2,0,'#fcf7d4ab');
   if(t.grade){
    rect(20,20,97,47,15,'#092b42df',brass,4);
@@ -201,8 +202,8 @@ export function tileTexture(t,shape='square'){
   }
  }
  let args;
- function paint(owner=-1,level=0,cost=0,single=false,count=0){
-  args=[owner,level,cost,single,count];
+ function paint(owner=-1,level=0,cost=0,single=false,count=0,dropped=0){
+  args=[owner,level,cost,single,count,dropped];
   const special=t.kind!=='land',own=owner>=0;
   const tint=own?colors[owner]:t.color;
   c.fillStyle='#733f22';c.fillRect(0,0,384,384);
@@ -220,8 +221,8 @@ export function tileTexture(t,shape='square'){
    }
    rect(0,own||count?178:164,384,8,0,brass);
    text(t.name,192,own||count?236:224,own||count?82:88,own?'#fff7ea':'#102e42',own?'#3025269f':null,338);
-   if(!own)stamp(c,7,59,281,82,78);
-   text(own?'租 '+cost:t.price,own?192:224,320,own?71:79,own?'#fff0ba':'#7d3419',own?'#3b252185':null,own?312:214);
+   if(!own)stamp(c,7,38,281,82,78);
+   text(own?'租 '+cost:t.price,own?192:231,320,own?71:78,own?'#fff0ba':'#7d3419',own?'#3b252185':null,own?329:226);
   }else{
    c.fillStyle=grad(40,0,330,384,'#fff3c6',tint,tint);c.fillRect(0,0,384,384);
    c.save();c.translate(192,127);
@@ -229,10 +230,16 @@ export function tileTexture(t,shape='square'){
     c.rotate(Math.PI/12);c.beginPath();c.moveTo(0,0);c.lineTo(20,320);c.lineTo(-20,320);
     c.fillStyle='#fff7be38';c.fill();
    }c.restore();
-   if(!count)stamp(c,illustrations[t.kind]??5,66,-2,252,244);
+   if(t.kind==='robbery'){
+    if(robbery.complete&&robbery.naturalWidth)c.drawImage(robbery,dropped?18:76,4,229,229);
+   }else if(!count)stamp(c,illustrations[t.kind]??5,66,-2,252,244);
    c.fillStyle='#082442ac';c.fillRect(0,244,384,140);
    rect(0,241,384,7,0,brass);
-   text(t.name,192,305,93,'#fffbdb','#00203d',332);
+   if(t.kind==='robbery'&&dropped){
+    rect(0,247,384,137,0,'#6d1025');
+    text('打劫',78,305,54,'#fffbdb',null,119);
+    text('+'+dropped,250,306,65,'#ffe176','#703112',206);
+   }else text(t.name,192,305,93,'#fffbdb','#00203d',332);
   }
   c.restore();
   rect(12,12,360,360,21,null,'#fff5cbaa',4);

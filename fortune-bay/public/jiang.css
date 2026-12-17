@@ -164,4 +164,55 @@
 #flat.nearby .face{width:1.94em;margin-left:-.35em}
 #flat.nearby .incidentArt{position:absolute;right:3px;bottom:0;width:2em}
 #flat.nearby~#view{top:5px;left:50%;transform:translateX(-50%);display:flex}
+.incidentArt.bandit{background:url(robbery.svg) center/contain no-repeat}
+#incident.ambush{background:linear-gradient(126deg,#281630ee,#762531ee);border-color:#ffd49c;color:#fff0cd}
+#incident.windfall{background:linear-gradient(115deg,#054047f7,#165a50f7)}
+#incident span{white-space:normal;line-height:1.45;overflow-wrap:anywhere}
+#incident{width:max-content;max-width:min(94%,31em);z-index:2}
+.routeHint{margin:.79em 0 .35em;display:flex;align-items:center;justify-content:space-between;color:#c2e2e0;font-size:.9em}
+.routeHint span:before{content:"◆";font-size:.76em;margin-right:.55em;color:#efb158}
+.routeHint b,.panel .pickGold{color:#ffdc8a;font-variant-numeric:tabular-nums}
+.routeMap{display:grid;align-items:center;grid-template-columns:1fr .84fr;gap:1em;margin:.89em 0 .5em;padding:.78em;border:1px solid #a8d0c951;border-radius:15px;background:radial-gradient(ellipse at 20% 20%,#11646a55,transparent 65%),#021c2eb8}
+.routeMap svg{width:100%;height:clamp(125px,23vh,213px);touch-action:manipulation}
+.routeMap [data-stop]{cursor:pointer}
+.routeMap [data-stop]:hover rect{stroke:#fff5a2;stroke-width:.14}
+.routeMap b{display:block;font-size:1.2em;color:#ffdf9b;letter-spacing:.056em}
+.routeMap small{display:block;color:#c2e4e5;line-height:1.66;margin:.55em 0}
+.routeMap button{padding:.21em .65em .21em .22em;color:#ffe2bd;background:#852f3f6e;border-color:#ffb78887;gap:.47em;font-size:.94em}
+.routeMap .incidentArt{width:2.46em}
+#itinerary .incidentArt.bandit{width:2.45em}
+#itinerary .landPin{flex:none}
+#players .values b{font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+ .routeHint{margin:.52em 0 .12em}
+ .routeMap{grid-template-columns:1.23fr 1fr;gap:.63em;font-size:13px;padding:.67em}
+ .routeMap svg{height:clamp(112px,38vw,182px)}
+ #incident.ambush{font-size:11.5px}
+}
+@media(max-width:370px){
+ #players button:not(:only-child) .values b{font-size:.97em}
+}
+@media(max-height:550px) and (orientation:landscape){
+ .routeMap{margin:.4em 0;padding:.34em}
+ .routeMap svg{height:114px}
+}
+#itinerary button{min-width:0}
+#itinerary button span{min-width:0}
+#itinerary button em{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:660px){
+ #panel[data-screen=route]{padding:16px 13px;max-height:96dvh}
+ #panel[data-screen=route] h2{font-size:clamp(16px,5.4vw,23px);letter-spacing:.03em}
+ #panel[data-screen=route] .kicker{margin:0 0 .34em}
+ #panel[data-screen=route] p{font-size:13px}
+ #panel[data-screen=route] .act{margin-top:.76em}
+ #panel[data-screen=route] .act button{min-height:2.73em}
+ #itinerary{gap:.35em;margin-top:.65em}
+ #itinerary button{gap:.38em;padding:.44em .16em}
+ #itinerary button small{font-size:11px}
+ #itinerary .incidentArt.bandit{width:2.14em}
+}
+@media(max-width:365px){
+ #itinerary button{gap:.2em;font-size:.91em}
+ #panel[data-screen=route] .kicker{display:none}
+}
 @media(prefers-reduced-motion:reduce){#glints,#incident{animation:none}}
