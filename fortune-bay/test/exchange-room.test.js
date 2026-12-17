@@ -108,6 +108,28 @@ test('two connected seats see the same trading and carnival outcomes, including 
   assert.equal(r.state.players[0].stocks[0].qty,0);
 });
 
+test('the server prices item orders, rejects repeated and out-of-turn orders, and saves automatic cards',async t=>{
+  const {seat,request,close,open}=await room(t);
+  const a=await seat(),b=await seat();
+  const {code,token}=await request(a,{type:'create',config:{edition:3,revision:4,timed:false,bots:0}});
+  await request(b,{type:'join',code},a);
+  const start=await request(a,{type:'start'},b);
+  const sell={type:'action',a:'sellItem',k:2,rev:start.rev,price:99999};
+  assert.equal((await request(b,sell)).type,'error');
+  const sold=await request(a,sell,b);
+  assert.equal(sold.state.players[0].cash,30800);
+  assert.equal((await request(a,sell)).type,'error');
+  const order={type:'action',a:'buyItem',k:4,rev:sold.rev,price:0};
+  const bought=await request(a,order,b);
+  assert.equal(bought.state.players[0].cash,28600);
+  assert.deepEqual(bought.state.players[0].items,[0,4]);
+  assert.equal((await request(a,{...order,rev:bought.rev})).type,'error');
+  assert.equal((await request(a,{...order,rev:bought.rev,a:'item'})).type,'error');
+  await close();await open();
+  const restored=await request(await seat(),{type:'resume',code,token});
+  assert.deepEqual(restored.state,bought.state);
+});
+
 test('a pre-market SQLite save keeps its property and turn and receives a single opening ticket',async t=>{
   const {dir,seat,request,open,close}=await room(t);
   const a=await seat();

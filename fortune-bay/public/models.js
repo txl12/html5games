@@ -277,7 +277,11 @@ export function piece(scene,i,seat=i){
  return {base,head};
 }
 // Sloped and swept eaves use actual curved surfaces to keep the roof legible
-// from the high board camera. Each style is baked once per owner and level.
+// from the high board camera. Each style is baked once per level.
+function roofRib(p,c,points,r){
+ const path=new T.CatmullRomCurve3(points.map(t=>V(...t)));
+ return geo(p,new T.TubeGeometry(path,Math.max(5,points.length-1),r,4),c,0,0,0);
+}
 function pavilion(p,color,level){
  const wood=level===1?0xa35e3e:0x9f3528,roof=level===3?0x147170:color;
  const ridge=(x,z)=>.031*x*x+.11*x*x*x*x*z*z+.248*(1-Math.abs(z))**1.65;
@@ -293,12 +297,12 @@ function pavilion(p,color,level){
   geo(p, shell,roof,0,y,0);
   for(const z of [-1,1]){
    const path=Array.from({length:11},(_,i)=>{const x=(i-5)/5;return [x*w,y+ridge(x,z)-.012,d*z];});
-   thread(p,level===1?wood:gilt,path,.031);
+   roofRib(p,level===1?wood:gilt,path,.033);
   }
   for(let j=-5;j<=5;j++){
    const x=j/5;
    const path=Array.from({length:9},(_,i)=>{const z=(i-4)/4;return [w*x,y+ridge(x,z)+.014,d*z];});
-   thread(p,Math.abs(j)===5?gilt:level===1?0x513b36:navy,path,Math.abs(j)===5?.024:.013);
+   roofRib(p,Math.abs(j)===5?gilt:level===1?0x513b36:navy,path,Math.abs(j)===5?.026:.015);
   }
   box(p,gold,0,y+.268,0,2*w+.05,.052,.056);
   for(const sign of [-1,1]){
@@ -370,6 +374,11 @@ function exchangeTower(p,color,level){
   if(sign===0){
    box(p,glass,x,h+.194,0,w*.77,.132,.663);
    box(p,gold,x,h+.273,0,w*.85,.048,.703);
+  if(level<3){
+   box(p,0x66d6d7,x,h+.308,0,w*.67,.044,.483);
+   for(let j=-2;j<=2;j++)box(p,ivory,x+j*w*.146,h+.342,0,.022,.019,.519);
+   for(const s of [-1,1])box(p,gilt,x,h+.351,s*.252,w*.694,.041,.033);
+  }
    if(level===3){
     cyl(p,gold,x,h+.405,0,.108,.234,.231,8);
     cyl(p,gilt,x,h+.592,0,.013,.038,.199,10);
@@ -495,10 +504,7 @@ function hanokRoof(p,y,w,d){
   geo.computeVertexNormals();return geo;
  });
  geo(p,g,slate,0,y,0);
- const seam=path=>{
-  const curve=new T.CatmullRomCurve3(path.map(t=>V(...t)));
-  geo(p,new T.TubeGeometry(curve,5,.016,4),ridge,0,0,0);
- };
+ const seam=path=>roofRib(p,ridge,path,.016);
  for(const s of [-1,1]){
   const edge=axis=>Array.from({length:9},(_,i)=>{
    const t=i/4-1;
@@ -506,8 +512,8 @@ function hanokRoof(p,y,w,d){
   });
   for(const a of [0,1]){
    const path=edge(a);
-   thread(p,cream,path,.034);
-   thread(p,slate,path.map(([x,b,z])=>[x,b+.035,z]),.028);
+   roofRib(p,cream,path,.034);
+   roofRib(p,slate,path.map(([x,b,z])=>[x,b+.035,z]),.028);
   }
   for(let i=-7;i<=7;i++){
    const u=i/8;
@@ -522,8 +528,8 @@ function hanokRoof(p,y,w,d){
   }
   for(const j of [-1,1]){
    const path=Array.from({length:6},(_,k)=>point(s*(.5+k/10),j*k/5,.037));
-   thread(p,slate,path,.039);
-   thread(p,ridge,path.map(([x,b,z])=>[x,b+.037,z]),.017);
+   roofRib(p,slate,path,.039);
+   roofRib(p,ridge,path.map(([x,b,z])=>[x,b+.037,z]),.017);
   }
  }
  thread(p,ivory,[[-w*.54,y+.395,0],[0,y+.35,0],[w*.54,y+.395,0]],.045);
@@ -615,21 +621,468 @@ function haeunHarbor(p,color,level){
  blossom(.162,.618,.366,.63);
  box(p,gold,0,.447,.516,.574,.051,.147);
 }
-export function house(parent,owner,level,tile){
- const overseas=tile?.region==='us'||tile?.region==='kr';
- const style=overseas?tile.region:tile?.tier===0||tile?.tier===1?'pavilion':tile?.tier===3?'tower':'resort';
- const p=group(parent),color=colors[owner],w=[1.34,1.34,1.6,1.77][level];
- const key=(tile?.region==='cn'?'cn.':'')+style+owner+'.'+level;
- if(cache.has('baked'+key))return bake(p,key);
- if(style!=='resort'){
-  box(p,navy,0,.063,0,1.868,.113,1.17);
-  box(p,color,0,.132,0,1.869,.066,1.18);
-  if(style==='us')libertyHarbor(p,color,level);
-  else if(style==='kr')haeunHarbor(p,color,level);
-  else if(style==='pavilion')pavilion(p,color,level);
-  else exchangeTower(p,color,level);
-  return bake(p,key);
+// The deck, the preview and the property sheet all derive a style from the
+// same immutable parcel. A sale or an upgrade never rerolls the architecture.
+const estates={
+ cn:[['garden','pavilion','resort'],['pavilion','garden','resort','pearl'],
+     ['tower','resort','pearl','pavilion'],['pearl','tower','resort','pavilion']],
+ us:[['cape','us','miami'],['us','clock','cape','miami'],
+     ['miami','us','cape','clock'],['clock','us','miami']],
+ kr:[['kr','cafe','gate'],['cafe','kr','gate','signal'],
+     ['gate','signal','kr','cafe'],['signal','kr','gate','cafe']]
+};
+const estateNames={
+ garden:['水巷人家','月门茶院','揽月书楼'],
+ pavilion:['灯市小铺','迎客楼','飞檐金阁'],
+ resort:['彩瓦别墅','花园酒店','金顶行宫'],
+ tower:['滨江商铺','江畔公馆','金融中心'],
+ pearl:['明珠展馆','观江餐厅','江城明珠塔'],
+ us:['红砖联排','水塔公寓','金冠摩天楼'],
+ cape:['白帆小屋','灯塔旅馆','海岬度假村'],
+ miami:['泳池别墅','棕榈酒店','海滨俱乐部'],
+ clock:['钟楼邮局','铜顶车站','中央大钟楼'],
+ kr:['瓦舍韩屋','木庭茶馆','海云双子塔'],
+ cafe:['街角咖啡','温室花房','天空烘焙坊'],
+ gate:['石拱门楼','彩绘城门','丹青城楼'],
+ signal:['灯光剧场','空中餐厅','海云观景塔']
+};
+function styleOf(t){
+ const tier=t?.tier;
+ if(Number.isInteger(t?.id)&&Object.hasOwn(estates,t.region)){
+  const pool=estates[t.region][tier]??estates[t.region][0];
+  return pool[(t.id+Math.floor(t.id/7))%pool.length];
  }
+ // Older saves and previews may have no region, ID or tier.
+ if(t?.region==='us'||t?.region==='kr')return t.region;
+ return tier===0||tier===1?'pavilion':tier===3?'tower':'resort';
+}
+export function houseTitle(tile,level=1){return estateNames[styleOf(tile)][level-1];}
+
+// Gables are solid at both ends, with individually raised ribs on each slope.
+function gable(p,x,y,z,w,d,rise,roof,face,trim,n=6){
+ const prism=cached('gable',()=>{
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute([
+   .5,0,.5, .5,0,-.5, .5,1,0, -.5,0,-.5, -.5,0,.5, -.5,1,0
+  ],3));
+  g.computeVertexNormals();return g;
+ });
+ geo(p,prism,face,x,y,z).scale.set(w-.107,rise,d-.062);
+ const length=Math.hypot(rise,d/2);
+ for(const s of [-1,1]){
+  const a=group(p,x,y+rise/2,z+s*d/4);
+  a.rotation.x=s*Math.atan2(2*rise,d);
+  box(a,roof,0,0,0,w,.054,length+.032);
+  box(a,trim,0,-.011,s*length/2,w+.01,.038,.038);
+  for(let j=0;j<=n;j++){
+   box(a,j===0||j===n?trim:roof,(w-.032)*(j/n-.5),.034,0,.027,.022,length);
+  }
+ }
+ box(p,trim,x,y+rise+.022,z,w+.045,.049,.064);
+}
+function shopFloor(p,x,y,z,w,d,h,wall,frame,panes,glass=0x156189){
+ box(p,wall,x,y+h*.5,z,w,h,d);
+ for(const s of [-1,1]){
+  const front=z+s*d/2;
+  for(let j=0;j<panes;j++){
+   const cx=x+w*((j+.5)/panes-.5),a=w/panes*.736;
+   box(p,frame,cx,y+h*.5,front,a+.053,h*.814,.047);
+   box(p,glass,cx,y+h*.5,front+s*.026,a,h*.677,.024);
+   box(p,(j+s)%3?0x94dfdf:0xffd680,cx,y+h*.65,front+s*.043,a*.84,h*.159,.014);
+   box(p,frame,cx,y+.056,front+s*.04,a+.079,.037,.073);
+  }
+  for(let j=-1;j<=1;j++){
+   box(p,glass,x+s*w/2,y+h*.52,z+j*d*.281,.038,h*.58,d*.196);
+  }
+ }
+ box(p,frame,x,y+h,z,w+.069,.062,d+.087);
+}
+function waterGarden(p,color,level){
+ const wall=0xfffaeb,stone=0x455065,red=0xcd3424;
+ box(p,0xbfcabf,0,.174,0,1.789,.036,1.101);
+ box(p,0x3bafbf,-.32,.197,.278,.846,.021,.373);
+ for(const x of [-.6,-.51,-.179])cyl(p,0x6ca25f,x,.214,.245,.063,.064,.013,9);
+ for(let i=0;i<level;i++){
+  shopFloor(p,-.064,.205+i*.425,-.194,1.482,.532,.42,wall,woodDoor,5,0xd48a46);
+ }
+ const top=.21+.425*level;
+ gable(p,-.064,top,-.194,1.678,.708,.295,stone,wall,navy,12);
+ for(const s of [-1,1]){
+  // Stepped white firewalls with black stone caps.
+  for(let j=-2;j<=2;j++){
+   const h=.455-Math.abs(j)*.112,z=-.194+j*.137,x=s*.738-.065;
+   box(p,wall,x,top+h/2,z,.071,h,.138);
+   box(p,stone,x,top+h+.017,z,.104,.041,.158);
+  }
+  const x=s*.623-.064;
+  for(let j=0;j<level;j++){
+   const y=top-.135-.425*j;
+   bud(p,red,x,y,.163,.071,.081,.071);
+   cyl(p,gold,x,y-.089,.163,.021,.032,.057,8);
+  }
+ }
+ const wing=group(p,.519,.233,.226);
+ wing.rotation.y=-pi/2;
+ shopFloor(wing,0,0,0,.626,.463,.364,wall,woodDoor,2);
+ gable(wing,0,.371,0,.717,.587,.196,stone,wall,navy);
+ for(const s of [-1,1]){
+  box(p,wall,-.331+s*.379,.337,.49,.31,.302,.07);
+  box(p,stone,-.331+s*.379,.492,.49,.339,.052,.111);
+ }
+ hoop(p,stone,-.331,.373,.491,.23,.051,false,20);
+ hoop(p,gold,-.331,.373,.519,.212,.019,false,20);
+ box(p,color,-.331,.214,.503,.452,.068,.176);
+ if(level===3){
+  const lantern=group(p,-.066,top+.25,-.19);
+  shopFloor(lantern,0,0,0,.673,.457,.312,red,gilt,3,0xa03c1d);
+  gable(lantern,0,.336,0,.804,.618,.252,color,wall,gilt);
+  bud(lantern,gold,0,.692,0,.071);
+ }
+}
+function headland(p,color,level){
+ const red=0xd63d38,blue=0x234574;
+ const x=-.343;
+ for(let i=0;i<level;i++){
+  const y=.19+i*.389;
+  shopFloor(p,x,y,-.028,.938,.823,.389,ivory,blue,3);
+  for(const s of [-1,1])box(p,color,x,y+.083,s*.474,1,.044,.071);
+ }
+ const y=.192+.389*level;
+ gable(p,x,y,-.037,1.053,1.056,.316,color,cream,ivory,9);
+ for(const s of [-1,1]){
+  const dormer=group(p,x+.22*s,y+.065,.248);
+  box(dormer,cream,0,.082,0,.206,.221,.245);
+  box(dormer,blue,0,.077,.127,.131,.151,.018);
+  box(dormer,ivory,0,.077,.139,.023,.151,.021);
+  const roof=group(dormer);roof.rotation.y=pi/2;
+  gable(roof,0,.183,0,.313,.266,.105,blue,cream,ivory,3);
+ }
+ for(let k=-2;k<=2;k++)box(p,k%2?color:ivory,x+.145*k,.53,.504,.145,.063,.213).rotation.x=.22;
+ const tower=group(p,.509,.172,-.044),h=.35+.412*level;
+ cyl(tower,ivory,0,h/2,0,.201,.351,h,12);
+ for(let j=0;j<level;j++){
+  const f=(j+.42)/level,r=.359-.15*f;
+  cyl(tower,red,0,h*f,0,r-.012,r+.012,.149,12);
+ }
+ cyl(tower,navy,0,h,0,.338,.242,.103,16);
+ cyl(tower,0xffdb80,0,h+.126,0,.181,.193,.181,12);
+ for(let k=0;k<8;k++){
+  const a=k*pi/4;
+  cyl(tower,blue,.186*Math.cos(a),h+.127,.186*Math.sin(a),.018,.021,.199,6);
+ }
+ cyl(tower,red,0,h+.282,0,.044,.287,.174,12);
+ bud(tower,gold,0,h+.401,0,.048);
+ for(const z of [.284,.441])bud(p,0x42945e,.618,.262,z,.124,.139,.123);
+}
+function oceanClub(p,color,level){
+ const coral=0xf68569,sky=0x1d94b5;
+ function deck(y,h,w,c){
+  const r=w/2;
+  box(p,c,0,y,0,1.022,h,w);
+  for(const s of [-1,1])cyl(p,c,s*.511,y,0,r,r,h,16);
+ }
+ for(let i=0;i<level;i++){
+  const y=.178+i*.471;
+  deck(y+.192,.391,.711,sky);
+  deck(y+.269,.061,.724,0x9de4eb);
+  deck(y+.036,.079,.816,coral);
+  deck(y+.368,.073,.795,color);
+  deck(y+.436,.087,.851,ivory);
+  for(const s of [-1,1]){
+   for(let j=-3;j<=3;j++)box(p,ivory,.166*j,y+.21,.367*s,.032,.321,.029);
+   for(let k=-1;k<=1;k++)box(p,cream,s*.858,y+.222,k*.187,.041,.282,.043);
+  }
+ }
+ const top=.189+level*.471;
+ deck(top,.038,.786,0xead9bf);
+ box(p,ivory,-.037,top+.034,.015,.871,.067,.571);
+ box(p,0x23c6de,-.037,top+.074,.015,.802,.026,.518);
+ for(const z of [-.181,.207])box(p,0xb2f5e9,-.037,top+.091,z,.739,.013,.022);
+ for(const s of [-1,1]){
+  const x=s*.619,z=-s*.111;
+  box(p,ivory,x,top+.087,z+.163,.232,.071,.119);
+  box(p,coral,x,top+.127,z+.163,.19,.021,.124);
+  const pole=group(p,x,top,z-.08);
+  cyl(pole,ivory,0,.201,0,.014,.021,.35,7);
+  for(let i=0;i<8;i++){
+   const wedge=cached('umbrella'+i,()=>new T.CylinderGeometry(.024,.198,.105,1,1,false,i*pi/4,pi/4));
+   geo(pole,wedge,i%2?cream:coral,0,.371,0);
+  }
+  bud(pole,gold,0,.451,0,.031);
+ }
+ if(level>1){
+  // A terraced penthouse and vertical neon blade face the promenade.
+  const y=top+.175;
+  box(p,coral,0,y,-.368,.819,.35,.282);
+  box(p,sky,0,y,-.21,.731,.189,.044);
+  box(p,color,0,y+.182,-.368,.908,.077,.359);
+  if(level===3){
+   cyl(p,gold,0,y+.359,-.361,.018,.043,.357,9);
+   bud(p,0xff7d69,0,y+.559,-.361,.078);
+  }
+ }
+ const h=.362*level;
+ box(p,coral,-.415,.254+h/2,.428,.184,h,.121);
+ for(let j=-1;j<=1;j++)box(p,0xffe099,-.416+j*.051,.269+h/2,.495,.016,h-.059,.031);
+ box(p,navy,0,.341,.401,.327,.308,.071);
+ box(p,gold,0,.502,.47,.56,.052,.233);
+}
+function clockHall(p,color,level){
+ const copper=0x278679,brick=0xb84c37;
+ const h=.417*level+.188;
+ for(let i=0;i<level;i++)shopFloor(p,0,.191+.417*i,0,1.582,.748,.411,brick,cream,7);
+ gable(p,0,h,0,1.743,.976,.241,copper,cream,0x84c1a2,14);
+ const y=h+.312;
+ box(p,cream,0,(y+.439)/2,0,.638,y+.089,1.013);
+ box(p,brick,0,y,.003,.559,.453,1.056);
+ for(const s of [-1,1]){
+  box(p,copper,0,y-.234,.534*s,.707,.052,.101);
+  for(const j of [-1,1]){
+   box(p,color,.266*j,h/2+.092,s*.518,.062,h-.09,.079);
+   box(p,gilt,.27*j,y,s*.53,.038,.453,.032);
+  }
+  box(p,navy,0,.395,s*.522,.321,.472,.033);
+  cyl(p,navy,0,.603,s*.526,.161,.161,.031,18).rotation.x=pi/2;
+  for(let j=-1;j<=1;j++)box(p,gold,j*.108,.429,s*.546,.015,.426,.016);
+  if(level>1)for(let j=0;j<level-1;j++){
+   const center=.929+j*.383;
+   box(p,copper,0,center,s*.517,.339,.221,.057);
+   for(let k=-1;k<=1;k++)box(p,gilt,k*.11,center,s*.552,.034,.175,.029);
+   box(p,gold,0,center-.118,s*.549,.411,.039,.081);
+  }
+  cyl(p,gold,0,y,s*.539,.222,.222,.059,24).rotation.x=pi/2;
+  cyl(p,ivory,0,y,s*.566,.189,.189,.024,24).rotation.x=pi/2;
+  box(p,navy,.049*s,y+.035,s*.583,.141,.027,.019).rotation.z=.624*s;
+  box(p,navy,-.046*s,y+.067,s*.584,.033,.174,.019).rotation.z=.592*s;
+ }
+ box(p,copper,0,y+.248,0,.746,.095,1.086);
+ box(p,color,0,y+.322,0,.662,.057,.868);
+ const spire=level===3?.492:.298;
+ cyl(p,copper,0,y+.346+spire/2,0,.109,.545,spire,4).rotation.y=pi/4;
+ cyl(p,gold,0,y+.394+spire,0,.018,.079,.144,9);
+ bud(p,gold,0,y+.488+spire,0,.058);
+}
+function skyCafe(p,color,level){
+ const rose=0xf68e82,frame=0x654539,glass=0x448ba0;
+ for(let j=0;j<level;j++){
+  const y=.181+j*.447;
+  shopFloor(p,0,y,0,1.547,.862,.445,j%2?rose:0xffd39d,frame,j?5:3,glass);
+  box(p,ivory,0,y+.42,0,1.691,.082,1.01);
+  for(let k=-3;k<=3;k++){
+   box(p,k%2?color:cream,k*.184,y+.361,.488,.184,.082,.231).rotation.x=.31;
+  }
+ }
+ const h=.211+.447*level;
+ box(p,color,0,h,0,1.704,.092,.987);
+ box(p,0x60aa79,0,h+.059,0,1.562,.046,.838);
+ // A sculpted porcelain coffee cup with a loop handle and a rosette.
+ const c=group(p,-.364,h+.072,.019);
+ cyl(c,ivory,0,.024,0,.369,.331,.074,18);
+ cyl(c,rose,0,.201,0,.311,.194,.342,18);
+ cyl(c,cream,0,.372,0,.325,.306,.055,18);
+ cyl(c,woodDoor,0,.399,0,.273,.273,.024,18);
+ hoop(c,cream,-.312,.254,0,.126,.04,false,16);
+ for(let j=-2;j<=2;j++){
+  bud(c,cream,.009*j,.414,.065*j,.133-.025*Math.abs(j),.012,.029);
+ }
+ if(level>1){
+  shopFloor(p,.404,h+.065,0,.606,.665,.276,glass,cream,3);
+  gable(p,.404,h+.362,0,.743,.793,.214,0x6ac9d1,glass,ivory);
+ }
+ if(level===3){
+  for(const s of [-1,1]){
+   const x=.412+s*.243;
+   cyl(p,gilt,x,h+.653,0,.024,.024,.324,8);
+   bud(p,rose,x,h+.836,0,.132,.156,.132);
+   bud(p,0xffcaae,x+.077,h+.894,0,.094);
+  }
+ }
+ for(const s of [-1,1]){
+  const x=.682*s;
+  cyl(p,rose,x,.248,.481,.088,.059,.175,9);
+  bud(p,0x44905d,x,.376,.488,.106,.113,.102);
+ }
+ if(level===1)for(let j=-1;j<=1;j++)bud(p,j?0x2d8755:0x69bc79,.486,h+.244,j*.237,.181,.234,.188);
+}
+function cityGate(p,color,level){
+ const vermilion=0xbb3e2d,jade=0x10735b,slate=0x223444;
+ const stone=0xe3d5b6;
+ box(p,stone,0,.393,0,1.648,.456,.832);
+ for(const s of [-1,1]){
+  const z=s*.431;
+  for(let j=-3;j<=3;j++){
+   box(p,0xbcae98,j*.221,.389,z,.205,.102,.028);
+  }
+  cyl(p,woodDoor,0,.356,z+s*.03,.205,.205,.053,18).rotation.x=pi/2;
+  box(p,woodDoor,0,.263,z+s*.032,.411,.196,.054);
+  box(p,gilt,0,.337,z+s*.061,.016,.346,.012);
+  for(const j of [-1,1])bud(p,gilt,j*.049,.348,z+s*.079,.02);
+ }
+ box(p,ivory,0,.618,0,1.734,.063,.934);
+ for(let i=0;i<level;i++){
+  const y=.646+i*.573,w=.743-i*.116,d=.388-i*.052;
+  box(p,vermilion,0,y+.138,0,w*1.87,.286,d*1.791);
+  for(const s of [-1,1]){
+   for(let j=-2;j<=2;j++){
+    const x=j*w*.411;
+    box(p,jade,x,y+.149,d*s,w*.331,.19,.032);
+    box(p,0xffc453,x,y+.139,d*s+s*.021,w*.214,.137,.018);
+    box(p,woodDoor,x,y+.138,d*s+s*.034,.025,.16,.01);
+   }
+   for(const j of [-1,1]){
+    cyl(p,vermilion,s*w,y+.149,j*d,.041,.046,.302,9);
+    cyl(p,gilt,s*w,y+.022,j*d,.049,.061,.066,9);
+   }
+  }
+  const w2=w+.16,d2=d+.151;
+  box(p,jade,0,y+.271,0,w2*2-.147,.084,d2*2-.119);
+  box(p,color,0,y+.313,0,w2*2,.053,d2*2);
+  for(const s of [-1,1]){
+   for(let j=-5;j<=5;j++)box(p,j%2?vermilion:ivory,j*w2*.173,y+.269,d2*s-.02*s,.067,.072,.067);
+  }
+  // Double-curved, tiled roof on a narrower frame at each successive level.
+  const eave=cached('gate'+i,()=>{
+   const g=new T.PlaneGeometry(2,2,16,8),v=g.attributes.position;
+   for(let k=0;k<v.count;k++){
+    const x=v.getX(k),z=-v.getY(k);
+    const a=Math.max(Math.abs(z),Math.max(0,(Math.abs(x)-.5)*2));
+    v.setXYZ(k,x*w2,.229*(1-a)**1.56+.089*(x*z)**2,z*d2);
+   }
+   g.computeVertexNormals();return g;
+  });
+  geo(p,eave,slate,0,y+.346,0);
+  for(const s of [-1,1]){
+   const edge=Array.from({length:7},(_,k)=>{
+    const x=(k-3)/3;
+    return [w2*x,y+.35+.089*x*x,s*d2];
+   });
+   roofRib(p,ivory,edge,.027);
+   roofRib(p,slate,edge.map(([x,a,z])=>[x,a+.024,z]),.028);
+   for(let j=-3;j<=3;j++){
+    const x=j*w2/7;
+    box(p,0x516371,x,y+.452,d2*.497*s,.024,.03,d2*1.074).rotation.x=s*Math.atan2(.216,d2);
+   }
+   for(const j of [-1,1]){
+    roofRib(p,0x45546a,[[w2*j*.48,y+.586,0],[w2*j*.753,y+.458,d2*s*.5],[w2*j,y+.44,d2*s]],.036);
+    bud(p,gold,j*w2,y+.464,d2*s,.037);
+   }
+  }
+  box(p,ivory,0,y+.562,0,w2*1.119,.079,.103);
+  box(p,slate,0,y+.611,0,w2*1.189,.034,.119);
+ }
+}
+function observatory(p,color,level,pearl){
+ const glass=pearl?0xa12d4b:0x2755a4,strip=pearl?0xf67d57:0x59dddc;
+ const h=level===1?.662:.791;
+ shopFloor(p,0,.189,0,1.589,.889,h-.218,pearl?ivory:0x225368,color,6,0x174973);
+ box(p,ivory,0,h,0,1.687,.098,1.039);
+ box(p,pearl?0x468859:0x3d6a9d,0,h+.058,0,1.594,.046,.919);
+ box(p,navy,0,.348,.498,.319,.34,.062);
+ box(p,gold,0,.491,.528,.55,.049,.158);
+ box(p,ivory,0,.31,.535,.018,.239,.021);
+ for(const s of [-1,1]){
+  for(let j=-1;j<=1;j++){
+   const x=s*(.658-.109*Math.abs(j));
+   bud(p,j===0?0x67b581:0x238a58,x,h+.161,j*.266,.122,.144,.126);
+  }
+ }
+ if(pearl){
+  const globe=(y,r)=>{
+   cyl(p,gold,0,y-r*.694,0,r*.744,r*.626,.083,16);
+   orb(p,glass,0,y,0,r,r*.903,r);
+   cyl(p,navy,0,y,0,r*1.024,r*1.024,.111,24);
+   for(const a of [-1,1])cyl(p,gold,0,y+a*.061,0,r*1.038,r*1.038,.028,24);
+   for(let j=0;j<16;j++){
+    const a=pi*j/8;
+    cyl(p,j%3?0xffd16b:ivory,r*1.024*Math.cos(a),y,r*1.024*Math.sin(a),.016,.016,.104,5);
+   }
+  };
+  const y=level===1?.957:1.284;
+  for(let j=0;j<3;j++){
+   const a=j*pi*2/3;
+   const leg=cyl(p,ivory,.282*Math.sin(a),(y+h)/2,.282*Math.cos(a),.053,.093,y-h+.204,10);
+   leg.rotation.order='YXZ';leg.rotation.y=a;leg.rotation.x=-.44;
+  }
+  globe(y,level===1?.336:.423);
+  if(level===3){
+   for(const s of [-1,1])cyl(p,ivory,s*.12,1.764,0,.069,.078,.624,10);
+   globe(2.09,.263);
+  }
+  const top=level===3?2.262:level===1?1.196:1.623;
+  cyl(p,gold,0,top+.137,0,.012,.084,.339,10);
+  bud(p,strip,0,top+.283,0,.048);
+ }else{
+  const y=.638+.437*level;
+  cyl(p,ivory,0,(y+h)/2,0,.102,.198,y-h,12);
+  for(let j=0;j<level;j++)cyl(p,color,0,h+.137+j*.369,0,.186-.021*j,.189-.021*j,.051,16);
+  if(level===3){
+   cyl(p,glass,0,1.338,0,.176,.313,.213,16);
+   cyl(p,gold,0,1.235,0,.322,.284,.045,16);
+   for(const s of [-1,1]){
+    box(p,ivory,.265*s,1.068,0,.047,.523,.043).rotation.z=s*.286;
+    bud(p,gold,.619*s,h+.404,0,.042);
+    cyl(p,ivory,.619*s,h+.269,0,.012,.024,.258,7);
+   }
+  }
+  cyl(p,ivory,0,y-.108,0,.447,.223,.188,18);
+  cyl(p,glass,0,y+.007,0,.386,.446,.207,18);
+  for(let j=0;j<12;j++){
+   const a=j*pi/6;
+   box(p,j%4?strip:0xffca6e,.414*Math.sin(a),y,.414*Math.cos(a),.091,.105,.046).rotation.y=a;
+  }
+  cyl(p,ivory,0,y+.123,0,.333,.434,.063,18);
+  cyl(p,color,0,y+.202,0,.26,.29,.109,18);
+  cyl(p,gilt,0,y+.281,0,.192,.297,.059,18);
+  const h2=level===1?.166:.374;
+  cyl(p,ivory,0,y+.268+h2/2,0,.02,.069,h2,10);
+  cyl(p,0xf74f41,0,y+.254+h2*.69,0,.039,.052,h2*.24,10);
+  bud(p,0xf74f41,0,y+.261+h2,0,.038);
+ }
+}
+// One merged template per silhouette. Seat colours replace a marker in the
+// colour buffer only, sharing positions, normals and indices across owners.
+const paintSlot=0xff00ff;
+function estateGeometry(style,level,owner){
+ const key='home:'+style+':'+level;
+ const template=cached(key,()=>{
+  const p=new T.Group(),color=paintSlot;
+  if(style==='resort')resort(p,color,level);
+  else{
+   box(p,navy,0,.063,0,1.868,.113,1.17);
+   box(p,color,0,.132,0,1.869,.066,1.18);
+   const build={pavilion,tower:exchangeTower,us:libertyHarbor,kr:haeunHarbor,
+    cape:headland,garden:waterGarden,miami:oceanClub,clock:clockHall,cafe:skyCafe,
+    gate:cityGate,signal:observatory,pearl:observatory};
+   build[style](p,color,level,style==='pearl');
+  }
+  const shape=bake(p,key).children[0].geometry;
+  shape.computeBoundingBox();
+  const bounds=shape.boundingBox,extent=bounds.getSize(V()),center=bounds.getCenter(V());
+  const scale=Math.min(1/extent.x,.69/extent.z,1.35/extent.y);
+  shape.translate(-center.x,-bounds.min.y,-center.z);
+  shape.scale(scale,scale,scale);
+  const a=shape.attributes.color,slots=[];
+  for(let j=0;j<a.count;j++)if(a.getX(j)===1&&a.getY(j)===0&&a.getZ(j)===1)slots.push(j);
+  return {shape,slots};
+ });
+ return cached(key+':seat:'+owner,()=>{
+  const {shape,slots}=template,g=new T.BufferGeometry();
+  const paint=shape.attributes.color.clone(),c=new T.Color(colors[owner]??colors[0]);
+  for(const j of slots)paint.setXYZ(j,c.r,c.g,c.b);
+  for(const [name,attribute] of Object.entries(shape.attributes))g.setAttribute(name,name==='color'?paint:attribute);
+  g.setIndex(shape.index);
+  g.boundingBox=shape.boundingBox;g.boundingSphere=shape.boundingSphere;
+  return g;
+ });
+}
+export function house(parent,owner,level,tile){
+ const style=styleOf(tile),p=group(parent);
+ p.userData.style=style;p.userData.title=houseTitle(tile,level);
+ geo(p,estateGeometry(style,level,owner),enamel,0,0,0);
+ return p;
+}
+function resort(p,color,level){
+ const w=[1.34,1.34,1.6,1.77][level];
  const height=[0,.696,1.051,1.37][level];
  const ledge=level===3?gold:ivory;
  box(p,navy,0,.054,0,w+.207,.108,1.144);
@@ -699,7 +1152,7 @@ export function house(parent,owner,level,tile){
   orb(p,gold,0,y+.311,0,.425,.339,.425);
   for(let k=0;k<12;k++){
    const a=k*pi/6;
-   thread(p,0xffdf74,Array.from({length:6},(_,j)=>{
+   roofRib(p,0xffdf74,Array.from({length:6},(_,j)=>{
     const r=.432*Math.cos(j*.293);
     return [r*Math.sin(a),y+.311+.344*Math.sin(j*.293),r*Math.cos(a)];
    }),.014);
@@ -709,7 +1162,6 @@ export function house(parent,owner,level,tile){
   box(p,navy,0,.481,.55,.755,.081,.181);
   box(p,gilt,0,.536,.55,.79,.031,.201);
  }
- return bake(p,key);
 }
 // Dice use six planar panels with real holes. The shell below spans only
 // the rounded edges and corners; there is no hidden plane across the pip wells.

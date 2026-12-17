@@ -1,14 +1,18 @@
 // Fortune Bay. Serializable, deterministic game state shared by offline and online play.
 import {hydrateMarket,stockValue,marketChoices,tradeStock,spinWheel,closeMarket,marketBot,companiesFor,validOrder} from './market.js';
 import {buildAtlas} from './atlas.js';
-import {currentRevision,opening,limits,coins,target,robberyMin,robberyMax} from './economy.js';
+import {currentRevision,opening,limits,coins,target,robberyMin,robberyMax,jailed} from './economy.js';
 export {companies,companiesFor,prizes,stockValue,tradeQty,orderKey,orderCompany,validOrder} from './market.js';
 export const items=[
-  {name:'引航灯',desc:'本回合两枚骰子都掷出 3，前进 6 格。'},
-  {name:'防潮堤',desc:'抵消下一笔租金或税费，直至使用。'},
-  {name:'包工队',desc:'下一次翻修只需付一半费用。'},
-  {name:'揽客券',desc:'立即获得 100，另加每级地产 45 的分红。'}
+  {name:'引航灯',price:1000,desc:'本回合两枚骰子都掷出 3，前进 6 格。'},
+  {name:'防潮堤',price:2000,desc:'抵消下一笔租金或税费，直至使用。'},
+  {name:'包工队',price:1600,desc:'下一次翻修只需付一半费用。'},
+  {name:'揽客券',price:2000,rewardOnly:true,desc:'立即获得 100，另加每级地产 45 的分红。'},
+  {name:'保镖卡',price:2200,protects:'robbery',desc:'遭遇打劫时自动消耗一张，不掉金币，也不用住院。'},
+  {name:'保释卡',price:1800,protects:'jail',desc:'停在监狱时自动消耗一张，免于监禁，照常收取收益。'}
 ];
+export const itemResale=k=>items[k].price/2;
+export const ticketResale=500;
 
 export const itemDetails=(s,k)=>k===3&&s.revision===currentRevision?'立即获得 1,000，另加每级地产 450 的分红。':items[k].desc;
 const districts=[
@@ -108,6 +112,7 @@ export const worth=(s,i)=>s.players[i].cash+sum(s,i,(_,id)=>value(s,id))+stockVa
 const count=(s,id,i)=>groupLots(s,id).reduce((n,k)=>n+Number(s.lots[k].owner===i),0);
 export function rent(s,id,previewLevel){
   const {owner,level}=s.lots[id];
+  if(previewLevel==null&&jailed(s,s.players[owner]))return 0;
   const n=owner<0?1:count(s,id,owner);
   const factor=1+(n-1)*.25+(n===groupLots(s,id).length?.2:0);
   return Math.round(tilesFor(s)[id].price*[.24,.24,.53,.91][previewLevel??level]*factor);
@@ -155,12 +160,13 @@ export function create(players,{rounds=20,difficulty='normal',seed,mapSize,timed
     lots:board.map(zero)};
   if(edition===3){
     Object.assign(s,{edition,map:board,survival,...settings});
-    if(settings.revision===currentRevision)s.droppedGold=0;
+    // Keep the rules and history units of already-started revision 4 saves.
+    if(settings.revision===currentRevision)Object.assign(s,{droppedGold:0,charter:true});
     s.players.forEach((p,i)=>Object.assign(p,{
       model:[0,1,2,3,4,5].includes(players[i].model)?players[i].model:i,direction:1,skip:0,status:'',interestPaid:0,lastPort:-1
     }));
   }
-  log(s,s.goal?'独自远航 · 目标净值 '+s.goal:'金湾商会开市 · 每人本金 '+initial);
+  log(s,s.goal?'独自远航 · '+(s.charter&&!survival?'目标现金 ':'目标净值 ')+s.goal:'金湾商会开市 · 每人本金 '+initial);
   prepare(s);return hydrate(s);
 }
 export const actor=s=>s.phase==='over'?-1:s.phase==='trade'?s.offer.to:s.turn;
@@ -172,14 +178,22 @@ export function choices(s){
   const add=(action,label,desc='',k)=>a.push(k===undefined?{a:action,label,desc}:{a:action,label,desc,k});
   if(s.phase==='roll'){
     add('roll',p.compass?'前进 6 格':'掷骰子',p.compass?'引航灯生效，两骰均为 3':'两枚骰子点数相加');
+    if(s.charter){
+      for(const k of new Set(p.items))
+        add('sellItem','卖出'+items[k].name,'按标价的一半卖出一件，收回 '+itemResale(k)+' 金币。',k);
+      if(!s.used.shop&&p.items.length<5)items.forEach((card,k)=>{
+        if(!card.rewardOnly&&canSpend(s,p,card.price))
+          add('buyItem','购买'+card.name,'支付 '+card.price+' 金币。'+itemDetails(s,k),k);
+      });
+    }
     if(!s.used.item)for(const k of new Set(p.items)){
-      if((k===0&&p.compass)||(k===1&&p.shield)||(k===2&&p.coupon))continue;
+      if(items[k].protects||(k===0&&p.compass)||(k===1&&p.shield)||(k===2&&p.coupon))continue;
       add('item',items[k].name,itemDetails(s,k),k);
     }
     s.lots.forEach(({owner,level},k)=>{
       if(owner===i&&level<3&&!s.used.upgrade&&canSpend(s,p,upgradeCost(s,k)))
         add('upgrade','翻修'+tiles[k].name,'升至 '+(level+1)+' 级 · 花费 '+upgradeCost(s,k),k);
-      if(owner>=0&&owner!==i&&!s.used.offer&&canSpend(s,p,priceFor(s,k)))
+      if(owner>=0&&owner!==i&&!jailed(s,s.players[owner])&&!s.used.offer&&canSpend(s,p,priceFor(s,k)))
         add('offer','收购'+tiles[k].name,'向'+s.players[owner].name+'出价 '+priceFor(s,k),k);
     });
   }
@@ -195,7 +209,7 @@ export function choices(s){
   }
   if(s.phase==='trade'){
     const {from,id,price}=s.offer;
-    if(s.edition!==3||(!s.players[from].out&&s.lots[id].owner===s.offer.to&&price===priceFor(s,id)&&canSpend(s,s.players[from],price)))
+    if(s.edition!==3||(!s.players[from].out&&s.lots[id].owner===s.offer.to&&!jailed(s,s.players[s.offer.to])&&price===priceFor(s,id)&&canSpend(s,s.players[from],price)))
       add('accept','接受报价','转让地产，获得 '+price);
     add('reject','保留地产','谢绝本次出价');
   }
@@ -203,7 +217,7 @@ export function choices(s){
     if(canSpend(s,p,tiles[id].price))add('buy','买下地产','支付 '+tiles[id].price);
     add('skip','放弃购买','保留现金');
   }
-  if(s.phase==='end')add('end','结束回合',s.goal?'游客收入 +'+coins(s,levels(s,i)*20):'交给下一位商人');
+  if(s.phase==='end')add('end','结束回合',jailed(s,p)?'服刑期间暂停收益':s.goal?'游客收入 +'+coins(s,levels(s,i)*20):'交给下一位商人');
   return a;
 }
 const lastRound=s=>!s.survival&&(s.timed?s.remainingMs<=0:s.round>=s.rounds);
@@ -218,7 +232,11 @@ function checkBalance(s,i){
   p.items=[];p.tickets=0;p.shield=p.coupon=p.compass=false;
   log(s,p.name+' 余额 '+p.cash+'，触及破产线 '+s.floor+'，资产清盘离场');
 }
-const record=s=>s.history?.push(s.players.map((_,i)=>worth(s,i)));
+export const score=(s,i)=>s.charter?s.players[i].cash:worth(s,i);
+export const rankOrder=s=>s.players.map((_,i)=>i).sort((a,b)=>
+  Number(s.players[a].out)-Number(s.players[b].out)||score(s,b)-score(s,a)||
+  s.players[b].cash-s.players[a].cash||a-b);
+const record=s=>s.history?.push(s.players.map((_,i)=>score(s,i)));
 function settle(s){
   closeMarket(s,tilesFor(s),random,log);
   if(s.edition===3)s.players.forEach((p,i)=>{
@@ -230,13 +248,39 @@ function settle(s){
   });
   record(s);
 }
+// Price every holding at the same instant, then release the deeds. Closing
+// prices already include any dividend adjustment for this completed round.
+function liquidate(s){
+  s.liquidation=s.players.map((p,i)=>{
+    const cash=p.cash,land=sum(s,i,(_,id)=>sellPrice(s,id)),stock=stockValue(s,i);
+    const goods=p.items.reduce((total,k)=>total+itemResale(k),0),tickets=p.tickets*ticketResale;
+    const total=cash+land+stock+goods+tickets;
+    p.realized+=stock-p.stocks.reduce((v,h)=>v+h.cost,0);
+    for(const h of p.stocks){h.qty=0;h.cost=0;}
+    p.cash=total;p.items=[];p.tickets=0;
+    p.shield=p.coupon=p.compass=false;
+    return {cash,land,stock,goods,tickets,total};
+  });
+  s.lots=s.lots.map(zero);
+  if(s.history?.length)s.history[s.history.length-1]=s.players.map(p=>p.cash);
+  log(s,'终局变现 · 股票按收盘价，地产按市值七折，道具按半价，余券每张 '+ticketResale);
+}
 function finish(s){
-  s.ranking=s.players.map((_,i)=>i).sort((a,b)=>Number(s.players[a].out)-Number(s.players[b].out)||
-    worth(s,b)-worth(s,a)||s.players[b].cash-s.players[a].cash||a-b);
-  const best=s.ranking[0],won=!s.players[best].out&&(!s.goal||worth(s,best)>=s.goal);
+  if(s.phase==='over')return;
+  if(s.charter&&!s.survival)liquidate(s);
+  s.ranking=rankOrder(s);
+  // In survival a wealth target is an independent victory condition.
+  // Cash order still determines the leaderboard and breaks simultaneous ties.
+  const reached=s.charter&&s.survival?s.ranking.find(i=>!s.players[i].out&&worth(s,i)>=s.ceiling):undefined;
+  const best=reached??s.ranking[0],byCash=s.charter&&!s.survival;
+  const amount=byCash?s.players[best].cash:worth(s,best),unit=byCash?'现金':'净值';
+  const won=!s.players[best].out&&(!s.goal||amount>=s.goal);
   s.winner=won?best:-1;
+  const victory=s.survival&&s.charter?
+    s.players[best].name+(reached===undefined?' 成为最后的幸存者':' 以净值 '+amount+' 达到获胜线'):
+    s.players[best].name+' 以'+unit+' '+amount+' 荣登榜首';
   say(s,'over',s.goal?(won?'挑战成功':'挑战结束'):'商会结算',
-    s.goal?'最终净值 '+worth(s,0)+' / '+s.goal:won?s.players[best].name+' 以净值 '+worth(s,best)+' 荣登榜首':'所有商人均已破产，本局无人获胜');
+    s.goal?'最终'+unit+' '+amount+' / '+s.goal:won?victory:'所有商人均已破产，本局无人获胜');
   log(s,s.message);
 }
 // A mid-turn victory freezes the winning valuation. Closing the exchange here
@@ -251,7 +295,7 @@ function decided(s,closed=false){
   return true;
 }
 function advance(s){
-  if(s.goal&&!s.players[0].out){
+  if(s.goal&&!s.players[0].out&&!jailed(s,s.players[0])){
     const reward=coins(s,20*levels(s,0));
     s.players[0].cash+=reward;if(reward)log(s,'游客收入 +'+reward);
   }
@@ -272,16 +316,17 @@ function advance(s){
     if(p.out)continue;
     if(p.skip>0){
       log(s,p.name+' '+p.status+'，跳过第 '+s.round+' 轮行动');
-      if(!--p.skip)p.status='';
+      if(!--p.skip&&!jailed(s,p))p.status='';
       continue;
     }
+    if(jailed(s,p)){p.status='';log(s,p.name+' 刑满释放，恢复收益');}
     s.turn=k;prepare(s);return;
   }
 }
 function gift(s){
   const p=s.players[s.turn];
   if(p.items.length>=5){p.cash+=coins(s,120);return '道具已满，折现 '+coins(s,120);}
-  const k=random(s,items.length);p.items.push(k);return '获得'+items[k].name;
+  const k=random(s,s.charter?items.length:4);p.items.push(k);return '获得'+items[k].name;
 }
 function end(s,title,message){
   say(s,'end',title,message);log(s,s.players[s.turn].name+' · '+title+' · '+message);
@@ -371,6 +416,14 @@ function roll(s){
     p.cash+=supply;p.tickets++;
     log(s,p.name+' 半程补给 +'+supply+' · 抽奖券 +1');
   }
+  if(s.charter){
+    const index=p.items.findIndex(k=>items[k].protects===tile.kind);
+    if(index>=0){
+      const [k]=p.items.splice(index,1),guard=tile.kind==='robbery';
+      s.move.blocked=guard?'guard':'bail';
+      return end(s,items[k].name+'生效',guard?'成功阻止打劫，金币安全，无需住院。':'已获保释，免于监禁，收益照常。');
+    }
+  }
   switch(tile.kind){
     case 'start':return end(s,'返回起航港','已领过航运收入，经过银行后可再次领取。');
     case 'robbery':return robbery(s,i);
@@ -378,7 +431,7 @@ function roll(s){
     case 'hospital':case 'jail':
       p.skip=tile.kind==='hospital'?1:2;
       p.status=p.skip===1?'住院':'监禁';
-      return end(s,p.status,'暂停接下来的 '+p.skip+' 个回合。');
+      return end(s,p.status,'暂停接下来的 '+p.skip+' 个回合。'+(jailed(s,p)?'服刑期间停收租金和股息，贷款照常计息。':''));
     case 'reverse':
       p.direction=-direction;
       return end(s,'航向掉转',p.direction<0?'从下一回合起沿反向航行。':'从下一回合起恢复正向航行。');
@@ -423,6 +476,8 @@ function roll(s){
         const income=rent(s,to);
         p.cash+=income;return end(s,'巡视'+tile.name,'收取营业额 +'+income);
       }
+      if(jailed(s,s.players[lot.owner]))
+        return end(s,'免付租金',s.players[lot.owner].name+' 正在服刑，本次免交'+tile.name+'租金。');
       return pay(s,lot.owner,rent(s,to),tile.name+'租金');
   }
 }
@@ -447,6 +502,14 @@ export function apply(s,i,m){
       p.cash-=tiles[p.pos].price;s.lots[p.pos]={owner:i,level:1};
       log(s,p.name+' 买下'+tiles[p.pos].name+' −'+tiles[p.pos].price);advance(s);break;
     case 'skip':case 'end':advance(s);break;
+    case 'buyItem':
+      p.cash-=items[k].price;p.items.push(k);s.used.shop=true;
+      s.message='买入'+items[k].name+' −'+items[k].price;
+      log(s,p.name+' · '+s.message);break;
+    case 'sellItem':
+      p.items.splice(p.items.indexOf(k),1);p.cash+=itemResale(k);s.used.resale=true;
+      s.message='半价卖出'+items[k].name+' +'+itemResale(k);
+      log(s,p.name+' · '+s.message);break;
     case 'item':
       p.items.splice(p.items.indexOf(k),1);s.used.item=true;
       if(k===0)p.compass=true;
@@ -515,6 +578,7 @@ export function botMove(s){
     return (p.cash<cushion||final||single&&(!hard||late||premium))&&find('accept')||find('reject');
   }
   if(s.phase==='buy'){
+    if(s.charter&&final)return find('skip');
     return find('buy')&&(p.cash-tiles[p.pos].price>=reserve||hard&&count(s,p.pos,i)>0||s.goal)?find('buy'):find('skip');
   }
   if(s.phase==='debt'){
@@ -523,6 +587,17 @@ export function botMove(s){
   if(s.phase==='roll'){
     if(find('spin'))return find('spin');
     if(find('item',3))return find('item',3);
+    if(s.charter){
+      if(final)return find('roll');
+      if(p.cash<0&&find('sellItem'))return find('sellItem');
+      if(!easy&&!late&&!p.compass&&p.cash>reserve+6500){
+        for(const k of [4,5]){
+          const id=tiles.findIndex(t=>t.kind===items[k].protects);
+          const steps=((id-p.pos)*p.direction+tiles.length)%tiles.length;
+          if(id>=0&&steps>=5&&steps<=9&&!p.items.includes(k)&&find('buyItem',k))return find('buyItem',k);
+        }
+      }
+    }
     if(find('item',1))return find('item',1);
     const dest=(p.pos+(p.direction||1)*6+tiles.length)%tiles.length,d=s.lots[dest];
     if(find('item',0)&&(d.owner===i||['bank','festival','works','expo','exchange','raffle'].includes(tiles[dest].kind)||hard&&d.owner<0&&count(s,dest,i)>0))

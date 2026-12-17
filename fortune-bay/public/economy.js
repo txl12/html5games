@@ -2,6 +2,8 @@
 // a balance, holding or debt already recorded in an older game.
 export const currentRevision=4;
 export const opening=30000;
+// Remains true through the entire last skipped turn, until the next action.
+export const jailed=(s,p)=>!!s.charter&&p?.status==='监禁';
 export const floorMin=-999999,winMax=9999999;
 export const robberyMin=1000,robberyMax=4800;
 export const coins=(s,amount)=>s.revision===currentRevision?10*amount:amount;

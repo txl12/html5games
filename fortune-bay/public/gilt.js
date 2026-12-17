@@ -19,7 +19,7 @@ function stamp(c,k,x,y,w,h){
  c.restore();
 }
 // Rectangular lots on the grand board keep lettering upright on all four
-// sides. Owned lots reserve the top or left area for their physical buildings.
+// sides. Owned lots carry the same player number as their neighbouring quay.
 function rectangular(t,wide){
  const canvas=document.createElement('canvas');
  const w=wide?384:208,h=wide?208:384;
@@ -81,13 +81,21 @@ function rectangular(t,wide){
     c.restore();
    }
    if(own){
-    const left=wide?(single?235:153):0,top=wide?0:(single?171:147);
+    const left=wide?(single?171:122):0,top=wide?0:(single?214:136);
     c.fillStyle=gradient(left,top,w*.76,h,accent,accent,'#133351');
     c.fillRect(left,top,w,h);
     c.fillStyle='#13244249';c.fillRect(left,top,w,h);
     c.fillStyle=brass;c.fillRect(left,top,wide?5:w,wide?h:6);
     const cx=wide?(left+w-6)/2:104;
-    label(t.name,cx,wide?58:top+61,wide?w-left-24:176,wide?(single?70:81):84,'#fffceb');
+    label(t.name,cx,wide?58:top+(single?43:61),wide?w-left-24:176,wide?(single?70:81):79,'#fffceb');
+    if(wide){
+     rect(12,14,97,70,12,accent);
+     label((owner+1)+'号',61,49,82,43,'#fffbee');
+     rect(12,98,97,80,12,'#102e42');
+     label(level+'级',61,136,82,44,'#ffe79a');
+    }else{
+     rect(6,6,196,57,12,accent);label((owner+1)+'号 '+level+'级',104,34,170,43,'#fff8d5');
+    }
     label('租'+rent,cx,wide?151:320,wide?w-left-27:168,wide?68:74,'#fff2b5');
    }else if(single){
     const left=wide?171:0,top=wide?0:214;
@@ -131,7 +139,7 @@ function rectangular(t,wide){
  paint();loaded.then(()=>{if(!released)paint(...args);});
  return {tex,paint,dispose(){released=true;tex.dispose();canvas.width=canvas.height=1;}};
 }
-export function tileTexture(t,shape='square'){
+export function tileTexture(t,shape='square',site){
  if(shape!=='square'&&shape!=='twin')return rectangular(t,shape==='wide');
  const canvas=document.createElement('canvas');canvas.width=canvas.height=384;
  const c=canvas.getContext('2d');
@@ -210,7 +218,7 @@ export function tileTexture(t,shape='square'){
   rect(3,3,378,378,27,brass);
   c.save();rect(10,10,364,364,22,ivory);c.clip();
   if(!special){
-   if(!own&&!count)postcard();
+   if(!count)postcard();
    else{
     rect(0,0,384,211,0,grad(0,0,0,195,t.color,'#fff2d1'));
     for(const x of [16,353])rect(x,22,14,142,6,'#fff6ae8e');
@@ -218,11 +226,18 @@ export function tileTexture(t,shape='square'){
    if(own){
     rect(0,180,384,218,0,grad(0,165,0,413,tint,tint,'#09233c'));
     rect(0,180,384,218,0,'#0f24364f');
+    // A numbered lozenge and separate level plate remain legible even
+    // when two adjacent owners happen to use similar enamel colours.
+    rect(239,20,122,67,17,tint,brass,6);
+    rect(240,21,120,65,16,'#160f263d');
+    text((owner+1)+'号',300,52,48,'#fffcf0','#471f24',100);
+    rect(240,96,121,61,16,'#132c47f3',brass,5);
+    text(level+'级',300,124,46,'#ffdf85',null,96);
    }
    rect(0,own||count?178:164,384,8,0,brass);
    text(t.name,192,own||count?236:224,own||count?82:88,own?'#fff7ea':'#102e42',own?'#3025269f':null,338);
    if(!own)stamp(c,7,38,281,82,78);
-   text(own?'租 '+cost:t.price,own?192:231,320,own?71:78,own?'#fff0ba':'#7d3419',own?'#3b252185':null,own?329:226);
+   text(own?(cost?'租 '+cost:'免租'):t.price,own?192:231,320,own?71:78,own?'#fff0ba':'#7d3419',own?'#3b252185':null,own?329:226);
   }else{
    c.fillStyle=grad(40,0,330,384,'#fff3c6',tint,tint);c.fillRect(0,0,384,384);
    c.save();c.translate(192,127);
@@ -243,6 +258,15 @@ export function tileTexture(t,shape='square'){
   }
   c.restore();
   rect(12,12,360,360,21,null,'#fff5cbaa',4);
+  if(own&&site){
+   // Unlike the directional arrow, a coloured tab sits flush across the
+   // boundary shared by a card and its private pier.
+   c.save();c.translate(192,192);c.rotate(Math.atan2(site.z,site.x));
+   rect(174,-80,24,160,7,'#703a17');
+   rect(176,-78,23,156,6,'#ffda79');
+   rect(181,-68,22,136,5,tint);
+   c.restore();
+  }
   tex.needsUpdate=true;
  }
  let released=false;
