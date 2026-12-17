@@ -8,7 +8,7 @@
 
 | 游戏 | 入口 | 玩法 | 独立分支 |
 | --- | --- | --- | --- |
-| [金湾商会](fortune-bay/README.md) | /bay/ | 1 至 6 人环球地产游戏，六位商人、三国地图、三种赛制。默认中国双桥 64 格、限时 20 分钟，可同机、联机或添加机器人 | [codex/fortune-bay](https://github.com/txl12/html5games/tree/codex/fortune-bay) |
+| [金湾商会](fortune-bay/README.md) | /bay/ | 1 至 6 人环球地产游戏，开局 30,000 金币，三国地图随机生成路线，可同机、联机或添加机器人。默认中国双桥 64 格、限时 20 分钟 | [codex/fortune-bay](https://github.com/txl12/html5games/tree/codex/fortune-bay) |
 | [云海彼端](beyond-clouds/README.md) | /clouds/ | 在 15 座浮岛之间远航，修复风塔，参加飞行试炼，布置飞空艇 | [codex/beyond-clouds](https://github.com/txl12/html5games/tree/codex/beyond-clouds) |
 | [深渊同行](into-the-deep/README.md) | /deep/ | 蓝鲸遗音，驾驶员与工程师回收沉船档案并返航 | [codex/into-the-deep](https://github.com/txl12/html5games/tree/codex/into-the-deep) |
 | [荒岛余生](lost-together/README.md) | /island/ | 珊瑚湾，一起搭建营地、钓鱼、造筏离岛 | [codex/lost-together](https://github.com/txl12/html5games/tree/codex/lost-together) |
