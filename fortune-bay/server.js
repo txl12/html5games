@@ -7,7 +7,7 @@ import {randomBytes,randomInt} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {WebSocketServer} from 'ws';
 import {create,apply,actor,botMove,hydrate} from './public/rules.js';
-import {options,lineup,nameOf,timeForRoll,timeForBot} from './public/table.js';
+import {options,lineup,nameOf,pickModel,validModel,timeForRoll,timeForBot} from './public/table.js';
 
 const root=fileURLToPath(new URL('./public',import.meta.url));
 const mime={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',svg:'image/svg+xml',mp3:'audio/mpeg',png:'image/png',jpg:'image/jpeg',webp:'image/webp',txt:'text/plain',woff2:'font/woff2'};
@@ -58,7 +58,7 @@ function disk(folder){
  del.run(cutoff());
  return {save(r){
    const closingLeft=r.finalUntil==null?undefined:Math.max(0,r.finalUntil-now());
-   up.run(r.code,Date.now(),JSON.stringify({code:r.code,names:r.names,keys:r.keys,config:r.config,state:r.state,rev:r.rev,closingLeft}));
+   up.run(r.code,Date.now(),JSON.stringify({code:r.code,names:r.names,models:r.models,keys:r.keys,config:r.config,state:r.state,rev:r.rev,closingLeft}));
   },
   load(c){const row=get.get(c);return row?JSON.parse(row.body):null;},tidy(){del.run(cutoff());},close(){db.close();}};
 }
@@ -89,7 +89,7 @@ export function mount(server,base='/',folder=process.env.BAY_DATA_DIR||process.e
   const t=now();updateClock(r,t);
   const state=r.state?{...r.state}:null;
   if(state){delete state._rng;delete state._deck;}
-  r.peers.forEach((c,i)=>send(c,{type:'room',code:r.code,seat:i,token:r.keys[i],names:r.names,online:online(r),host:r.peers.findIndex(Boolean),
+  r.peers.forEach((c,i)=>send(c,{type:'room',code:r.code,seat:i,token:r.keys[i],names:r.names,models:r.models,online:online(r),host:r.peers.findIndex(Boolean),
    config:r.config,state,rev:r.rev,delay:Math.max(0,r.ready-t),timeout:Math.max(0,r.until-t),last:r.last}));
   if(r.finalUntil!=null&&!r.announced&&state?.phase!=='over'){
    r.announced=true;
@@ -155,7 +155,7 @@ export function mount(server,base='/',folder=process.env.BAY_DATA_DIR||process.e
   const i=r.peers.indexOf(c);if(i<0)return;
   c.room=null;r.peers[i]=null;
   if(!r.state){
-   for(const list of [r.names,r.keys,r.peers])list.splice(i,1);
+   for(const list of [r.names,r.keys,r.peers,r.models])list.splice(i,1);
   }else if(!r.peers.some(Boolean)||actor(r.state)===i){
    seatChanged(r,explicit?0:7000);
   }
@@ -176,13 +176,13 @@ export function mount(server,base='/',folder=process.env.BAY_DATA_DIR||process.e
     try{
      if(m.type==='create'){
       let id;do{id=code();}while(rooms.has(id)||data().load(id));
-      r={code:id,names:[],keys:[],peers:[],config:options(m.config),state:null,rev:0,ready:0,until:0};
+      r={code:id,names:[],models:[],keys:[],peers:[],config:options(m.config),state:null,rev:0,ready:0,until:0};
      }else if(['join','resume'].includes(m.type)&&typeof m.code==='string'&&/^[A-Za-z2-9]{5}$/.test(m.code)){
       const id=m.code.toUpperCase();
       r=rooms.get(id);
       if(!r&&typeof m.token==='string'){
        r=data().load(id);
-       if(r)Object.assign(r,{state:hydrate(r.state),peers:r.names.map(()=>null),ready:0,until:0});
+       if(r)Object.assign(r,{state:hydrate(r.state),models:r.models??r.names.map((_,i)=>r.state?.players[i]?.model??i),peers:r.names.map(()=>null),ready:0,until:0});
       }
       if(!r)return fail('找不到房间，请检查房间码或重新开局');
      }else return fail('请检查房间码');
@@ -191,7 +191,9 @@ export function mount(server,base='/',folder=process.env.BAY_DATA_DIR||process.e
       if(m.type==='resume')return fail('本机没有这个席位，请重新加入');
       if(r.state)return fail('比赛已开始，新玩家请等待下一局');
       if(r.names.length>=6)return fail('六个席位都有人了');
-      i=r.names.length;r.names.push(nameOf(m.name,i));r.keys.push(key());r.peers.push(null);
+      const model=pickModel(r.models,m.model);
+      r.models.push(model);
+      i=r.names.length;r.names.push(nameOf(m.name,r.config.edition===3?model:i));r.keys.push(key());r.peers.push(null);
       r.config=options(r.config,r.names.length);
      }
      const old=r.peers[i];c.room=r;r.peers[i]=c;rooms.set(r.code,r);old?.close(4001);
@@ -211,18 +213,24 @@ export function mount(server,base='/',folder=process.env.BAY_DATA_DIR||process.e
     if(!play(r,i,m))fail('现在不能执行这项操作');
     return;
    }
+   if(m.type==='model'&&!r.state){
+    if(!validModel(m.model))return fail('请选择已有角色');
+    if(r.models.some((v,j)=>j!==i&&v===m.model))return fail('这个角色已有玩家选择');
+    if(r.names[i]===nameOf('',r.models[i]))r.names[i]=nameOf('',m.model);
+    r.models[i]=m.model;return sync(r);
+   }
    if(i!==host)return fail('只有房主可以设置比赛');
    if(!r.state&&['start','config'].includes(m.type)){
     r.config=options(m.config||r.config,r.names.length);
     if(m.type==='start'){
-     r.state=create(lineup(r.names,r.config),{...r.config,seed:randomInt(1,2147483647)});
+     r.state=create(lineup(r.names,r.config,r.models),{...r.config,seed:randomInt(1,2147483647)});
      r.rev++;r.last=null;schedule(r);save(r);
     }
     return sync(r);
    }
    if(m.type==='again'&&r.state?.phase==='over'){
     const connected=r.peers.flatMap((v,j)=>v?[j]:[]);
-    for(const f of ['peers','keys','names'])r[f]=connected.map(j=>r[f][j]);
+    for(const f of ['peers','keys','names','models'])r[f]=connected.map(j=>r[f][j]);
     delete r.deadline;delete r.finalUntil;delete r.finalTurn;delete r.closingLeft;delete r.announced;
     r.state=null;r.rev++;r.last=null;r.config=options(r.config,r.names.length);sync(r);
    }

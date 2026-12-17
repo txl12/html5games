@@ -109,109 +109,137 @@ function bow(parent,c,x,y,z,r,turn=0){
  }
  bud(p,c,0,0,.039,.066,.074,.069);
 }
-function eyes(h,i,j){
- const x=j*(i===4?.24:i===5?.246:.224),y=i===2?.092:.053;
- const iris=[0x995004,0x76a335,0x934918,0xb66d1d,0x874119,0x2777a6][i];
- if(i===4)orb(h,0x1b1825,x,0,.448,.221,.257,.087).rotation.z=j*.54;
- const e=group(h,x,y,i===4?.534:.486);
- e.rotation.y=j*.212;
- orb(e,ink,0,.006,0,.144,.163,.074);
- orb(e,0xfffdec,0,-.006,.016,.138,.143,.071);
- orb(e,iris,-j*.012,-.012,.055,.107,.121,.054);
- orb(e,0x140f18,-j*.012,-.012,.069,.083,.099,.054);
- bud(e,0xffffff,-.04,.035,.121,.034,.034,.015);
- bud(e,0xffffff,.041,-.055,.119,.014);
- if(i===1||i===3||i===5)for(let k=0;k<2;k++)
-  bud(e,ink,j*(.145-k*.02),.082+k*.04,.021,.054,.014,.018).rotation.z=j*(.52+.2*k);
- if(i!==5)thread(h,i===3||i===1?0xa15637:ink,[[j*.112,.26,.506],[j*.216,.302,.449],[j*.353,.265,.413]],i===2?.038:.023);
+// Scaled cross sections along a curved centerline give the forelocks
+// and curled ends an actual silhouette at every viewing angle.
+function lock(h,c,points,r,d=.73){
+ const path=new T.CatmullRomCurve3(points.map(a=>V(...a)));
+ const g=new T.TubeGeometry(path,14,r,10,false),p=g.attributes.position;
+ const v=V();
+ for(let j=0;j<=14;j++){
+  const mid=path.getPointAt(j/14);
+  const f=.055+.945*Math.pow(Math.sin(pi*j/14),.59);
+  for(let k=0;k<=10;k++){
+   const a=j*11+k;
+   v.fromBufferAttribute(p,a).sub(mid).multiplyScalar(f);v.z*=d;v.add(mid);
+   p.setXYZ(a,v.x,v.y,v.z);
+  }
+ }
+ g.computeVertexNormals();geo(h,g,c,0,0,0);
 }
-function smile(h,i){
- const rabbit=i===3,penguin=i===5;
- const muzzle=i===2?0xf6c584:ivory;
- const cheek=i===0?0xffe4c0:i===2?0xae5825:penguin?0xfff4df:i===3?0xffe8cc:i===1?0xffe6cd:ivory;
- for(const j of [-1,1]){
-  if(penguin)orb(h,ivory,j*.247,-.073,.397,.335,.369,.165).rotation.z=-j*.177;
-  else if(i!==4)orb(h,cheek,j*.293,-.14,.305,.343,.241,.202).rotation.z=j*.17;
-  if(i===0)for(const k of [0,1])
-   bud(h,k===0?0xfd8c29:0xffe5bd,j*.506,-.072-k*.101,.218,.201,.119,.138).rotation.z=j*.237;
-  if(i!==4)bud(h,i===2?0xe2835d:0xff998f,j*.397,-.092,.495,.099,.041,.026);
- }
- orb(h,penguin?0xff9b0e:muzzle,0,-.216,.45,.28,.205,.112);
- orb(h,0x501b2a,0,-.232,.551,.173,.134,.054);
- bud(h,0xff7178,0,-.306,.587,.099,.051,.032);
- for(const j of [-1,1]){
-  if(!penguin){
-   orb(h,muzzle,j*.097,-.124,.543,.179,.11,.11);
-   if(i===0||i===1)for(let k=0;k<2;k++)
-    thread(h,0x64362a,[[j*.217,-.112-k*.049,.613],[j*.357,-.126-k*.059,.572],[j*.51,-.121-k*.081,.545]],.006);
-   if(rabbit)box(h,0xffffff,j*.032,-.226,.607,.05,.067,.037);
+function hairstyle(h,i,c){
+ const light=[0x63372b,0x302739,0x442426,0xffda70,0xffffff,0x83342a][i];
+ orb(h,c,0,.158,-.122,.674,.595,.539);
+ if(i===2){
+  for(let y=0;y<4;y++){
+   const n=[17,14,10,6][y],r=[.536,.477,.353,.162][y];
+   for(let k=0;k<n;k++){
+    const a=2*pi*k/n+y*.23;
+    const x=Math.sin(a),z=Math.cos(a);
+    bud(h,k%5===2?0x382021:c,x*r,.28+y*.148+.141*z-y*z*.03,z*r*.885-.048,.169,.149,.145);
+   }
   }
+  return;
  }
- const nose=i===1||i===3?0xfa7978:ink;
- if(penguin){
-  orb(h,0xffa20e,0,-.106,.578,.188,.094,.138);
-  for(const j of [-1,1])bud(h,0x9a410c,j*.051,-.061,.684,.014);
- }else{
-  orb(h,nose,0,-.069,.645,i===2?.147:.104,i===2?.084:.065,.072);
-  bud(h,0xffffff,-.027,-.046,.711,.024,.008,.006);
- }
-}
-function accessory(h,i,fur){
- if(i===0||i===1){
-  const hat=group(h,i===0?-.027:0,.506,-.069);
-  hat.rotation.set(-.085,0,i===0?.089:-.145);
-  const size=i===0?.553:.782,straw=0xffc466;
-  if(i===1){
-   // A broad brim tilted behind the kitten's eyes.
-   hat.position.y=.455;hat.rotation.x=-.11;hat.rotation.z=.17;
-  }
-  cyl(hat,straw,0,0,0,size,size,.061,40);
-  hoop(hat,0xffdf8a,0,.013,0,size,.026,true,40);
-  cyl(hat,straw,0,.142,0,.354,.432,.267,36);
-  for(let k=0;k<4;k++)hoop(hat,0xe8a453,0,.155+k*.034,0,.39-k*.01,.008,true,32);
-  const ribbon=i===1?0xff950c:0x007574;
-  cyl(hat,ribbon,0,.089,0,.403,.439,.118,36);
-  hoop(hat,gilt,0,.141,0,.407,.013,true);
-  if(i===1){
-   bow(hat,0xff9d14,.47,.089,.289,1.15,-.38);
-   bud(h,0xfdcb8d,-.114,.357,.431,.151,.087,.085).rotation.z=.297;
-   for(const j of [-1,1])bud(h,0xfffbf0,j*.494,-.295,.375,.065);
-  }else{
-   const tag=box(hat,gilt,.177,.098,.389,.113,.092,.031);
-   tag.rotation.y=.348;
-  }
- }else if(i===2){
+ if(i===1){
   for(const j of [-1,1]){
-   const g=group(h,j*.305,-.073,.636);g.rotation.y=j*.231;g.rotation.z=j*.162;
-   hoop(g,gold,0,0,0,.146,.018).scale.y=.749;
-   orb(g,0x9f7aa6,0,0,-.004,.139,.106,.018);
-   bud(g,0xfbe8c4,-.031,.047,.018,.066,.014,.006).rotation.z=.223;
-   bud(g,gilt,j*.148,0,0,.033);
+   orb(h,c,j*.52,-.001,-.082,.215,.569,.445).rotation.z=j*.17;
+   for(let k=0;k<3;k++)
+    lock(h,k===1?light:c,[[j*.4,.48,.224],[j*(.53+k*.032),.224,.266-k*.059],[j*(.601+k*.045),-.19,.27-k*.05],[j*.52,-.48,.223-k*.071]],.098);
   }
-  thread(h,gilt,[[-.15,-.05,.677],[0,.039,.707],[.15,-.05,.677]],.017);
- }else if(i===3){
-  for(const j of [0,1,2])bud(h,0xffd498,-.092+.067*j,.482+j*.018,.287,.084,.164,.076).rotation.z=-.483;
- }else if(i===4){
-  const cap=group(h,-.137,.526,-.051);cap.rotation.z=.286;
-  cyl(cap,0x094f34,0,.014,0,.355,.342,.111,32);
-  orb(cap,0x198449,0,.094,0,.465,.168,.406);
-  bud(cap,0x105336,0,.265,0,.044,.073,.039).rotation.z=.35;
-  bud(cap,gilt,.219,.121,.331,.049);
- }else{
-  const flower=group(h,.423,.363,.292);
-  flower.rotation.y=.336;
-  for(let k=0;k<6;k++){
-   const a=k*pi/3;
-   bud(flower,k%2?0xff326a:0xff6496,.143*Math.cos(a),.143*Math.sin(a),0,.157,.097,.093).rotation.z=a;
+  for(let k=-4;k<=4;k++){
+   const x=k*.12;
+   orb(h,c,x,.461-.008*Math.abs(k),.451-x*x*.66,.128,.255,.117).rotation.z=k*.062-.07;
   }
-  bud(flower,gilt,0,0,.092,.087);
-  for(const j of [-1,0,1])bud(flower,0xffda78,j*.04,.051,.144,.016);
+  const cap=group(h,.052,.584,-.012);cap.rotation.z=.184;
+  cyl(cap,0x10274a,0,.01,0,.601,.604,.128,36);
+  orb(cap,0x1553ab,-.046,.126,-.029,.728,.266,.631);
+  bud(cap,0x102961,-.046,.388,0,.064,.051,.06);
+  bud(cap,gold,.366,.095,.49,.089);bud(cap,0xffe192,.366,.095,.544,.048);
+  return;
+ }
+ if(i===3){
+  for(const j of [-1,1]){
+   for(let k=0;k<5;k++){
+    const a=(k-1)*.57;
+    const x=j*.546*Math.cos(a),z=-.546*Math.sin(a);
+    orb(h,c,x,-.236,z,.266,.421,.221).rotation.z=-j*.292;
+    orb(h,k%2?c:light,x,-.477,z+.028,.19,.174,.186);
+   }
+   lock(h,light,[[j*.139,.5,.411],[j*.468,.3,.373],[j*.548,.096,.349],[j*.622,-.168,.35],[j*.514,-.375,.254]],.123);
+  }
+  const cap=group(h,-.037,.535,.015);cap.rotation.z=-.137;
+  orb(cap,0xffcd65,0,0,0,.938,.073,.856);
+  hoop(cap,0xffe29a,0,.009,0,.884,.023,true,44).scale.y=.922;
+  cyl(cap,0xffd578,0,.17,0,.54,.634,.325,40);
+  orb(cap,0xffdc85,0,.309,0,.541,.089,.536);
+  cyl(cap,0xe3651c,0,.134,0,.597,.635,.126,40);
+  bow(cap,0xe76718,-.414,.141,.486,.85,.23);
+  return;
+ }
+ if(i===5){
+  orb(h,c,.038,.721,-.046,.324,.275,.295);
+  for(let k=0;k<5;k++)orb(h,k%2?c:light,(k-2)*.086,.734,-.015,.107,.245,.265).rotation.z=.48;
+  hoop(h,gold,0,.567,0,.348,.034,true);
+ }
+ for(const j of [-1,1]){
+  const part=i===4?0:i===5?-.11:.193,swirl=i===4?.748:.66;
+  for(let k=0;k<3;k++){
+   lock(h,k===1?light:c,[[part,.397,.489],[part+j*.154,swirl-k*.089,.323+k*.062],[j*.457,.563-k*.092,.183+k*.104],[j*.589,.28-k*.067,.12+k*.051],[j*.559,-.05,.19]],.176-k*.018);
+  }
+  if(i===5)lock(h,c,[[j*.51,.308,.326],[j*.55,.03,.332],[j*.495,-.196,.361],[j*.55,-.429,.259]],.04);
+ }
+ if(i===5){
+  const brooch=group(h,.469,.423,.331);brooch.rotation.y=.465;
+  for(let k=0;k<5;k++){
+   const a=k*pi*.4;
+   bud(brooch,k%2?0xf84682:0xff83a6,.097*Math.cos(a),.097*Math.sin(a),0,.099,.079,.064).rotation.z=a;
+  }
+  bud(brooch,gold,0,0,.036,.073);
  }
 }
-export function piece(scene,i){
+function portrait(h,i,skin){
+ const hair=[0x381e1a,0x181522,0x241619,0xf2a435,0xc5bfd0,0x511f19][i];
+ const lady=i%2===1;
+ orb(h,skin,0,0,0,.623,.608,.543);
+ hairstyle(h,i,hair);
+ for(const j of [-1,1]){
+  orb(h,skin,j*.598,-.074,.018,.104,.14,.074);
+  bud(h,i===2?0x7c3925:0xe68d65,j*.627,-.076,.082,.049,.079,.023);
+  if(lady){
+   bud(h,gold,j*.617,-.183,.113,.041);
+   bud(h,i===5?gold:ivory,j*.617,-.249,.136,.067,.082,.065);
+  }
+  const e=group(h,j*.232,-.012,.499);
+  e.rotation.y=j*.324;
+  orb(e,ink,0,.012,0,.118,.145,.057);
+  orb(e,0xfffbf4,0,-.004,.009,.114,.131,.054);
+  orb(e,i===3?0x28615c:0x693722,-j*.009,.002,.037,.093,.118,.048);
+  orb(e,0x1d1120,-j*.009,.012,.053,.074,.096,.041);
+  bud(e,0xffffff,-.033,.056,.096,.031,.033,.012);
+  bud(e,0xffe9c7,.036,-.035,.093,.013);
+  if(lady)for(let k=0;k<2;k++)bud(e,ink,j*(.107-k*.02),.086+k*.028,.012,.05,.013,.012).rotation.z=j*(.51+.22*k);
+  const y=i===1?.158:.187;
+  lock(h,i===3?0x91441c:hair,[[j*.103,y,.505],[j*.202,y+.041,.476],[j*.319,y+.044,.419],[j*.378,y+.001,.394]],i===4?.054:lady?.021:.033);
+  if(i!==2)orb(h,i===5?0xe5765e:0xff9d81,j*.356,-.155,.422,.081,.031,.018).rotation.y=j*.54;
+  if(i===2){
+   hoop(h,gold,j*.235,0,.604,.189,.021);
+   thread(h,gold,[[j*.426,.024,.605],[j*.527,.032,.421],[j*.589,.034,.072]],.017);
+   lock(h,hair,[[0,-.19,.518],[j*.123,-.207,.503],[j*.176,-.266,.455]],.03);
+   lock(h,hair,[[j*.183,-.313,.414],[j*.143,-.433,.353],[0,-.458,.355]],.053);
+  }
+  if(i===4)lock(h,0xf4e6dc,[[0,-.188,.535],[j*.114,-.211,.534],[j*.249,-.221,.47],[j*.311,-.164,.416]],.074);
+ }
+ if(i===2)thread(h,gold,[[-.053,0,.603],[0,.024,.623],[.053,0,.603]],.019);
+ orb(h,skin,0,-.128,.525,.061,.047,.058);
+ const mouth=group(h,0,i===4?-.318:-.296,.464);mouth.rotation.x=.475;
+ orb(mouth,0x681f26,0,0,0,.147,.092,.032);
+ bud(mouth,0xfe7871,0,-.047,.021,.073,.03,.02);
+ bud(mouth,ivory,0,.04,.026,.119,.026,.018);
+}
+export function piece(scene,i,seat=i){
  const base=group(scene),foot=group(base),head=group(base,0,1.411,-.306);
- const suit=colors[i],fur=[0xee7422,0xfff2dc,0x93502f,0xffd29f,0xfffcf2,0x202033][i];
- const cloth=[0x0f6c71,0xffb12d,0x683e9b,0xfff4d8,0x155d42,0x242139][i];
+ const suit=colors[seat],skin=[0xffbf8f,0xffd2ae,0xa05430,0xffc99a,0xf8b47e,0xe9a076][i];
+ const cloth=[0xbc2222,0x16428f,0x652f91,0xff8117,0x105641,0xda3166][i];
  const tie=[0xda1c2e,0xfea926,0x882ac7,0xf5920a,0x208844,0xee377a][i];
  cyl(foot,navy,0,.041,0,.707,.684,.067,40);
  cyl(foot,gold,0,.088,0,.71,.72,.063,40);
@@ -221,50 +249,387 @@ export function piece(scene,i){
  for(let k=0;k<18;k++)bud(foot,0xffde81,.661*Math.sin(k*pi/9),.162,.661*Math.cos(k*pi/9),.019);
  const p=group(foot,0,.329,.316);p.rotation.x=-.481;
  cyl(p,cloth,0,.354,0,.331,.439,.655);
- orb(p,ivory,0,.42,.329,.186,.261,.095);
+ if(i&&i!==5)orb(p,ivory,0,.42,.329,.186,.261,.095);
  for(const j of [-1,1]){
   bud(p,i===1||i===3?tie:0x372839,j*.221,-.02,.104,.182,.131,.218);
   orb(p,cloth,j*.37,.388,.01,.147,.281,.164).rotation.z=j*.35;
   bud(p,ivory,j*.437,.259,.09,.138,.044,.141).rotation.z=j*.32;
-  orb(p,i===4?ink:fur,j*.453,.218,.153,.118);
-  bud(p,ivory,j*.137,.604,.348,.089,.157,.057).rotation.z=-j*.515;
-  bud(p,suit,j*.212,.342,.315,.054,.205,.045).rotation.z=-j*.44;
+  orb(p,skin,j*.453,.218,.153,.118);
+  if(i&&i!==5)bud(p,ivory,j*.137,.604,.348,.089,.157,.057).rotation.z=-j*.515;
+  if(i&&i!==5)bud(p,cloth,j*.212,.342,.315,.054,.205,.045).rotation.z=-j*.44;
  }
  for(const a of [.259,.107])bud(p,gilt,0,a,.417,.031);
- bow(p,tie,i===3?-.251:i===5?.235:0,.537,.428,1.19,i===5?-.311:.035);
+ if(i===0||i===5){
+  for(const y of [.476,.327,.168]){
+   bud(p,gold,0,y,.398,.149,.018,.019);
+   bud(p,gold,0,y,.421,.039);
+  }
+  hoop(p,gold,0,.64,0,.326,.031,true);
+ }else if(i===4)cyl(p,0x188961,0,.429,.426,.021,.075,.312,7);
+ else bow(p,tie,i===3?-.251:0,.537,.428,1.19,.035);
  if(i===1)for(let k=-4;k<=4;k++)bud(p,0xffffff,.072*k,.471+.013*k*k,.434-.009*k*k,.046);
  if(i===3||i===5)hoop(p,tie,0,.611,0,.342,.083,true);
  if(i===5)for(let k=-3;k<=3;k++)bud(p,ivory,k*.093,.621,.424-k*k*.012,.023);
- bake(foot,'foot'+i);
+ bake(foot,'foot'+i+'-'+seat);
  head.rotation.order='XYZ';head.rotation.x=-.908;
- orb(head,fur,0,0,0,.637,.59,.531);
- for(const j of [-1,1]){
-  if(i===0){
-   const ear=group(head,j*.476,.451,-.049);ear.rotation.z=-j*.44;
-   cyl(ear,fur,0,0,0,.029,.211,.56,7);
-   cyl(ear,0xffb1a1,0,.03,.087,.009,.119,.369,5);
-   cyl(ear,0x442129,0,.244,0,.025,.069,.104,7);
-  }else if(i===2||i===4){
-   orb(head,i===4?ink:fur,j*.459,.375,-.031,.245,.244,.181);
-   orb(head,i===4?0x423448:0x612612,j*.471,.403,.092,.148,.148,.084);
-  }else if(i===3){
-   const ear=group(head,j*.276,.674,-.056);
-   ear.rotation.z=j>0?-.236:.646;
-   orb(ear,fur,0,0,0,.158,.442,.136);
-   orb(ear,0xf18c76,0,.027,.074,.091,.346,.079);
-   if(j<0)orb(ear,fur,-.121,.237,.059,.127,.261,.126).rotation.z=-.446;
-  }
- }
- smile(head,i);
- for(const j of [-1,1])eyes(head,i,j);
- accessory(head,i,fur);
+ if(!cache.has('bakedhead'+i))portrait(head,i,skin);
  bake(head,'head'+i);
  return {base,head};
 }
-export function house(parent,owner,level){
+// Sloped and swept eaves use actual curved surfaces to keep the roof legible
+// from the high board camera. Each style is baked once per owner and level.
+function pavilion(p,color,level){
+ const wood=level===1?0xa35e3e:0x9f3528,roof=level===3?0x147170:color;
+ const ridge=(x,z)=>.031*x*x+.11*x*x*x*x*z*z+.248*(1-Math.abs(z))**1.65;
+ function eaves(y,w,d){
+  const shell=cached('eave'+[w,d],()=>{
+   const g=new T.PlaneGeometry(2,2,14,10),v=g.attributes.position;
+   for(let j=0;j<v.count;j++){
+    const x=v.getX(j),z=-v.getY(j);
+    v.setXYZ(j,w*x,ridge(x,z),d*z);
+   }
+   g.computeVertexNormals();return g;
+  });
+  geo(p, shell,roof,0,y,0);
+  for(const z of [-1,1]){
+   const path=Array.from({length:11},(_,i)=>{const x=(i-5)/5;return [x*w,y+ridge(x,z)-.012,d*z];});
+   thread(p,level===1?wood:gilt,path,.031);
+  }
+  for(let j=-5;j<=5;j++){
+   const x=j/5;
+   const path=Array.from({length:9},(_,i)=>{const z=(i-4)/4;return [w*x,y+ridge(x,z)+.014,d*z];});
+   thread(p,Math.abs(j)===5?gilt:level===1?0x513b36:navy,path,Math.abs(j)===5?.024:.013);
+  }
+  box(p,gold,0,y+.268,0,2*w+.05,.052,.056);
+  for(const sign of [-1,1]){
+   bud(p,gold,w*sign,y+.32,0,.045,.071,.042);
+   if(level>=2)for(const side of [-1,1]){
+    const x=w*sign*.85,z=d*side*.85;
+    cyl(p,wood,x,y,z,.009,.01,.18,6);
+    bud(p,0xf1472d,x,y-.093,z,.065,.078,.065);
+    cyl(p,gilt,x,y-.195,z,.017,.027,.064,6);
+   }
+  }
+ }
+ for(let n=0;n<level;n++){
+  const y=.18+n*.51,w=.68-.079*n,d=.39-.035*n;
+  box(p,wood,0,y+.205,0,2*w,.443,2*d);
+  box(p,n===0?ivory:gold,0,y,0,w*2+.13,.067,d*2+.11);
+  for(const sign of [-1,1]){
+   for(let j=-2;j<=2;j++){
+    const x=j*w*.365,z=sign*(d+.015);
+    box(p,navy,x,y+.19,z,w*.31,.303,.026);
+    box(p,level===1?0xffeb9f:0xffce63,x,y+.212,z+sign*.02,w*.255,.218,.016);
+    box(p,wood,x,y+.212,z+sign*.031,.022,.226,.012);
+    box(p,wood,x,y+.241,z+sign*.032,w*.26,.02,.014);
+   }
+   for(let j=-1;j<=1;j++){
+    box(p,gilt,sign*(w+.01),y+.21,j*d*.63,.02,.182,d*.49);
+   }
+   for(const side of [-1,1]){
+    cyl(p,wood,w*sign,y+.218,d*side,.043,.051,.43,9);
+    cyl(p,gilt,w*sign,y+.069,d*side,.05,.064,.101,9);
+   }
+   if(n){
+    box(p,wood,0,y+.099,(d+.061)*sign,2*w+.16,.024,.024);
+    for(let k=-3;k<=3;k++)box(p,gilt,k*w/3,y+.056,(d+.061)*sign,.021,.11,.018);
+   }
+  }
+  box(p,color,0,y+.411,0,w*2+.16,.089,d*2+.14);
+  eaves(y+.46,w+.19,d+.197);
+ }
+ if(level===3){
+  cyl(p,gold,0,1.996,0,.019,.076,.261,12);
+  bud(p,gold,0,2.09,0,.054);
+ }
+}
+function exchangeTower(p,color,level){
+ // Stacked Art Deco setbacks, curtains of glass and an illuminated crown.
+ const stone=0xffe8b6,glass=0x146783;
+ const wings=level===1?[0]:[-1,1,0];
+ for(const sign of wings){
+  const w=level===1?1.35:sign?.46:.73,x=.591*sign;
+  const stories=level===1?2:sign?level:level+1;
+  const h=.154+stories*.34;
+  box(p,glass,x,(h+.16)/2,0,w,h-.16,.91);
+  for(let j=0;j<stories;j++){
+   const y=.16+j*.34;
+   box(p,stone,x,y,0,w+.034,.063,.94);
+   box(p,color,x,y+.069,0,w+.04,.068,.963);
+   for(const side of [-1,1]){
+    box(p,0x5fcbd5,x,y+.265,side*.46,w-.05,.041,.024);
+    for(let k=0;k<3;k++)box(p,side>0?stone:color,x+side*(w/2+.005),y+.226,(k-1)*.28,.026,.187,.044);
+   }
+  }
+  for(let j=0;j<=4;j++)for(const side of [-1,1]){
+   box(p,j%2?ivory:gilt,x+w*(j/4-.5),h*.5+.084,side*.47,.027,h-.14,.037);
+  }
+  box(p,gilt,x,h,0,w+.092,.07,1.022);
+  box(p,color,x,h+.064,0,w+.04,.093,.968);
+  box(p,sign?0x12bcc3:stone,x,h+.13,0,w-.036,.058,.868);
+  if(sign===0){
+   box(p,glass,x,h+.194,0,w*.77,.132,.663);
+   box(p,gold,x,h+.273,0,w*.85,.048,.703);
+   if(level===3){
+    cyl(p,gold,x,h+.405,0,.108,.234,.231,8);
+    cyl(p,gilt,x,h+.592,0,.013,.038,.199,10);
+    bud(p,ivory,x,h+.704,0,.044);
+   }
+  }else{
+   for(const z of [-.29,.29])bud(p,0x208250,x,h+.18,z,.098);
+  }
+ }
+ box(p,gold,0,.51,.521,.558,.066,.2);
+ box(p,woodDoor,0,.33,.486,.219,.333,.037);
+}
+const woodDoor=0x7c392a;
+// Brownstone stoops and cast-iron cornices give way to a stepped skyline.
+function libertyHarbor(p,color,level){
+ const brick=0xbb4f33,trim=0xffdbc0,slate=0x39495c,steel=0x273744;
+ function brownstone(x,w,floors,tone){
+  const h=.22+floors*.312;
+  box(p,tone,x,(h+.16)/2,-.056,w,h-.16,.844);
+  for(const side of [-1,1]){
+   const z=side*.42-.056;
+   for(let n=0;n<floors;n++){
+    const y=.354+n*.312;
+    for(const j of [-1,1]){
+     const cx=x+j*w*.212,door=!n&&j===1&&side>0;
+     box(p,trim,cx,y,z+side*.003,w*.32,.271,.037);
+     box(p,door?color:navy,cx,y,z+side*.021,w*.255,.224,.027);
+     box(p,door?gilt:(n+j+(x>0))%3===0?0xffbd4d:0x79c8d0,cx,y+.042,z+side*.039,w*.185,.083,.016);
+     if(!door)box(p,trim,cx,y-.127,z+side*.036,w*.355,.036,.062);
+    }
+    for(const j of [-1,1])box(p,steel,x+side*w*.502,y,-.06+j*.162,.028,.204,.125);
+    for(const j of [-1,1])box(p,0xf49a73,x+j*w*.445,y+.055,z+side*.009,.057,.044,.02);
+   }
+   for(let j=-2;j<=2;j++)box(p,trim,x+w*.187*j,h-.067,z+side*.025,.042,.089,.052);
+  }
+  box(p,trim,x,h,0,w+.049,.071,1.005);
+  box(p,color,x,h+.064,0,w+.036,.068,.959);
+  box(p,slate,x,h+.115,0,w-.057,.048,.81);
+  for(const j of [-1,1])box(p,trim,x+j*(w/2-.015),h+.132,0,.052,.055,.918);
+  const cx=x+w*.212;
+  for(let i=0;i<2;i++)box(p,trim,cx,.181+.043*i,.476-.04*i,w*.39,.043,.221-.08*i);
+  box(p,color,cx,.517,.469,w*.428,.056,.219).rotation.x=.18;
+  return h+.13;
+ }
+ if(level===1){
+  for(const side of [-1,1]){
+   const x=side*.412,y=brownstone(x,.784,2,side<0?brick:0xdf7844);
+   const cx=x+side*.231;
+   box(p,brick,cx,y+.089,-.183,.154,.182,.217);
+   box(p,trim,cx,y+.185,-.183,.196,.045,.252);
+   for(const j of [-1,1])cyl(p,slate,cx,y+.227,-.183+j*.057,.042,.047,.064,8);
+   box(p,0x7bcad1,x-side*.115,y+.028,.104,.264,.073,.32);
+   box(p,trim,x-side*.115,y+.067,.104,.284,.019,.038);
+  }
+  return;
+ }
+ if(level===2){
+  brownstone(-.438,.781,3,0xc9573c);
+  const y=brownstone(.379,.814,3,0xa74332);
+  // Rooftop cedar tank with a conical zinc cap and two iron bands.
+  for(const x of [-.15,.15])for(const z of [-.15,.15])box(p,steel,.365+x,y+.093,z,.04,.205,.04);
+  cyl(p,0xc0773f,.365,y+.266,0,.245,.243,.331,14);
+  for(const a of [.15,.383])cyl(p,steel,.365,y+a,0,.249,.249,.027,14);
+  cyl(p,slate,.365,y+.501,0,.02,.292,.155,14);
+  bud(p,gilt,.365,y+.587,0,.037);
+  for(const z of [-.22,.22]){
+   box(p,trim,-.394,y+.077,z,.482,.154,.248);
+   for(let k=-2;k<=2;k++)box(p,slate,-.394+k*.083,y+.16,z,.044,.019,.189);
+  }
+  for(let k=0;k<2;k++){
+   const a=.571+k*.31;
+   box(p,steel,-.106,a,.479,.512,.032,.18);
+   box(p,steel,-.106,a+.113,.571,.512,.023,.022);
+   for(let j=-2;j<=2;j++)box(p,steel,-.106+j*.116,a+.054,.571,.016,.119,.018);
+  }
+  for(const sign of [-1,1])box(p,slate,-.106,.721,.499+sign*.048,.499,.026,.021).rotation.z=.776;
+  for(let j=-2;j<=2;j++)box(p,slate,-.106+j*.062,.721+j*.061,.501,.046,.019,.133);
+  return;
+ }
+ const glass=0x11517b,blue=0x35a4c8,stone=0xffcf86;
+ function block(x,y,w,d,h,stories,panes){
+  box(p,glass,x,y+h/2,0,w,h,d);
+  for(const sign of [-1,1]){
+   for(let i=0;i<stories;i++){
+    const a=y+h*(i+.55)/stories;
+    box(p,i%3?blue:0x7de1ed,x,a,sign*d*.502,w,h*.5/stories,.023);
+    box(p,i===1?0xffd765:blue,x+sign*w*.506,a,0,.023,h*.49/stories,d);
+   }
+   for(let j=0;j<=panes;j++){
+    const t=j/panes-.5;
+    box(p,j===0||j===panes?stone:gilt,x+w*t,y+h/2,sign*(d/2+.017),.036,h+.05,.043);
+    box(p,stone,x+sign*(w/2+.018),y+h/2,t*d,.037,h+.05,.034);
+   }
+  }
+  box(p,gold,x,y+h,0,w+.108,.066,d+.103);
+  box(p,color,x,y+h+.052,0,w+.059,.052,d+.064);
+ }
+ block(0,.16,1.646,.939,.429,2,7);
+ for(const sign of [-1,1]){
+  block(sign*.598,.64,.408,.784,.461,2,2);
+  block(sign*.598,1.159,.302,.567,.174,1,2);
+ }
+ block(0,.65,.698,.846,.88,5,4);
+ block(0,1.596,.525,.636,.245,2,3);
+ box(p,stone,0,1.935,0,.374,.114,.403);
+ cyl(p,gold,0,2.064,0,.075,.241,.191,8);
+ cyl(p,ivory,0,2.233,0,.012,.046,.221,8);
+ bud(p,gilt,0,2.326,0,.035);
+ box(p,gold,0,.448,.508,.6,.062,.163);
+ box(p,navy,0,.304,.492,.249,.283,.053);
+}
+// Low, hipped giwa roof. Both the tile seams and the diagonal hip caps
+// follow the same surface, so the curved overhang also reads from above.
+function hanokRoof(p,y,w,d){
+ const slate=0x354353,ridge=0x5f6c75;
+ const point=(u,v,dy=0)=>{
+  const h=Math.max(Math.abs(v),(Math.abs(u)-.5)*2);
+  return [u*w,y+dy+.038*u*u+.059*u*u*v*v+.33*(1-h)**1.45,d*v];
+ };
+ const g=cached('giwa'+[w,d],()=>{
+  const geo=new T.PlaneGeometry(2,2,16,8),v=geo.attributes.position;
+  for(let i=0;i<v.count;i++)v.setXYZ(i,...point(v.getX(i),-v.getY(i),-y));
+  geo.computeVertexNormals();return geo;
+ });
+ geo(p,g,slate,0,y,0);
+ const seam=path=>{
+  const curve=new T.CatmullRomCurve3(path.map(t=>V(...t)));
+  geo(p,new T.TubeGeometry(curve,5,.016,4),ridge,0,0,0);
+ };
+ for(const s of [-1,1]){
+  const edge=axis=>Array.from({length:9},(_,i)=>{
+   const t=i/4-1;
+   return axis?point(s,t,-.012):point(t,s,-.012);
+  });
+  for(const a of [0,1]){
+   const path=edge(a);
+   thread(p,cream,path,.034);
+   thread(p,slate,path.map(([x,b,z])=>[x,b+.035,z]),.028);
+  }
+  for(let i=-7;i<=7;i++){
+   const u=i/8;
+   const path=Array.from({length:5},(_,j)=>point(u,s*(1-(2-2*Math.max(.5,Math.abs(u)))*j/4),.012));
+   seam(path);
+   const [x,b,z]=path[0];
+   cyl(p,ridge,x,b,z+s*.026,.024,.024,.04,7).rotation.x=pi/2;
+  }
+  for(let i=-3;i<=3;i++){
+   const v=i/4;
+   seam(Array.from({length:5},(_,j)=>point(s*(1-(1-Math.abs(v))*j/8),v,.011)));
+  }
+  for(const j of [-1,1]){
+   const path=Array.from({length:6},(_,k)=>point(s*(.5+k/10),j*k/5,.037));
+   thread(p,slate,path,.039);
+   thread(p,ridge,path.map(([x,b,z])=>[x,b+.037,z]),.017);
+  }
+ }
+ thread(p,ivory,[[-w*.54,y+.395,0],[0,y+.35,0],[w*.54,y+.395,0]],.045);
+ thread(p,slate,[[-w*.56,y+.438,0],[0,y+.398,0],[w*.56,y+.438,0]],.037);
+}
+function haeunHarbor(p,color,level){
+ const cedar=0x955633,bark=0x5e372a,stone=0xb3bbc2,jade=0x228977;
+ const blossom=(x,y,z,s)=>{
+  cyl(p,bark,x,y+.117*s,z,.022*s,.04*s,.234*s,7);
+  bud(p,0xf67e9f,x-.097*s,y+.213*s,z,.141*s,.108*s,.139*s);
+  bud(p,0xffaac0,x+.069*s,y+.261*s,z,.158*s,.131*s,.135*s);
+  bud(p,0xffc7dc,x-.055*s,y+.323*s,z,.127*s,.107*s,.116*s);
+ };
+ if(level<=2){
+  box(p,stone,0,.213,0,1.624,.126,.934);
+  box(p,ivory,0,.269,0,1.708,.047,1.011);
+  const top=.749+(level-1)*.516;
+  for(let n=0;n<level;n++){
+   const y=.282+n*.516,w=.711-.066*n,d=.377-.045*n;
+   box(p,ivory,0,y+.219,0,w*2,.448,d*2);
+   for(const s of [-1,1]){
+    for(let j=-2;j<=2;j++){
+     const x=j*w*.36,z=d*s;
+     box(p,cedar,x,y+.21,z,w*.335,.399,.063);
+     box(p,level===2&&!n?0x338c9c:0xffd988,x,y+.227,z+s*.035,w*.272,.321,.024);
+     for(const i of [-1,1]){
+      box(p,cedar,x,y+.218+i*.09,z+s*.049,w*.291,.018,.014);
+      box(p,bark,x+w*i*.046,y+.228,z+s*.049,.014,.341,.016);
+     }
+    }
+    for(let j=-1;j<2;j++)box(p,bark,w*s,y+.233,j*.201,.035,.365,.033);
+    for(const sign of [-1,1]){
+     const x=w*s,z=sign*(d+.053);
+     cyl(p,cedar,x,y+.21,z,.036,.048,.481,9);
+     cyl(p,stone,x,y+.048,z,.053,.075,.094,8);
+     box(p,jade,x,y+.436,z,.159,.085,.13);
+    }
+    if(n){
+     box(p,cedar,0,y+.069,s*(d+.141),1.493,.036,.036);
+     for(let j=-4;j<=4;j++)box(p,cedar,.18*j,y+.022,s*(d+.141),.031,.127,.031);
+    }
+   }
+   box(p,bark,0,y+.43,0,2*w+.19,.063,2*d+.206);
+   box(p,color,0,y+.481,0,2*w+.236,.081,2*d+.235);
+  }
+  hanokRoof(p,top+.072,.876,.532);
+  for(const z of [-.49,.49])box(p,stone,0,.228,z,.651,.092,.183);
+  if(level===2){
+   for(let j=-3;j<=3;j++)box(p,j%2?color:cream,.124*j,.697,.491,.121,.089,.181).rotation.x=.22;
+   blossom(.722,.218,.428,.92);
+   blossom(-.753,.22,.428,.78);
+  }else blossom(-.725,.22,.418,.78);
+  return;
+ }
+ // Curved sea-glass towers, twin silver roof fins and a blossom sky garden.
+ const glass=0x16718e,steel=0xc9e2ed;
+ box(p,glass,0,.334,0,1.625,.352,.96);
+ for(const s of [-1,1])for(let j=-4;j<=4;j++){
+  box(p,ivory,j*.188,.317,s*.483,.024,.306,.033);
+ }
+ box(p,steel,0,.497,0,1.771,.078,1.065);
+ box(p,color,0,.563,0,1.701,.08,1.014);
+ box(p,0x4e9951,0,.606,0,1.562,.022,.936);
+ function wave(x,z,r,stories){
+  const h=.208*stories,y=.619,cap=y+h;
+  cyl(p,glass,x,y+h/2,z,r*.726,r,h,20);
+  for(let i=0;i<=stories;i++){
+   const a=y+.208*i,b=r*(1-.274*i/stories);
+   cyl(p,i===stories?gold:ivory,x,a,z,b+.019,b+.024,.04,20);
+   if(i<stories)cyl(p,i%2?0x57cadc:0x348ebb,x,a+.12,z,b-.008,b-.003,.067,20);
+  }
+  for(let j=0;j<10;j++){
+   const a=j*pi/5,cos=Math.cos(a),sin=Math.sin(a);
+   const bar=box(p,j%5?steel:color,x+(r*.863+.008)*cos,y+h/2,z+(r*.863+.008)*sin,.028,h+.03,.033);
+   bar.rotation.order='YXZ';bar.rotation.y=pi/2-a;bar.rotation.x=-Math.atan2(.274*r,h);
+  }
+  cyl(p,color,x,cap+.069,z,r*.734,r*.74,.102,20);
+  cyl(p,0x133a63,x,cap+.134,z,r*.67,r*.71,.044,20);
+  cyl(p,0x73d8e1,x,cap+.186,z,r*.253,r*.322,.097,10);
+  cyl(p,gold,x,cap+.241,z,r*.181,r*.212,.026,10);
+  for(const s of [-1,1]){
+   const fin=box(p,steel,x+s*r*.357,cap+.165,z,r*.128,r*.523,r*.92);
+   fin.rotation.x=.41*s;fin.rotation.z=s*.158;
+  }
+ }
+ wave(.477,.033,.325,4);
+ wave(-.252,-.048,.451,7);
+ blossom(-.688,.618,.329,.89);
+ blossom(.162,.618,.366,.63);
+ box(p,gold,0,.447,.516,.574,.051,.147);
+}
+export function house(parent,owner,level,tile){
+ const overseas=tile?.region==='us'||tile?.region==='kr';
+ const style=overseas?tile.region:tile?.tier===0||tile?.tier===1?'pavilion':tile?.tier===3?'tower':'resort';
  const p=group(parent),color=colors[owner],w=[1.34,1.34,1.6,1.77][level];
- const key='property'+owner+'.'+level;
+ const key=(tile?.region==='cn'?'cn.':'')+style+owner+'.'+level;
  if(cache.has('baked'+key))return bake(p,key);
+ if(style!=='resort'){
+  box(p,navy,0,.063,0,1.868,.113,1.17);
+  box(p,color,0,.132,0,1.869,.066,1.18);
+  if(style==='us')libertyHarbor(p,color,level);
+  else if(style==='kr')haeunHarbor(p,color,level);
+  else if(style==='pavilion')pavilion(p,color,level);
+  else exchangeTower(p,color,level);
+  return bake(p,key);
+ }
  const height=[0,.696,1.051,1.37][level];
  const ledge=level===3?gold:ivory;
  box(p,navy,0,.054,0,w+.207,.108,1.144);
