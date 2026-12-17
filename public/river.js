@@ -151,14 +151,14 @@ function tower(b,x,z,floors,r,accent){
 
 // A small double-ended riverfront tram shuttles between the two quays.
 // It follows the same centre line as the sleepers and never enters a deed.
-function tramway(scene,mat,b,side){
- const X=19.845*side,Z=19.79*side;
- b.rounded(X,.522,Z,16.84,.064,.962,.136,0xb88a61);
- for(let i=-42;i<=42;i++)b.box(X+i*.195,.553,Z,.077,.055,.641,wood);
- for(const j of [-1,1])b.box(X,.591,Z+j*.207,16.64,.042,.052,ink);
+export function tramway(scene,mat,b,side,X=19.845*side,Z=19.79*side,length=16.84){
+ const end=length/2;
+ b.rounded(X,.522,Z,length,.064,.962,.136,0xb88a61);
+ for(let i=-Math.floor((end-.19)/.195);i*.195<end-.19;i++)b.box(X+i*.195,.553,Z,.077,.055,.641,wood);
+ for(const j of [-1,1])b.box(X,.591,Z+j*.207,length-.2,.042,.052,ink);
  for(const j of [-1,1]){
-  b.box(X+j*8.219,.679,Z,.116,.246,.699,red);
-  b.box(X+j*8.219,.828,Z,.12,.049,.707,white);
+  b.box(X+j*(end-.201),.679,Z,.116,.246,.699,red);
+  b.box(X+j*(end-.201),.828,Z,.12,.049,.707,white);
  }
  const v=new Model(),color=side===1?red:teal;
  v.rounded(0,.189,0,2.188,.232,.66,.081,ink);
@@ -183,7 +183,7 @@ function tramway(scene,mat,b,side){
  }
  v.box(0,1.421,0,.095,.045,.57,ink);
  const tram=v.bake(mat);scene.add(tram);
- return t=>{tram.position.set(X+6.93*Math.sin(.27*t+.781*side),.593,Z);};
+ return t=>{tram.position.set(X+(end-1.49)*Math.sin(.27*t+.781*side),.593,Z);};
 }
 function planters(b,x,z,east){
  b.rounded(x,.566,z,10.744,.146,1.085,.347,white);
@@ -247,7 +247,26 @@ function cityBank(b,side,rand){
  for(const z of [-14.63,14.61]){
   planters(b,18.174*side,z,east);
  }
- // A raised garden with canals, a festival walk and small waterside shops.
+ riverGarden(b,side,rand);
+ for(let j=0;j<6;j++){
+  const z=-5.646+j*2.211;
+  hotel(b,25.815*side,.489,z,2.061,1.861+.44*(j%3),1.814,-.311*side,paper,east?0xde4528:sky,true);
+  if(j%2)hotel(b,12.217*side,.493,z,1.779,1.34+j*.122,1.76,.19*side,white,east?0:sky,true);
+ }
+ festivalWalk(b,side);
+ // Distant wooded headlands beyond the near quays.
+ for(let i=0;i<13;i++){
+  const x=side*(9+rand()*30.3),z=(i%2?1:-1)*(27.2+rand()*10.8),r=1.904+rand()*3.377;
+  b.oval(x,-.08,z,r,r*.54,r*.759,0x7b9874,0,.14,true);
+  b.oval(x,r*.281,z,r*.886,.357*r,r*.626,0x468956,0,.14,true);
+  for(let j=0;j<6;j++)tree(b,x+r*(rand()-.5),r*.419,z+(rand()-.5)*r*.684,1.1+rand()*.871,false);
+ }
+}
+
+// Each of these two original parks can also be fitted to its own bank
+// in a generated layout, independently of the static legacy coastline.
+export function riverGarden(b,side,rand,restored=false){
+ const east=side>0,sky=east?0x207e87:0x255969;
  for(const q of [-1,1]){
   const x=side*18.9,z=q*7.21;
   b.layer=2;b.rounded(x,.537,z,10.96,.128,11.41,.812,0xffe9c7);b.layer=0;
@@ -269,10 +288,10 @@ function cityBank(b,side,rand){
   tower(b,22.68,-6.07,9,2.471,0xff8a33);
   for(let j=0;j<4;j++){
    const X=15.31+j*2.42;
-   hotel(b,X,.629,-11.116,2.14,1.492+.564*(j%2),1.763,.021,paper,j%2?0:0xec6636,true);
+   hotel(b,X,.629,-11.116,2.14,1.492+.564*(j%2),1.763,.021,paper,j%2?(restored?0x366083:0):0xec6636,true);
    hotel(b,X,.629,11.336,2.162,1.81+.557*((j+1)%2),1.963,0,j%2?0xffdeb3:white,j===2?0:0xc94c28,true);
   }
-  for(let j=0;j<3;j++)hotel(b,16.1+2.68*j,.633,7.259,2.42,3.51-j*.598,2.648,.052,paper,0,true);
+  for(let j=0;j<3;j++)hotel(b,16.1+2.68*j,.633,7.259,2.42,3.51-j*.598,2.648,.052,paper,restored&&j!==1?0xb84126:0,true);
  }else{
   pagoda(b,-18.917,.632,-5.87,5,.093);
   for(const s of [-1,1]){
@@ -281,22 +300,14 @@ function cityBank(b,side,rand){
   }
   for(const z of [-11.18,11.419])for(let j=0;j<4;j++)hotel(b,-15.61-j*2.345,.648,z,2.046,1.66+.26*(j%2),1.91,-.018,white,j%2?sky:0x324963,true);
  }
- for(let j=0;j<6;j++){
-  const z=-5.646+j*2.211;
-  hotel(b,25.815*side,.489,z,2.061,1.861+.44*(j%3),1.814,-.311*side,paper,east?0xde4528:sky,true);
-  if(j%2)hotel(b,12.217*side,.493,z,1.779,1.34+j*.122,1.76,.19*side,white,east?0:sky,true);
- }
+ if(restored)festivalWalk(b,side);
+}
+function festivalWalk(b,side){
+ const east=side>0;
  for(let j=0;j<5;j++){
   const x=(14.971+2.173*j)*side;
   b.rounded(x,.526,0,1.899,.143,1.271,.278,0xeeb678);
   if(j%2)tree(b,x,.539,0,1.416,!east);else umbrella(b,x,.614,0,east?red:teal);
- }
- // Distant wooded headlands beyond the near quays.
- for(let i=0;i<13;i++){
-  const x=side*(9+rand()*30.3),z=(i%2?1:-1)*(27.2+rand()*10.8),r=1.904+rand()*3.377;
-  b.oval(x,-.08,z,r,r*.54,r*.759,0x7b9874,0,.14,true);
-  b.oval(x,r*.281,z,r*.886,.357*r,r*.626,0x468956,0,.14,true);
-  for(let j=0;j<6;j++)tree(b,x+r*(rand()-.5),r*.419,z+(rand()-.5)*r*.684,1.1+rand()*.871,false);
  }
 }
 // Emit one soft sprite for each lit cluster. This gives the hand-painted
@@ -337,11 +348,12 @@ export function glows(scene,b,dusk,time){
  scene.add(lamps);
  return ()=>lamps.visible=dusk.value>.015;
 }
-function channel(scene,time,dusk,heights,pattern,ship,region='',center=0){
+function channel(scene,time,dusk,heights,pattern,ship,region='',center=0,harbor=null){
+ const inlet=harbor?new T.Vector4(harbor.x,harbor.z,harbor.width,harbor.depth):new T.Vector4(0,0,1,1);
  const mat=new T.ShaderMaterial({
-  uniforms:{time,dusk,heights,pattern,ship,center:{value:center},zone:{value:({cn:1,us:2,kr:3})[region]||0}},
+  uniforms:{time,dusk,heights,pattern,ship,inlet:{value:inlet},center:{value:center},zone:{value:({cn:1,us:2,kr:3})[region]||0}},
   vertexShader:'varying vec2 p;void main(){p=position.xy*vec2(1.,-1.);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`uniform float time,dusk,zone,center;uniform vec4 ship;uniform sampler2D heights,pattern;varying vec2 p;
+  fragmentShader:`uniform float time,dusk,zone,center;uniform vec4 ship,inlet;uniform sampler2D heights,pattern;varying vec2 p;
    void main(){
     vec2 uv=p*.148+vec2(.061,.042)*time;
     float chop=texture2D(pattern,uv*.138).r-.5;
@@ -349,7 +361,9 @@ function channel(scene,time,dusk,heights,pattern,ship,region='',center=0){
     ripple=.284*ripple+.313*chop;
     vec2 q=p+vec2(chop,ripple)*.474;
     float river=1.-smoothstep(6.5,12.,abs(q.x-center));
-    if(zone>1.5)river=.28+.34*(1.-smoothstep(5.,25.,length(q)));
+    vec2 jetty=abs((q-inlet.xy)/inlet.zw);
+    float lagoon=zone>1.5?1.-smoothstep(.44,.54,max(jetty.x,jetty.y)):0.;
+    if(zone>1.5)river=.11+.24*(1.-smoothstep(5.,25.,length(q)))+.57*lagoon;
     vec3 c=mix(vec3(.008,.126,.226),vec3(.008,.356,.436),river);
     c+=vec3(.013,.073,.091)*sin(p.y*1.8+cos(p.x*.55)+ripple);
     vec4 ref=vec4(0.);float shoal=0.;
@@ -363,12 +377,13 @@ function channel(scene,time,dusk,heights,pattern,ship,region='',center=0){
     }
     float bank=1.-smoothstep(.13,4.34,abs(abs(q.x)-7.47));
     if(zone>.5)bank=clamp(shoal,.0,.87);
-    if(zone>1.5)c*=zone>2.5?vec3(1.8,1.32,1.16):vec3(.77,.82,1.16);
+    if(zone>1.5)c*=zone>2.5?vec3(1.68,1.31,1.17):vec3(.77,.85,1.29);
+    c+=lagoon*vec3(.017,.173,.212)*(1.+chop*.33);
     c+=vec3(.017,.273,.18)*bank;
     c=mix(c,ref.rgb,.424*min(ref.a*3.2,1.));
     c=mix(c,vec3(.269,.873,.761),.489*shoal);
     float glint=smoothstep(.459,.652,ripple);
-    c+=glint*vec3(.667,.774,.747);
+    c+=glint*vec3(.667,.774,.747)*(zone>.5?.54+.36*lagoon:1.);
     c*=1.-dusk*.831;
     float edge=bank*(1.-smoothstep(18.,24.,abs(q.y)));
     float bridge=exp(-.69*abs(abs(q.y-1.4)-10.4))*(1.-smoothstep(5.,9.,abs(q.x)));

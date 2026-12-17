@@ -1,8 +1,10 @@
 import * as T from './three.js';
 import {tilesFor,rent,actor} from './rules.js';
-import {group,box,orb,cyl,geo,gold,bevel,piece,dice,house} from './models.js';
+import {group,box,orb,cyl,geo,gold,bevel,piece,dice} from './models.js';
 import {createCity} from './city.js';
-import {riverLayout,createRiver} from './river.js';
+import {riverLayout} from './river.js';
+import {plotsFor,estateSites} from './parcel.js';
+import {buildEstate} from './deeds.js';
 import {createPort} from './ports.js';
 import {createDistrict} from './district.js';
 const {PI,sin,cos,min,max}=Math;
@@ -12,7 +14,6 @@ import {tileTexture,marquetry} from './gilt.js';
 // Four 3×3 corner plazas surround the same 21×21 harbour on both routes.
 // Adjacent spaces divide the remaining side length evenly and face the player.
 function layout(count){
- if(count===64)return riverLayout();
  const length=count/4,spacing=21/(length-1);
  return Array.from({length:count},(_,id)=>{
   const i=id%length,side=Math.floor(id/length);
@@ -48,7 +49,7 @@ function ocean(scene,region){
  const fleet=[];
  for(const v of [-1,1]){
   for(let j=0;j<2;j++){
-   const b=group(scene,v*(16.3+j*2.3),-.87,j?8:-7);
+   const b=group(scene,v*(18.84+j*2.3),-.87,j?8:-7);
    orb(b,0xffffff,0,0,0,.46,.21,1.2);box(b,0x995339,0,.15,0,.56,.17,1.33);
    cyl(b,gold,0,1.05,0,.023,.045,2.2);const sail=cyl(b,j?0xffbf49:0xfffdf3,0,1.16,0,.02,.79,1.7,3);sail.scale.x=.34;
    sail.rotation.y=.54;
@@ -88,22 +89,22 @@ export function createBoard(canvas,{select,play,onView}){
  let district=null;
  let pads=[],signature='',twin=false,port='',tickTown;
  const towns=new Map();
- function town(region,tiles){
+ function town(region,tiles,plots){
   district?.dispose();
-  district=tiles.every(t=>t.xy?.length===2)?createDistrict(scene,tiles):null;
-  port=region;twin=!!district||region==='cn';
+  district=plots?createDistrict(scene,tiles,{reserved:plots.filter(Boolean)}):null;
+  port=region;twin=!!district;
   if(district){
    for(const v of towns.values())v.root.visible=false;
    tickTown=district.tick;
   }else{
   if(!towns.has(region)){
    const root=group(scene);
-   towns.set(region,{root,tick:twin?createRiver(root):classicTown(root,region)});
+   towns.set(region,{root,tick:classicTown(root,region)});
   }
   for(const [key,v] of towns)v.root.visible=key===region;
   tickTown=towns.get(region).tick;
   }
-  const r=district?max(district.halfX,district.halfZ)*1.333:twin?41:20;
+  const r=district?max(district.halfX,district.halfZ)*1.333:23;
   sun.position.set(-13,30,10).multiplyScalar(twin?2:1);
   Object.assign(sun.shadow.camera,{left:-r,right:r,top:r,bottom:-r,far:4*r});
   sun.shadow.camera.updateProjectionMatrix();
@@ -114,19 +115,27 @@ export function createBoard(canvas,{select,play,onView}){
   for(const p of pads){
    scene.remove(p.root);p.top.geometry.dispose();p.top.material.dispose();p.dispose();
   }
+  // First-generation river saves used a fixed route instead of t.xy.
+  // Recover those exact grid points to reserve plots in the new scenery.
+  if(tiles.length===64&&!tiles[0].xy){
+   const old=riverLayout();
+   tiles=tiles.map((t,id)=>({...t,xy:[Math.round(old[id].x/3.46)+9,Math.round(old[id].z/3.46)+5]}));
+  }
   const local=tiles.find(t=>t.region)?.region;
-  town(tiles.length===64?'cn':local==='us'||local==='kr'?local:'classic',tiles);
+  const plots=tiles.every(t=>t.xy?.length===2)?plotsFor(tiles):null;
+  town(tiles.length===64?'cn':local==='us'||local==='kr'?local:'classic',tiles,plots);
   const positions=district?.positions??layout(tiles.length);
+  const sites=estateSites(positions,plots,tiles[0].xy);
   pads=tiles.map((t,id)=>{
    const rect=positions[id],{x,z,w,d,shape}=rect;
-   const root=group(scene,x,rect.y-.211,z),{tex,paint,dispose}=tileTexture(t,shape);
+   const root=group(scene,x,rect.y-.211,z),{tex,paint,dispose}=tileTexture(t,shape,sites[id]&&{x:sites[id].x-x,z:sites[id].z-z});
    root.userData.id=id;
    const inset=twin?.062:shape==='square'?.083:.048;
    if(twin)geo(root,bevel(w+.095,.511,d+.095,.139),0x10374a,0,-.244,0);
    geo(root,bevel(w-inset,.41,d-inset,shape==='square'?.107:.067,4),0xf6b552,0,0,0);
    const top=geo(root,new T.PlaneGeometry(w-inset-.018,d-inset-.018),new T.MeshBasicMaterial({map:tex}),0,.211,0);
    top.rotation.x=-PI/2;top.castShadow=false;top.userData.id=id;
-   return {...rect,t,root,top,paint,dispose,stamp:'',building:null};
+   return {...rect,t,root,top,paint,dispose,stamp:'',estate:null,site:sites[id]};
   });
  }
  // Coin cache on the marked robbery stop, separate from the temporary spray.
@@ -216,8 +225,8 @@ export function createBoard(canvas,{select,play,onView}){
  }
  function halfHeight(){
   const ratio=size.h/size.w;
-  if(district)return max(district.halfX*ratio,district.halfZ*sin(tilt)+1.48);
-  return twin?max(34.9*ratio,21.7*sin(tilt)+1.64):max(14.49*ratio,14.86*sin(tilt)+.59);
+  if(district)return max(district.halfX*ratio,district.halfZ*sin(tilt)+1.72);
+  return max(17.28*ratio,17.59*sin(tilt)+1.01);
  }
  function cameraView(){
   const half=halfHeight()/zoom,r=half*size.w/size.h;
@@ -258,6 +267,11 @@ export function createBoard(canvas,{select,play,onView}){
     visible+=arc*unit*.872;
    }
   }
+  if(!riding&&at.estate){
+   x+=(at.site.x-at.x)*.24;
+   z+=(at.site.z-at.z)*.227-.147;
+   if(district&&at.site.z<at.z-.1)visible=max(visible,unit*1.55);
+  }
   const k=instant||riding&&path.transfer?1:1-Math.exp(-dt*(riding?14*speed:8.75));
   dx+=(x-dx)*k;dz+=(z-dz)*k;
   zoom+=(max(1,halfHeight()/visible)-zoom)*(instant?1:1-Math.exp(-dt*7.2));
@@ -288,14 +302,13 @@ export function createBoard(canvas,{select,play,onView}){
   const now=performance.now();
   motion=action?.a==='roll'&&s.move?{direction:1,...s.move,start:now}:null;lastStep=0;
   if(motion){
+   if(motion.blocked==='guard'||motion.blocked==='bail')delete motion.hospital;
    const base=tokens[motion.i]?.base;
    if(!changed&&base?.userData.id===motion.from){
     motion.origin={x:base.position.x,z:base.position.z,k:base.scale.x};
    }
    play('roll');
   }
-  if(changed)track(0,null,true);
-  cameraView();
   if(['buy','upgrade','accept','sell','spin','invest','divest'].includes(action?.a)){
    pop={start:now,id:['sell','upgrade'].includes(action.a)?action.k:s.players[action.i??s.turn].pos};
   }
@@ -308,22 +321,15 @@ export function createBoard(canvas,{select,play,onView}){
    if(pad.stamp===stamp)return;
    pad.stamp=stamp;pad.single=single;pad.paint(owner,level,cost,single,count,dropped);
    if(pad.owner!==owner||pad.level!==level){
-    if(pad.building)pad.root.remove(pad.building);
-    pad.building=owner<0?null:house(pad.root,owner,level,pad.t);
+    // Each dock is a child of the owning tile's pick group, so a tap on
+    // the roof, quay or card resolves to the same deed and the same dialog.
+    if(pad.estate)pad.root.remove(pad.estate.dock);
+    pad.estate=owner<0||!pad.site?null:buildEstate(pad,owner,level);
     pad.owner=owner;pad.level=level;
    }
-   if(pad.building){
-    const wide=pad.shape==='wide',tall=pad.shape==='tall';
-    if(!wide&&!tall){
-     const unit=pad.w/3.34;
-     pad.houseScale=unit*(count===0?1.037:count===1?.717:.52);
-     pad.building.position.set(count?-unit*.874:0,.233,-unit*.714);
-     return;
-    }
-    pad.houseScale=single?(wide?.433:.412):wide?.562:tall?.643:1;
-    pad.building.position.set(wide?(single?-1.009:-.84):single?-.347:0,.233,wide?.134:tall?(single?-.713:-.701):-.55);
-   }
   });
+  if(changed)track(0,null,true);
+  cameraView();
  }
  function frame(ms){
   if(!state||document.hidden)return;
@@ -333,10 +339,9 @@ export function createBoard(canvas,{select,play,onView}){
   sun.color.setHex(0xffefdb).lerp(new T.Color(0x89abff),night);sun.intensity=2.06-.93*night;
 
   tickTown(t,night,{round:state.round,festival:state.round%5===0});
-  const elevation=min(1,Math.tan(tilt)*.539);
-  for(const pad of pads)if(pad.building){
-   const k=pad.houseScale;
-   pad.building.scale.set(k,elevation*k*.933,k*.829);
+  for(const {estate} of pads)if(estate){
+   const {building,k,depth,ceiling}=estate;
+   building.scale.set(k,min(k,ceiling*Math.tan(tilt)),depth);
   }
   const active=playerFor(state),tt=motion?(ms-motion.start)*speed/1000:-1;
   const dist=motion?min(motion.steps,max(0,(tt-.96)/.116)):0;
@@ -378,7 +383,7 @@ export function createBoard(canvas,{select,play,onView}){
    const {base,head}=tokens[i],p=state.players[i];base.visible=!!p&&!p.out;
    if(!base.visible)continue;
    const together=state.players.map((u,j)=>!u.out&&u.pos===p.pos&&!(moving&&motion.i===j)?j:-1).filter(j=>j>=0);
-   const count=together.length,slot=together.indexOf(i),pad=pads[p.pos],occupied=!!pad.building;
+   const count=together.length,slot=together.indexOf(i),pad=pads[p.pos];
    let {x,z}=pad,y=pad.y+.011,scale=1;
    base.userData.id=p.pos;
 
@@ -397,38 +402,35 @@ export function createBoard(canvas,{select,play,onView}){
     const unit=pad.w/3.34;
     const land=pad.t.kind==='land';
     if(count===1){
-     scale=(land?(occupied?.711:.739):.878)*unit;
-     x+=occupied?.798*unit:0;z-=(land?.564:.206)*unit;
+     scale=(land?.739:.878)*unit;
+     if(pad.estate)x-=unit*.398;
+     z-=(land?.564:.206)*unit;
     }else{
      const cols=min(3,count),row=Math.floor(slot/cols);
      const n=min(cols,count-row*cols),rows=Math.ceil(count/cols);
-     const width=occupied?2.072:2.98;
+     const width=pad.estate?2.16:2.98;
      scale=min(.745,width/cols*.581,(land?.879:1.039)/rows)*unit;
-     x+=(slot%cols-(n-1)*.5)*scale*1.764+(occupied?.572*unit:0);
+     x+=(slot%cols-(n-1)*.5)*scale*1.764-(pad.estate?.474*unit:0);
      z+=(row-(rows-1)*.5)*scale*2.044-(land?.446:.181)*unit;
     }
    }else if(pad.single){
     // Reserve a full-width caption on the short side of each narrow lot.
     if(pad.shape==='wide'){
-     x+=occupied?-.112:-.785;z+=.294;scale=occupied?.553:.615;
+     x-=.785;z+=.294;scale=.615;
     }else{
-     x+=occupied?.416:0;z+=occupied?-.612:-.261;scale=occupied?.47:.626;
+     z-=.261;scale=.626;
     }
    }else{
-    // Divide the free area of the lot into rows. Keep the miniature
-    // building in its own strip even with six guests on the same deed.
-    const wide=pad.shape==='wide',tall=pad.shape==='tall';
-    const W=pad.w-(occupied&&wide?1.224:0);
-    const D=pad.d-(occupied&&!wide?(tall?1.068:1.292):0);
-    let cols=tall?(count<=3?1:2):count<=3?count:count===4?2:3;
-    if(occupied&&tall&&count>=3)cols=2;
+    // All guests now share the full card, including after construction.
+    const W=pad.w,D=pad.d,tall=pad.shape==='tall';
+    const cols=tall?(count<=3?1:2):count<=3?count:count===4?2:3;
     const rows=Math.ceil(count/cols),col=slot%cols,row=Math.floor(slot/cols);
     const n=min(cols,count-row*cols);
     const limit=[0,1,.884,.686,.63,.56,.56][count];
     scale=min(limit,.584*W/cols,.49*D/rows);
     const gapX=min(W/cols,scale*1.683),gapZ=min(D/rows,scale*1.855);
-    x+=(col-(n-1)*.5)*gapX+(occupied&&wide?.614:0);
-    z+=(row-(rows-1)*.5)*gapZ+(pad.d-D)*.5+scale*.226;
+    x+=(col-(n-1)*.5)*gapX;
+    z+=(row-(rows-1)*.5)*gapZ+scale*.226;
    }
    if(!moving&&motion?.i===i){
     const settle=max(0,1-(elapsed-(Number.isInteger(motion.hospital)?1.246:0))/.135)**2;
@@ -459,10 +461,11 @@ export function createBoard(canvas,{select,play,onView}){
   sparks.visible=false;
   if(pop){
    const e=(ms-pop.start)*speed/930;
-   const pad=pads[pop.id];if(pad?.building)pad.building.scale.multiplyScalar(e>=1?1:min(1,e*4)+.21*sin(PI*4*e)*(1-e));
+   const pad=pads[pop.id];
+   if(pad?.estate)pad.estate.building.scale.y*=e>=1?1:min(1,e*4)+.162*sin(PI*4*e)*(1-e);
    if(!pad||e>=1)pop=null;
    else{
-    const {x,z}=pad;sparks.visible=true;
+    const {x,z}=pad.estate?pad.site:pad;sparks.visible=true;
     for(let j=0;j<32;j++){
      const r=e*(.66+j%4*.45);tmp.position.set(x+cos(j*2.4)*r,pad.y+.17+sin(PI*e)*(1.7+j%7*.44),z+sin(j*2.4)*r);
      tmp.rotation.set(e*12+j,j,e*17);tmp.scale.setScalar(1-e*.7);tmp.updateMatrix();sparks.setMatrixAt(j,tmp.matrix);
@@ -472,7 +475,7 @@ export function createBoard(canvas,{select,play,onView}){
   renderer.render(scene,camera);
  }
 
- const bound=(x,axis)=>{const limit=district?(axis==='z'?district.halfZ:district.halfX):twin?(axis==='z'?18.62:32.5):13.25;return min(limit,max(-limit,x));};
+ const bound=(x,axis)=>{const limit=district?(axis==='z'?district.halfZ:district.halfX):16.35;return min(limit,max(-limit,x));};
  const clampZoom=x=>min(max(4,halfHeight()/(district?2.43:3.397)),max(1,x));
  function adjust(next){
   zoom=clampZoom(next);

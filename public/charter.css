@@ -1,0 +1,44 @@
+/* Item cabinet and cash statements */
+#panel[data-screen=bag]{width:min(94vw,570px)}
+#panel[data-screen=bag] h2{margin-bottom:.6em}
+#panel[data-screen=bag] .act:empty{display:none}
+.bagTabs,.bagGrid,.bagItem,.cardActions,.receipt{display:grid;gap:.56em}
+.bagTabs{grid-template-columns:1fr 1fr;padding:.26em;border-radius:15px;background:#031e2c77;border:1px solid var(--hair)}
+.bagTabs button{padding:.6em;border:none;background:none;color:#bad8dd;box-shadow:none}
+.bagTabs [aria-pressed=true]{color:#ffe4a7;background:linear-gradient(125deg,#35636a,#163d4c);box-shadow:inset 0 0 0 1px #fbdd9077}
+.bagCash{margin:1em 0 .4em;display:flex;justify-content:space-between;color:#bde1df;font-size:.95em}
+.bagCash b,.receipt div:last-child b{color:#ffe0a1}
+#panel .bagHint,#panel .effects{font-size:.88em;margin:.36em 0;color:#b1cbd1}
+#panel .effects,.cardActions small{color:#8ae8c6}
+.bagGrid{margin-top:.96em}
+.bagItem{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;border-radius:15px;padding:.76em;gap:.86em;background:linear-gradient(117deg,#2373743d,#00243866);border:1px solid #bbffff25}
+.bagItem strong{color:#fff1d3;font-size:1.06em}
+.bagItem em{font-size:.82em;color:#ffdf97;font-style:normal}
+#panel .bagItem p{color:#bbd5db;margin:.3em 0 0;font-size:.86em;line-height:1.5}
+.enamel{display:grid;place-items:center;flex:none;rotate:-5deg;width:3.45em;aspect-ratio:.85;border:2px solid #f3cf87;border-radius:22%;background:radial-gradient(ellipse at 32% 0%,var(--lit) 22%,var(--dark) 87%);box-shadow:0 4px 0 -1px #825039,0 7px 10px #08141f6e,inset 0 0 0 3px #08132950,inset 0 0 0 4px #ffeaa472}
+.enamel svg{width:100%;filter:drop-shadow(0 2px 1px #37162270)}
+.cardActions{text-align:center;gap:.35em}
+.cardActions button{font-size:.9em;min-height:2.76em;width:7.25em;padding:.46em .32em;color:#ffdc90;border:1px solid #f3c87066;background:#5f492c47;font-variant-numeric:tabular-nums}
+.cardActions button[data-card^="item-"]{color:#c7fff1;border-color:#6bffd254;background:#217a7444}
+.cardActions small{font-weight:700;line-height:1.9}
+.cardActions button:disabled{opacity:.49}
+#panel .cashTitle{font-size:.96em;letter-spacing:.08em;color:#ffe0a1;margin:1.12em 0 .62em}
+#panel .settled{color:#addbd8;font-size:.9em}
+.receipt{flex:1 0 100%;grid-template-columns:repeat(3,1fr);gap:1em .48em;font-size:.9em;font-variant-numeric:tabular-nums}
+.receipt b{display:block;font-size:1.23em;color:#e6fffd;margin-top:.15em}
+.standings summary b{white-space:nowrap;color:#ffdc90}
+.standings summary strong{min-width:0}
+@media(max-width:570px){
+ #panel[data-screen=bag]{padding:19px 14px;font-size:14px}
+ .bagItem{gap:.68em;padding:.7em .52em .7em .65em}
+ .enamel{width:2.87em}
+ .receipt{font-size:.89em}
+ .standings summary.line{padding:.69em;gap:.45em}
+ .cardActions button{min-height:3em}
+}
+@media(max-width:360px){
+ .bagItem{grid-template-columns:auto 1fr}
+ .cardActions{grid-column:1/-1;grid-auto-flow:column;align-items:center}
+ .cardActions button{width:100%}
+ .receipt{grid-template-columns:repeat(2,1fr)}
+}

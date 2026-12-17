@@ -1,10 +1,12 @@
 import {voyageClock,mmss,voyageMs} from './voyage.js';
-import {currentRevision,opening,floorMin,winMax,coins,target} from './economy.js';
+import {currentRevision,opening,floorMin,winMax,coins,target,jailed} from './economy.js';
 import {art,createArcade} from './arcade.js';
-import {hydrate,stockValue,actor,create,apply,choices,botMove,tilesFor,items,itemDetails,sellPrice,rent,worth,value} from './rules.js';
+import {hydrate,stockValue,actor,create,apply,choices,botMove,tilesFor,ticketResale,sellPrice,rent,worth,value,score,rankOrder} from './rules.js';
 import {lineup,guild,colors,characters,validModel,pickModel,options,newTable,difficulty,timeForBot,timeForRoll} from './table.js';
 import {createSound} from './sound.js';
 import {icon} from './icons.js';
+import {inventory,token} from './inventory.js';
+const trend=game=>game?.charter?'现金走势':'净值走势';
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const face=(i,k=s?.players[i]?.model??i)=>'<span class="face" style="--c:'+colors[i]+';--x:'+k%3*50+'%;--y:'+Math.floor(k/3)*100+'%"></span>';
@@ -63,7 +65,7 @@ function dismiss(){
 }
 $('curtain').onclick=e=>{if(e.target===$('curtain'))dismiss();};
 const slotName=game=>game.daily?'challenge':'game';
-const dailyKey=(date,game)=>'daily-'+(game.revision===currentRevision?'routes-':'')+date;
+const dailyKey=(date,game)=>'daily-'+(game.charter?'cash-':game.revision===currentRevision?'routes-':'')+date;
 function medals(score,game){
  return '<div class="medals">'+[6050,7100,8000].map(amount=>target(game,amount)).map((target,i)=>
    '<span class="'+(score>=target?'earned':'')+'"><i aria-hidden="true">★</i>'+['铜牌','银牌','金牌'][i]+'<b>'+money(target)+'</b></span>').join('')+'</div>';
@@ -76,8 +78,8 @@ function daily(){
  const start=()=>{dayGame.players[0].model=selfModel;write('self',selfModel);if(!names[0]?.trim())dayGame.players[0].name=guild[selfModel]+'会长';config=cfg;local=true;close();update(dayGame);};
  const slot=read('challenge',null),best=read(dailyKey(date,dayGame),0);
  const resume=slot?.s?.daily===date;
- panel('daily','每日挑战','<div class="dailyCard">'+art(0)+'<div>今日目标净值<b>'+money(dayGame.goal)+'</b><span>个人最佳　'+(best?money(best):'暂无')+'</span></div></div>'+medals(best,dayGame)+'<div id="castNet">'+chooser(selfModel,0)+'</div>'+
-  '<p>独自经营 12 轮，积累现金、地产和股票。每天北京时间零点更新，同一天的起局相同，你的选择会改变后续事件。</p>'+
+ panel('daily','每日挑战','<div class="dailyCard">'+art(0)+'<div>目标现金<b>'+money(dayGame.goal)+'</b><span>个人最佳　'+(best?money(best):'暂无')+'</span></div></div>'+medals(best,dayGame)+'<div id="castNet">'+chooser(selfModel,0)+'</div>'+
+  '<p>独自经营 12 轮，最后自动卖出地产、股票和道具，按现金计分。每天北京时间零点更新，同一天的起局相同，你的选择会改变后续事件。</p>'+
   '<p>可以反复挑战。每日进度与最佳成绩保存在本机，普通对局单独存档。</p>',
   resume?[['继续第 '+slot.s.round+' 轮',()=>resumeLocal('challenge'),true],['重新挑战',start]]:[['开始挑战',start,true]],'DAILY VOYAGE　 /　 '+date);
  const select=k=>{selfModel=k;$('castNet').innerHTML=chooser(k,0);bindModels(k,0,select);};
@@ -108,15 +110,16 @@ function resumeLocal(key='game'){
  local=true;config=options({...slot.config,mapSize:slot.s.lots.length,timed:slot.s.timed},nHumans);close();update(slot.s);
 }
 function help(){
- const fresh=!s||s.revision===currentRevision;
+ const fresh=!s||s.revision===currentRevision,modern=!s||s.charter;
  panel('help','金湾商会手册','<p>每人开局 '+money(fresh?opening:1800)+' 金币，净值等于现金、地产和持股市值之和。'+(fresh?'每局随机生成路线、地名与事件格，地价从 600 到 9,000 金币':'本局沿用旧版地图与物价')+'，省会和都会地价最高，县城、郡县和小镇适合低成本起步。</p>'+
- '<h3>三种赛制</h3><p>限时局共 20 分钟，到点打完本轮，剩余席位各有 12 秒。轮次局可选 12、20、32 轮。这两种模式按净值排名，单人有净值目标。吃鸡局不限时，率先达到获胜线或成为最后一名幸存者即可赢，单人需达到目标。多人局只剩一人都会提前结束。</p>'+
+ '<h3>三种赛制</h3><p>限时局共 20 分钟，到点打完本轮，剩余席位各有 12 秒。轮次局可选 12、20、32 轮。'+(modern?'这两种模式按清算后的现金排名，单人有现金目标。股票按收盘价、地产按市值七折、道具按半价自动卖出，剩余抽奖券每张折现 '+ticketResale+'。':'旧局按净值排名，单人有净值目标。')+'吃鸡局不限时，资产保留，率先达到净值获胜线或成为最后一名幸存者即可赢，单人需达到目标。多人局只剩一人都会提前结束。</p>'+
  '<h3>银行与破产</h3><p>租金等强制支出超出现金时，银行自动垫付，欠款显示为负余额。每轮结算时按未还款的 3% 收息，向上取整。后续收入优先抵债。现金余额等于或低于破产线时立即出局。买地、翻修、收购和买股不能透支或触及破产线。</p>'+
  '<h3>路上有风险</h3><div class="hazardGuide">'+['遭窃 · 损失 '+(fresh?'2,200':'220')+' 金币','住院 · 跳过一次行动','监禁 · 跳过两次行动','掉头 · 反向前进至下次掉头',...(fresh?['打劫 · 掉落 1,000～4,800 金币，送往最近的医院住院 1～3 回合。下一位路过且未停在此格的玩家可捡走金币。']:[])].map((l,i)=>'<div>'+incidentIcon(i)+l+'</div>').join('')+'</div>'+
+ (modern?'<h3>道具与监禁</h3><p>掷骰前打开「道具」，可买入一件、使用一件，或按半价逐件卖出。背包最多五件。保镖卡能挡住打劫和送医，保释卡能免除监禁，遇险自动消耗一张。服刑至下次能行动前，停收租金、游客收入、股息和赠券，欠款继续计息。住院不影响收益。</p>':'')+
  '<h3>三个目的地</h3><p>中国江城双桥 64 格，横跨两座江桥。美国自由港湾 56 格，韩国海云港 32 格。地名和建筑随目的地变化。起点和对岸银行交替提供补给，折返同一站不能重复领。点轮数查看前方 12 格或整张路线，点视角按钮锁定玩家或查看全图。支持双指缩放、拖动和滚轮。</p>'+
  '<h3>置业和收租</h3><p>在空地停留可以买入。地产可翻修至三级，同街区多一处租金加 25%，集齐额外加 20%。掷骰前可各使用一次道具、翻修或发起收购，收购需卖家同意。卖给商会可收回市值的 70%。</p>'+
  '<h3>交易所和嘉年华</h3><p>掷骰前可主动买卖一笔，不能在交租时紧急卖股。8 家公司轮流派息，股价受消息和街区开发影响。每回合掷骰前可用免费券抽一次奖。停留工坊可免费翻修，证交所赠股，券亭送两张券。</p>'+
- '<h3>暂停与存档</h3><p>本机可轮流操作，菜单、手册、净值走势和切到后台时暂停。联机操作限时 65 秒，收购答复限时 25 秒，超时由机器人代打，全员离开才会暂停。旧档按原有赛制继续。</p>'+
+ '<h3>暂停与存档</h3><p>本机可轮流操作，菜单、手册、走势面板和切到后台时暂停。联机操作限时 65 秒，收购答复限时 25 秒，超时由机器人代打，全员离开才会暂停。旧档按原有赛制继续。</p>'+
  '<p>空格掷骰或结束回合，S 打开股市，L 打开抽奖，Esc 返回。</p>',[['知道了',close,true]],'HOW TO PLAY');
 }
 function stepper(label,key,v,lo,hi){
@@ -173,7 +176,7 @@ function settings(n){
   '<div class="routeHint"><span>每局随机路线</span><b>本金 30,000</b></div>'+
   '<div class="row"><strong>赛制</strong><div>'+types.map(([v,txt])=>'<button data-opt="mode" data-v="'+v+'" class="'+(v===kind?'picked':'')+'">'+txt+'</button>').join('')+'</div></div>'+
   (kind==='rounds'?tabs('轮数','rounds',[12,20,32],['12 轮','20 轮','32 轮']):'')+
-  '<div class="matchNote">'+(config.survival?(n+config.bots>1?'其他人全部破产或率先达到获胜线即可胜出。':'单人挑战获胜线，破产则挑战失败。'):config.timed?'计时结束打完本轮，按净值排名。仅剩一人提前胜出。':'达到指定轮数按净值排名。仅剩一人提前胜出。')+'</div>'+
+  '<div class="matchNote">'+(config.survival?(n+config.bots>1?'其他人全部破产或率先达到获胜线即可胜出。':'单人挑战获胜线，破产则挑战失败。'):config.timed?'计时结束打完本轮，自动变现后按现金排名。仅剩一人提前胜出。':'达到指定轮数，自动变现后按现金排名。仅剩一人提前胜出。')+'</div>'+
   bounds()+
   stepper('机器人','bots',config.bots,0,6-n)+
   '<div class="row"><small>共 '+(n+config.bots)+' / 6 席'+(n+config.bots===1?'　单人挑战':'')+'</small><div><button id="none">不添加</button><button id="fill">补满 6 席</button></div></div>'+
@@ -324,7 +327,7 @@ function connect(m){
 function minRetry(){return Math.min(3000,700*reconnect);}
 function pause(){
  panel('pause','比赛菜单','<p>'+matchLabel(config)+' · '+difficulty[config.difficulty]+' · '+(local?'本机自动存档。菜单打开时比赛暂停。'+(s.timed?'剩余 '+mmss(timer.left())+'。':''):'联机比赛仍在进行，超时由机器人接管。')+'</p>',
- [['继续比赛',close,true],['玩法',help],['切换全屏',fullscreen],['切换昼夜',lighting],['保存并离开',home],['净值走势',analysisPanel]]);
+ [['继续比赛',close,true],['玩法',help],['切换全屏',fullscreen],['切换昼夜',lighting],['保存并离开',home],[trend(s),analysisPanel]]);
 }
 function lighting(){
  nightMode=nightMode==='auto'?(night?'day':'night'):nightMode==='night'?'day':'auto';
@@ -358,12 +361,17 @@ function warnOnLanding(){
  if(!p||(!h&&!p.out&&!move.pickedUp))return;
  let label=p.out?'破产':h?.[1]||'拾取金币';
  let note=p.out?'余额已触及破产线':riskText(t.kind);
+ if(move.blocked){
+  label=move.blocked==='guard'?'保镖卡生效':'保释卡生效';
+  note=move.blocked==='guard'?'成功阻止打劫 · 无需住院':'免于监禁 · 收益照常';
+  play('card');
+ }
  if(move.loss)note='掉落 '+money(move.loss)+' 金币'+(move.stay?' · 送医休息 '+move.stay+' 回合':' · 触及破产线');
  if(move.pickedUp)note='捡到 '+money(move.pickedUp)+' 金币'+(note?' · '+note:'');
  const el=$('incident');
  el.classList.toggle('ambush',!!move.loss);
- el.classList.toggle('windfall',!!move.pickedUp&&!h&&!p.out);
- el.innerHTML=(h?incidentIcon(h[0]):art(p.out?6:5))+'<span><b>'+esc(p.name)+' · '+label+'</b>'+note+'</span>';
+ el.classList.toggle('windfall',!!move.blocked||!!move.pickedUp&&!h&&!p.out);
+ el.innerHTML=(move.blocked?token(move.blocked==='guard'?4:5):h?incidentIcon(h[0]):art(p.out?6:5))+'<span><b>'+esc(p.name)+' · '+label+'</b>'+note+'</span>';
  show('incident',true);
  clearTimeout(incidentTimer);incidentTimer=setTimeout(()=>show('incident',false),move.loss?3100:2300);
 }
@@ -389,17 +397,25 @@ function loans(p){
 }
 function ledger(){
  const p=s.players[me()];
- panel('bank','银行账单','<div class="list">'+s.players.map((u,i)=>'<div class="line">'+face(i)+esc(u.name)+'<b>'+(u.out?'已破产':debt(u)?'欠款 '+money(debt(u)):'现金 '+money(u.cash))+'</b></div>').join('')+'</div><h3>'+esc(p.name)+'</h3>'+loans(p)+
-  '<p>强制扣费超出现金时自动借款。每轮结算时按剩余欠款收取 3% 利息，向上取整。所有收入自动还贷，下一回合掷骰前可主动卖股。</p><p>现金 ≤ '+money(s.floor)+' 时立即破产。'+(s.survival?'净值达到 '+money(s.ceiling)+' 可获胜。':'')+'</p>',[['返回棋盘',close,true]],'BANK STATEMENT');
+ panel('bank','银行账单','<div class="list">'+rankOrder(s).map((i,j)=>{
+  const u=s.players[i];
+  return '<div class="line">'+face(i)+'<strong>'+(j+1)+'　'+esc(u.name)+'</strong><span class="spacer"></span><b>'+(u.out?'已破产':debt(u)?'欠款 '+money(debt(u)):'现金 '+money(u.cash))+'</b></div>';
+ }).join('')+'</div><h3>'+esc(p.name)+'</h3>'+loans(p)+
+  '<p>强制扣费超出现金时自动借款。每轮结算时按剩余欠款收取 3% 利息，向上取整。所有收入自动还贷，下一回合掷骰前可主动卖股。</p><p>现金 ≤ '+money(s.floor)+' 时立即破产。'+(s.survival?'净值达到 '+money(s.ceiling)+' 可获胜。':'')+'</p>',[[trend(s),analysisPanel],['返回棋盘',close,true]],'BANK STATEMENT');
 }
 function deed(t,l){
  const level=l.owner>=0?l.level:1;
- return '<section class="deed"><div class="deedModel"></div><div><b>'+t.grade+' · 建筑预览</b><p id="levelRent"></p><div>'+[1,2,3].map(k=>'<button data-level="'+k+'" aria-pressed="'+(level===k)+'">'+k+' 级</button>').join('')+'</div></div></section>';
+ return '<section class="deed"><div class="deedModel"></div><div><b id="styleTitle">'+t.grade+' · 建筑预览</b><p id="levelRent"></p><div>'+[1,2,3].map(k=>'<button data-level="'+k+'" aria-pressed="'+(level===k)+'">'+k+' 级</button>').join('')+'</div></div></section>';
 }
 function preview(t,l){
  const stage=document.querySelector('.deedModel');
  const change=k=>{
   displayCase(stage,{tile:t,level:k,seat:l.owner>=0?l.owner:me()});
+  const title=$('styleTitle');
+  title.dataset.level=k;
+  import('./models.js').then(({houseTitle})=>{
+   if(title.isConnected&&+title.dataset.level===k)title.textContent=t.grade+' · '+houseTitle(t,k);
+  }).catch(()=>{});
   $('levelRent').textContent=k+' 级预计租金　'+money(rent(s,t.id,k));
   for(const b of document.querySelectorAll('[data-level]')){
    b.setAttribute('aria-pressed',+b.dataset.level===k);
@@ -443,7 +459,7 @@ function route(full=false){
  for(let j=0;j<(full?tiles.length:12);j++){
   const id=full?j:(pos+dir*(j+1)+tiles.length)%tiles.length,t=tiles[id],lot=s.lots[id];
   const owned=lot.owner>=0,delta=((id-pos)*dir+tiles.length)%tiles.length;
-  const info=t.kind==='land'?(owned?(lot.owner===s.turn?'自有':'租金')+' '+money(rent(s,id)):'售价 '+money(t.price)):
+  const info=t.kind==='land'?(owned?jailed(s,s.players[lot.owner])?'服刑免租':(lot.owner===s.turn?'自有':'租金')+' '+money(rent(s,id)):'售价 '+money(t.price)):
    ({start:'航运收入',bank:'银行红利',fair:'道具与金币',festival:'花车巡游',event:'港湾事件',gift:'随机道具',tax:'缴纳费用',exchange:'获赠股票',expo:'街区奖励',raffle:'抽奖券 ×2',works:'免费翻修'})[t.kind]??riskText(t.kind)??t.desc;
   const who=owned?face(lot.owner):t.kind==='land'?'<i class="landPin" style="--ink:'+t.color+'"></i>':hazards[t.kind]?incidentIcon(hazards[t.kind][0]):art(marks[t.kind]??7);
   const b=btn('<small>'+(delta?'+'+delta:'当前')+'</small>'+who+'<span>'+t.name+'<em>'+info+'</em></span>',()=>town(id,()=>route(full)),!delta?'here':'');
@@ -455,8 +471,8 @@ function town(id,back){
  const t=tilesFor(s)[id],l=s.lots[id];
  const owns=l.owner>=0;
  const can=myTurn()?choices(s).filter(m=>['upgrade','offer','sell'].includes(m.a)&&m.k===id||m.a==='buy'&&id===s.players[s.turn].pos):[];
- panel('tile',t.name,(t.grade?deed(t,l):hazards[t.kind]?'<div class="hazardGuide">'+incidentIcon(hazards[t.kind][0])+'</div>':'')+'<p>'+esc(t.desc)+'</p>'+(t.kind==='robbery'&&s.droppedGold?'<p class="pickGold">当前散落 '+money(s.droppedGold)+' 金币，经过时可拾取。</p>':'')+(t.kind==='land'?'<div class="list"><div class="line">业主<b>'+(!owns?'尚未出售':esc(s.players[l.owner].name)+' · '+l.level+' 级')+'</b></div>'+
-  '<div class="line">市值<b>'+money(owns?value(s,id):t.price)+'</b></div><div class="line">租金<b>'+money(rent(s,id))+'</b></div></div>':''),
+ panel('tile',t.name,(t.grade?deed(t,l):hazards[t.kind]?'<div class="hazardGuide">'+incidentIcon(hazards[t.kind][0])+'</div>':'')+'<p>'+esc(t.desc)+'</p>'+(s.charter&&t.kind==='jail'?'<p>保释卡可自动免除监禁。服刑期间停收租金、股息和游客收入，仍需支付贷款利息。</p>':'')+(s.charter&&t.kind==='robbery'?'<p>随身携带保镖卡即可自动阻止打劫，免于住院。</p>':'')+(t.kind==='robbery'&&s.droppedGold?'<p class="pickGold">当前散落 '+money(s.droppedGold)+' 金币，经过时可拾取。</p>':'')+(t.kind==='land'?'<div class="list"><div class="line">业主<b>'+(!owns?'尚未出售':esc(s.players[l.owner].name)+' · '+l.level+' 级')+'</b></div>'+
+  '<div class="line">市值<b>'+money(owns?value(s,id):t.price)+'</b></div><div class="line">租金<b>'+(jailed(s,s.players[l.owner])?'业主服刑中 · 免租':money(rent(s,id)))+'</b></div></div>':''),
  [...can.map(c=>[esc(c.label)+(c.a==='buy'?'':' · '+esc(c.desc.match(/\d+(?=\D*$)/)?.[0]||'')),()=>confirmAction(c),c.a!=='sell']),...(typeof back==='function'?[['查看路线',back]]:[]),['返回棋盘',close]],'BAY GUIDE　 /　 '+String(id+1).padStart(2,'0'));
  if(t.grade)preview(t,l);
 }
@@ -469,20 +485,14 @@ function showList(title,rows,empty,id='inspect',head='',actions=[]){
 }
 function portfolio(i,manage=false){
  const p=s.players[i],list=choicesFor(i),tiles=tilesFor(s);
- const rows=s.lots.flatMap((l,id)=>l.owner===i?[[tiles[id].name+' · '+l.level+' 级','租金 '+rent(s,id)+'　'+(list.some(m=>m.a==='upgrade'&&m.k===id)?'可翻修':'净值 '+value(s,id))+'　›',()=>town(id)]]:[]);
- showList(esc(p.name)+'的地产',rows,'掷骰后落在未出售的地产上即可购买。',manage?'asset':'inspect','<p>现金 '+money(p.cash)+'　净值 '+money(worth(s,i))+'　共 '+rows.length+' 处</p><p>持股市值 '+money(stockValue(s,i))+'　累计股息 '+money(p.dividends)+'　已实现盈亏 '+money(p.realized)+'</p>'+(s.edition===3?loans(p):'')+(p.restarts?'<p>重整 '+p.restarts+' 次　净值扣除 '+money(p.penalty)+'</p>':'')+(manage?'<p>点击地名查看租金、翻修或出售。每回合掷骰前可翻修一次。</p>':''));
+ const rows=s.lots.flatMap((l,id)=>l.owner===i?[[tiles[id].name+' · '+l.level+' 级',(jailed(s,p)?'服刑免租':'租金 '+rent(s,id))+'　'+(list.some(m=>m.a==='upgrade'&&m.k===id)?'可翻修':'净值 '+value(s,id))+'　›',()=>town(id)]]:[]);
+ showList(esc(p.name)+'的地产',rows,'掷骰后落在未出售的地产上即可购买。',manage?'asset':'inspect','<p>现金 '+money(p.cash)+'　净值 '+money(worth(s,i))+'　共 '+rows.length+' 处</p><p>持股市值 '+money(stockValue(s,i))+'　累计股息 '+money(p.dividends)+'　已实现盈亏 '+money(p.realized)+'</p>'+(jailed(s,p)?'<p>服刑期间暂停收租、股息和游客收入，欠款照常计息。</p>':'')+(s.edition===3?loans(p):'')+(p.restarts?'<p>重整 '+p.restarts+' 次　净值扣除 '+money(p.penalty)+'</p>':'')+(manage?'<p>点击地名查看租金、翻修或出售。每回合掷骰前可翻修一次。</p>':''));
 }
 function choicesFor(i){return myTurn()&&actor(s)===i?choices(s):[];}
 function subMenu(a){
- const i=me(),p=s.players[i],list=choicesFor(i).filter(c=>c.a===a);
- if(a==='item'){
-  const effects=[p.compass?'引航灯已点亮':'',p.coupon?'下次翻修半价':'',p.shield?'防潮堤保护中':''].filter(Boolean);
-  const rows=Array.from(new Set(p.items)).map(k=>{
-   const c=list.find(m=>m.k===k);
-   return [items[k].name+' ×'+p.items.filter(j=>j===k).length,itemDetails(s,k)+(c?'　使用 ›':''),()=>c?confirmAction(c):toast('仅在自己的回合掷骰前使用，每回合限一件')];
-  });
-  showList('随身道具',rows,'市集和宝箱里可能藏着新道具。','bag','<p>'+(effects.join('　·　')||'每回合掷骰前可以使用一件道具。')+'</p>');return;
- }
+ const i=me();
+ if(a==='item')return inventory(s,i,choicesFor(i),panel,confirmAction);
+ const list=choicesFor(i).filter(c=>c.a===a);
  showList(a==='sell'?'变卖地产':'收购地产',list.map(c=>[c.label,c.desc+'　›',()=>confirmAction(c)]),
  '掷骰前可向其他人收购一处买得起的地产。当前没有可发出的报价。','deals',a==='sell'?'<p>出售后将收回地产净值的 70%。</p>':'<p>商会按市值和街区持有量定价。卖家可以选择是否接受。</p>');
 }
@@ -495,7 +505,7 @@ function confirmAction(c){
 }
 function news(){
  const history=s.log.slice().reverse().map(m=>'<div class="line log">'+esc(m)+'</div>').join('');
- panel('log','商会动态','<div class="list">'+history+'</div>',[['净值走势',analysisPanel],...(local?[]:[['房间消息',radio]])]);
+ panel('log','商会动态','<div class="list">'+history+'</div>',[[trend(s),analysisPanel],...(local?[]:[['房间消息',radio]])]);
 }
 function radio(){
  if(!room)return;
@@ -509,7 +519,7 @@ function graph(state){
  const step=coins(state,500);
  const axis=n=>Math.abs(n)>=100000?Number((n/10000).toFixed(1))+'万':n;
  let data=state.history?.slice()||[state.players.map(()=>initial)];
- if(state.phase!=='over')data.push(state.players.map((_,i)=>worth(state,i)));
+ if(state.phase!=='over')data.push(state.players.map((_,i)=>score(state,i)));
  if(data.length>340)data=Array.from({length:340},(_,i)=>data[Math.round(i*(data.length-1)/339)]);
  const limit=Math.max(...data.flat(),initial+step),base=Math.floor(Math.min(...data.flat(),initial-step)/step)*step;
  const top=Math.ceil(limit/step)*step;
@@ -518,20 +528,24 @@ function graph(state){
   const pts=data.map((r,k)=>point(r[i],k)),[x,y]=pts.at(-1);
   return '<polyline points="'+pts.map(q=>q.join(',')).join(' ')+'" stroke="'+colors[i]+'" stroke-width="3.4" stroke-linejoin="round" fill="none"/><circle cx="'+x+'" cy="'+y+'" r="4.4" fill="'+colors[i]+'" stroke="#fff"/>';
  }).join('');
- return '<svg class="graph" viewBox="0 0 395 145" role="img" aria-label="从开局到当前的净值变化"><path d="M43 16H385M43 65H385M43 115H385" stroke="#8cbfcc66" stroke-dasharray="5 5"/><g fill="#d5e7ee" font-size="11"><text x="0" y="20">'+axis(top)+'</text><text y="119">'+axis(base)+'</text><text x="42" y="138">开局</text><text x="380" y="138" text-anchor="end">第 '+state.round+' 轮</text></g>'+lines+'</svg>';
+ return '<svg class="graph" viewBox="0 0 395 145" role="img" aria-label="从开局到当前的'+trend(state)+'"><path d="M43 16H385M43 65H385M43 115H385" stroke="#8cbfcc66" stroke-dasharray="5 5"/><g fill="#d5e7ee" font-size="11"><text x="0" y="20">'+axis(top)+'</text><text y="119">'+axis(base)+'</text><text x="42" y="138">开局</text><text x="380" y="138" text-anchor="end">第 '+state.round+' 轮</text></g>'+lines+'</svg>';
 }
 function ranks(){
- const order=s.players.map((_,i)=>i).sort((a,b)=>worth(s,b)-worth(s,a));
+ const order=rankOrder(s);
  return '<div class="list standings">'+(s.phase==='over'?s.ranking:order).map((i,j)=>{
   const p=s.players[i],stock=stockValue(s,i),net=worth(s,i);
+  const bill=s.liquidation?.[i];
   const profit=p.realized+stock-p.stocks.reduce((sum,h)=>sum+h.cost,0);
-  return '<details '+(s.players.length===1?'open':'')+'><summary class="line">'+face(i)+'<strong>'+(j+1)+'　'+esc(p.name)+'</strong><span class="spacer"></span><b>'+(p.out?'破产':money(net))+'</b></summary>'+
-   '<div class="breakdown"><span>现金 '+money(p.cash)+'</span><span>地产 '+money(net-p.cash-stock+(p.penalty||0))+'</span><span>股票 '+money(stock)+'</span>'+
+  return '<details '+(s.players.length===1||bill&&j===0?'open':'')+'><summary class="line">'+face(i)+'<strong>'+(j+1)+'　'+esc(p.name)+'</strong><span class="spacer"></span><b>'+(p.out?'破产':money(score(s,i)))+'</b></summary>'+
+   '<div class="breakdown">'+(bill&&!p.out?'<div class="receipt">'+
+    [['原有现金',bill.cash],['股票',bill.stock],['地产',bill.land],['道具',bill.goods],['抽奖券',bill.tickets],['最终现金',bill.total]].map(([title,n])=>
+    '<div>'+title+'<b>'+money(n)+'</b></div>').join('')+'</div>':
+    '<span>现金 '+money(p.cash)+'</span><span>地产 '+money(net-p.cash-stock+(p.penalty||0))+'</span><span>股票 '+money(stock)+'</span>')+
    (p.interestPaid?'<span>累计利息 '+money(p.interestPaid)+'</span>':'')+(p.restarts?'<span>重整 '+p.restarts+' 次　净值 −'+money(p.penalty)+'</span>':'')+'<span>股市总盈亏 <b class="'+(profit<0?'down':'up')+'">'+(profit>0?'+':'')+money(profit)+'</b>　含股息 '+money(p.dividends)+'</span></div></details>';
  }).join('')+'</div>';
 }
 function analysisPanel(){
- panel('stats','净值走势',graph(s)+ranks(),[['返回棋盘',close,true]],'MARKET REPORT');
+ panel('stats',trend(s),graph(s)+(s.charter?'<p>现金排行 · '+(s.survival?'吃鸡获胜线按净值判断':'终局时卖出资产，按变现后的现金排名')+'</p>':'')+ranks(),[['返回棋盘',close,true]],'MARKET REPORT');
 }
 function final(){
  const won=s.winner>=0&&(local?!s.players[s.winner].bot:s.winner===room.seat);
@@ -539,10 +553,12 @@ function final(){
  const replay=local?()=>{const day=s.daily;home();if(day)daily();else setup();}:()=>send({type:'again'});
  let summary=s.survival?'<p class="dailyBest">吃鸡模式　·　'+s.round+' 轮　·　获胜线 '+money(s.ceiling)+'</p>':s.timed?'<p class="dailyBest">20 分钟商战　·　完成 '+s.round+' 轮　·　'+s.lots.length+' 格</p>':'';
  if(s.daily){
-  const key=dailyKey(s.daily,s),best=Math.max(read(key,0),worth(s,0));
-  write(key,best);summary='<p class="dailyBest">'+s.daily+'　个人最佳　'+money(best)+'</p>'+medals(worth(s,0),s);
+  const key=dailyKey(s.daily,s),best=Math.max(read(key,0),score(s,0));
+  write(key,best);summary='<p class="dailyBest">'+s.daily+'　个人最佳　'+money(best)+'</p>'+medals(score(s,0),s);
  }
- panel('final',esc(s.title),'<p>'+esc(s.message)+'</p>'+summary+graph(s)+ranks(),
+ if(s.liquidation)summary+='<p class="settled">已自动变现　·　股票按收盘价，地产七折，道具半价，余券每张 '+ticketResale+'。点开名字查看账单。</p>';
+ const report=s.charter?'<h3 class="cashTitle">现金排行</h3>'+ranks()+'<h3 class="cashTitle">现金走势</h3>'+graph(s):graph(s)+ranks();
+ panel('final',esc(s.title),'<p>'+esc(s.message)+'</p>'+summary+report,
   [['回到标题',home],...(local||room.host===room.seat?[['再来一局',replay,true]]:[])],'FINAL STANDINGS');
  if(won&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   const sparks=document.createElement('div');sparks.className='celebrate';
@@ -647,7 +663,7 @@ function fallBack(){
   for(let j=0;j<(all?n:9);j++){
    const id=all?j:(focus.pos+(j-1)*(focus.direction||1)+n)%n,t=tiles[id],lot=snapshot.lots[id];
    const tokens=snapshot.players.flatMap((p,k)=>p.pos===id&&!p.out?[face(k)]:[]).join('');
-   const value=lot.owner>=0?'⌂ '+lot.level+' 级 · 租 '+rent(snapshot,id):t.price?'售价 '+t.price:t.kind==='robbery'&&snapshot.droppedGold?'可捡 '+money(snapshot.droppedGold):'';
+   const value=lot.owner>=0?'⌂ '+lot.level+' 级 · '+(jailed(snapshot,snapshot.players[lot.owner])?'免租':'租 '+rent(snapshot,id)):t.price?'售价 '+t.price:t.kind==='robbery'&&snapshot.droppedGold?'可捡 '+money(snapshot.droppedGold):'';
    const h=hazards[t.kind],pic=h?incidentIcon(h[0]):'';
    const b=btn('<small>'+(id===focus.pos?'当前位置':all?'第 '+(id+1)+' 格':j===0?'后方':'前方 '+(j-1))+'</small><b>'+t.name+'</b><span>'+value+'</span><span>'+tokens+'</span>'+pic,()=>town(id));
    b.style.setProperty('--lot',lot.owner>=0?colors[lot.owner]:t.color);
@@ -689,7 +705,7 @@ function update(next,action,delay){
  displayTime();
  rolling=action?.a==='roll';
  board?.set(s,action,config.speed,night);
- const actionSound={invest:'tradeBuy',divest:'tradeSell',item:'card',offer:'trade',accept:'trade',reject:'click',buy:'buy',upgrade:'build',sell:'rent',bankrupt:'lose'};
+ const actionSound={invest:'tradeBuy',divest:'tradeSell',item:'card',buyItem:'tradeBuy',sellItem:'tradeSell',offer:'trade',accept:'trade',reject:'click',buy:'buy',upgrade:'build',sell:'rent',bankrupt:'lose'};
  if(actionSound[action?.a])play(actionSound[action.a]);
  if(old&&old.market.round!==s.market.round&&s.phase!=='over')play('news');
  arcade.refresh(s,action);
@@ -722,11 +738,12 @@ function render(snapshot=s){
  paintClock();
  $('speed').textContent=config.speed+'×';show('room',!local);
  if(!local)$('room').innerHTML=icon('chat')+room.code;
+ $('rank').title='查看'+trend(s);
  const area=$('players');area.replaceChildren();
  snapshot.players.forEach((u,j)=>{
   const role=u.out?'已破产':u.bot?'机器人':local?'玩家 '+(j+1):j===room.seat?'我':room.online[j]?'在线':'离线托管';
   const b=btn(face(j)+'<span class="meta"><b>'+esc(u.name)+'</b><small>'+role+'　·　'+snapshot.lots.filter(l=>l.owner===j).length+' 处</small></span>'+
-   (u.skip||u.out?'<em class="status">'+(u.out?'破产':u.status+' '+u.skip)+'</em>':'')+'<span class="values"><b class="'+(u.cash<0?'negative':'')+'">'+money(u.cash)+'</b><small>'+money(worth(snapshot,j))+'</small></span>',()=>portfolio(j,j===me()),(i===j?'active ':'')+(u.out?'out':''),'player-'+j);
+   (u.skip||u.out||jailed(snapshot,u)?'<em class="status">'+(u.out?'破产':u.skip?u.status+' '+u.skip:'服刑中')+'</em>':'')+'<span class="values"><b class="'+(u.cash<0?'negative':'')+'">'+money(u.cash)+'</b><small>'+money(worth(snapshot,j))+'</small></span>',()=>portfolio(j,j===me()),(i===j?'active ':'')+(u.out?'out':''),'player-'+j);
   area.append(b);
  });
  if(i>=0&&area.scrollWidth>area.clientWidth)area.scrollLeft=Math.max(0,$('player-'+i).offsetLeft-area.offsetLeft-8);
@@ -741,11 +758,14 @@ function render(snapshot=s){
   const best=Math.max(0,...snapshot.players.map((u,j)=>u.out?0:worth(snapshot,j)));
   $('solo').innerHTML='领先净值　'+money(best)+' / '+money(s.ceiling)+'<meter min="0" max="'+s.ceiling+'" value="'+best+'"></meter>';
  }
- if(s.goal)$('solo').innerHTML='单人目标　'+money(worth(snapshot,0))+' / '+money(s.goal)+'<meter min="0" max="'+s.goal+'" value="'+worth(snapshot,0)+'"></meter>';
+ if(s.goal){
+  const cash=s.charter&&!s.survival,amount=cash?snapshot.players[0].cash:worth(snapshot,0);
+  $('solo').innerHTML=(cash?'现金目标':'净值目标')+'　'+money(amount)+' / '+money(s.goal)+'<meter min="0" max="'+s.goal+'" value="'+Math.max(0,amount)+'"></meter>';
+ }
  const graphVisible=s.players.length<4&&innerHeight>710&&innerWidth>850;
  show('portfolioGraph',graphVisible);
  if(graphVisible){
-  $('portfolioGraph').innerHTML='<div class="chartLine">净值走势<b>查看详情 ↗</b></div>'+graph(snapshot);
+  $('portfolioGraph').innerHTML='<div class="chartLine">'+trend(s)+'<b>查看详情 ↗</b></div>'+graph(snapshot);
   $('portfolioGraph').onclick=analysisPanel;
  }
  $('feed').innerHTML=snapshot.log.slice(-3).map(m=>'<div>'+esc(m)+'</div>').join('');
@@ -755,7 +775,7 @@ function render(snapshot=s){
  t.innerHTML='<h3>'+face(i)+esc(p.name)+(p.direction<0?' ↶ 逆行':'')+' · '+esc(actTitle)+'<span id="time"></span></h3><p></p><div class="act"></div>';
  let msg=rolling?'两枚骰子决定这次的航程。':s.message;
  if(s.phase==='roll'&&!rolling){
-  msg=p.compass?'引航灯已开启，本次前进 6 格。':s.used.item||s.used.upgrade||s.used.offer||s.used.stock||s.used.spin?s.log.at(-1):
+  msg=p.compass?'引航灯已开启，本次前进 6 格。':s.used.item||s.used.shop||s.used.resale||s.used.upgrade||s.used.offer||s.used.stock||s.used.spin?s.log.at(-1):
   p.bot?'机器人正在规划本轮投资。':mine&&p.tickets?'有 '+p.tickets+' 张抽奖券。掷骰前可以抽奖和买卖股票。':s.goal?'每轮结束按地产等级获得游客收入。':'掷骰前可以使用道具、翻修或收购地产。';
  }
  t.querySelector('p').textContent=msg;
@@ -770,7 +790,7 @@ function render(snapshot=s){
     if(list.some(c=>c.a==='divest'))dest.append(btn('卖股还债',()=>arcade.market(),'gold','do-liquidate'));
     if(list.some(c=>c.a==='sell'))dest.append(btn('变卖地产',()=>subMenu('sell'),dest.childElementCount?'':'gold','do-sell'));
    }else for(const c of list){
-    if(['offer','upgrade','sell','item','invest','divest','spin'].includes(c.a))continue;
+    if(['offer','upgrade','sell','item','sellItem','buyItem','invest','divest','spin'].includes(c.a))continue;
     const label=c.a==='roll'?art(15)+c.label:c.a==='buy'?'买入　'+money(tiles[p.pos].price):c.label;
     dest.append(btn(label,()=>act(c),['reject','skip'].includes(c.a)?'':'gold','do-'+c.a));
    }

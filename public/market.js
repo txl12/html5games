@@ -1,5 +1,6 @@
 // The exchange and carnival use the match RNG provided by rules.js.
 // None of these systems use wall-clock time or independent random sources.
+import {jailed} from './economy.js';
 export const companies=[
   {id:0,code:'SAIL',name:'蓝帆航运',color:'#377ecd',base:56,payout:1,groups:['渔人湾','蓝帆港'],
    desc:'经营渔船和货轮，港口扩建能带动运量。',volatility:6,yieldBase:2},
@@ -235,10 +236,10 @@ export function closeMarket(s,tiles,random,log){
   const div=m.quotes[payer.id].dividend;
   const focus=listed[spotlight];
   m.headline=focus.name+' · '+headline;
-  m.detail='消息影响 '+signed(shock)+'% · '+payer.name+'每股派息 '+div+(festival?' · 全员获赠 1 张抽奖券':'');
+  m.detail='消息影响 '+signed(shock)+'% · '+payer.name+'每股派息 '+div+(festival?' · '+(s.players.some(p=>jailed(s,p))?'未服刑者':'全员')+'获赠 1 张抽奖券':'');
   log(s,'收盘 · '+m.headline+' · '+m.detail);
   for(const p of s.players){
-    if(p.out)continue;
+    if(p.out||jailed(s,p))continue;
     if(festival)p.tickets++;
     const income=div*p.stocks[payer.id].qty;
     if(income){

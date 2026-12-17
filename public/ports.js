@@ -1,5 +1,5 @@
 import * as T from './three.js';
-export {liberty,ballpark,spire,hanok,tower as observationTower};
+export {liberty,ballpark,spire,hanok,tower as observationTower,america,korea};
 import {Model,bank,hotel,lamp,umbrella,bakeCity,grain,cityFinish,waterfront,cruise,cruiser} from './city.js';
 import {glows} from './river.js';
 
@@ -129,13 +129,14 @@ function taxi(scene,mat,k){
   model.position.set(((t*speed+k*4.5)%18.9-9.45)*(k?-1:1),.636,k?-2.281:-1.659);
  };
 }
-function america(b,scene,mat){
+function america(b,scene,mat,harbor=false){
  const coast=[[-10.35,-10.35],[10.35,-10.35],[10.35,-1.114],[5.611,-1.011],[5.36,-.342],[-1.975,-.3],[-3.081,.515],[-3.706,4.934],[-8.685,5.602],[-10.35,4.584]];
  const cape=disc(7.586,7.167,2.266);
  bank(b,coast,.539,0xb2a092);bank(b,cape,.462,0x81b343);
  for(let j=0;j<10;j++){
   const x=-8.947+1.995*j,z=-8.068+.147*sin(j*2.61);
-  hotel(b,x,.56,z,1.713,.997+.124*(j%2),1.521,0,j%2?0xc86b41:0xeac6a3,j%3?0:0x983625);
+  const roof=harbor?[0x924533,0x475675,0x6b3942,0xb15738][j%4]:j%3?0:0x983625;
+  hotel(b,x,.56,z,1.713,.997+.124*(j%2),1.521,0,j%2?0xc86b41:0xeac6a3,roof);
  }
  const rows=[[ -8.694,-5.8,2.11,8,0x993822],[-6.139,-5.431,2.27,12,0x2f7494],[-3.652,-5.632,1.971,11,0xfcdbc3],
   [-1.23,-5.455,2.118,15,0xd5a473,true],[1.277,-5.96,2.284,9,0x2087a6],[3.833,-5.22,2.229,12,0x928576,true],
