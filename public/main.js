@@ -247,15 +247,16 @@ function newNet(join=false,code=''){
  const submit=()=>{
   const name=$('nickname').value.trim();write('nick',name);write('self',selfModel);
   if(join){
-   const id=$('pin').value.trim().toUpperCase();if(!/^[A-Z2-9]{5}$/.test(id))return toast('请输入 5 位房间码');
+   const id=$('pin').value.trim();if(!/^[0-9]{4}$/.test(id))return toast('请输入四位数字房间码');
    connect({type:'join',code:id,name,model:selfModel,token:read('key-'+id,null)});
   }else connect({type:'create',config:{...config,bots:0},name,model:selfModel});
  };
  panel('net',join?'加入房间':'创建房间','<div id="castNet">'+chooser(selfModel,0)+'</div><p>你的商会昵称</p><div class="nameRow"><input id="nickname" maxlength="8" placeholder="留空使用默认昵称" value="'+esc(read('nick',''))+'"></div>'+
- (join?'<p>房间码</p><div class="nameRow"><input maxlength="5" id="pin" autocapitalize="characters" placeholder="输入五位房间码" value="'+esc(code)+'"></div><p>若角色已被选择，将分配空闲角色，可在房间更换。</p>':'<p>开局前可以设置地图、赛制、破产线和机器人。最多 6 人。</p>'),
+ (join?'<p>房间码</p><div class="nameRow"><input maxlength="4" id="pin" inputmode="numeric" pattern="[0-9]{4}" placeholder="输入四位数字房间码" value="'+esc(code)+'"></div><p>若角色已被选择，将分配空闲角色，可在房间更换。</p>':'<p>开局前可以设置地图、赛制、破产线和机器人。最多 6 人。</p>'),
  [[join?'加入房间':'创建房间',submit,true],...(join&&!code&&read('session',null)?[['重连上次的房间',()=>connect({type:'resume',...read('session',null)})]]:[])],'ONLINE TABLE');
  const select=k=>{selfModel=k;$('castNet').innerHTML=chooser(k,0);bindModels(k,0,select);};
  bindModels(selfModel,0,select);
+ if(join)$('pin').oninput=e=>{e.target.value=e.target.value.replace(/[^0-9]/g,'');};
  if(!matchMedia('(pointer: coarse)').matches)$(join?'pin':'nickname').focus();
  $('panel').onkeydown=e=>{if(mode==='net'&&e.key==='Enter'&&!e.isComposing)submit();};
 }
@@ -881,4 +882,4 @@ setInterval(()=>{
 },300);
 setupHome();
 const pin=new URLSearchParams(location.search).get('room');
-if(pin)newNet(true,pin.slice(0,5).toUpperCase());
+if(pin)newNet(true,/^[0-9]{4}$/.test(pin)?pin:'');

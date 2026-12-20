@@ -36,9 +36,7 @@ async function serve(req,res,base){
  }catch{res.writeHead(404).end();}
 }
 
-const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const key=()=>randomBytes(24).toString('base64url');
-const code=()=>Array.from({length:5},()=>alphabet[randomInt(alphabet.length)]).join('');
 // Monotonic deadlines live only in memory. SQLite stores intervals, so a
 // clock adjustment or an empty room cannot spend any of the next session.
 const now=()=>Math.floor(performance.now());
@@ -55,17 +53,31 @@ function disk(folder){
  const del=db.prepare('DELETE FROM matches WHERE at<?');
  const up=db.prepare('INSERT OR REPLACE INTO matches VALUES(?,?,?)'),get=db.prepare('SELECT body FROM matches WHERE code=?');
  const cutoff=()=>Date.now()-7*86400000;
+ const exists=db.prepare('SELECT 1 FROM matches WHERE code=?');
+ const alias=db.prepare("SELECT code FROM matches WHERE json_extract(body,'$.legacy')=?");
+ const rename=db.prepare("UPDATE matches SET code=?, body=json_set(body,'$.code',?,'$.legacy',?) WHERE code=?");
  del.run(cutoff());
  return {save(r){
    const closingLeft=r.finalUntil==null?undefined:Math.max(0,r.finalUntil-now());
-   up.run(r.code,Date.now(),JSON.stringify({code:r.code,names:r.names,models:r.models,keys:r.keys,config:r.config,state:r.state,rev:r.rev,closingLeft}));
+   up.run(r.code,Date.now(),JSON.stringify({code:r.code,legacy:r.legacy,names:r.names,models:r.models,keys:r.keys,config:r.config,state:r.state,rev:r.rev,closingLeft}));
   },
+  has(c){return !!exists.get(c);},
+  current(old){return alias.get(old)?.code??old;},
+  migrate(old,c){rename.run(c,c,old,old);},
   load(c){const row=get.get(c);return row?JSON.parse(row.body):null;},tidy(){del.run(cutoff());},close(){db.close();}};
 }
 export function mount(server,base='/',folder=process.env.BAY_DATA_DIR||process.env.STATE_DIRECTORY||join(process.cwd(),'bay-data')){
  const rooms=new Map(),wss=new WebSocketServer({noServer:true,maxPayload:1024,perMessageDeflate:false});
  let db,closed=false;
  const data=()=>db??=disk(folder);
+ // Saved matches reserve their code even while everyone is offline.
+ function allocate(){
+  const start=randomInt(10000);
+  for(let offset=0;offset<10000;offset++){
+   const code=String((start+offset)%10000).padStart(4,'0');
+   if(!rooms.has(code)&&!data().has(code))return code;
+  }
+ }
  server.on('request',(req,res)=>serve(req,res,base));
  server.on('upgrade',(req,socket,head)=>{
   if(!req.url.startsWith(base))return;
@@ -175,16 +187,24 @@ export function mount(server,base='/',folder=process.env.BAY_DATA_DIR||process.e
    if(!r){
     try{
      if(m.type==='create'){
-      let id;do{id=code();}while(rooms.has(id)||data().load(id));
+      const id=allocate();if(!id)return fail('房间已满，请稍后再试');
       r={code:id,names:[],models:[],keys:[],peers:[],config:options(m.config),state:null,rev:0,ready:0,until:0};
-     }else if(['join','resume'].includes(m.type)&&typeof m.code==='string'&&/^[A-Za-z2-9]{5}$/.test(m.code)){
-      const id=m.code.toUpperCase();
+     }else if(['join','resume'].includes(m.type)&&typeof m.code==='string'){
+      // Old private resume tickets still work, but never accept a legacy invitation.
+      const legacy=m.type==='resume'&&typeof m.token==='string'&&/^[A-Z2-9]{5}$/.test(m.code);
+      if(!legacy&&!/^[0-9]{4}$/.test(m.code))return fail('请输入四位数字房间码');
+      const id=legacy?data().current(m.code):m.code;
       r=rooms.get(id);
       if(!r&&typeof m.token==='string'){
        r=data().load(id);
        if(r)Object.assign(r,{state:hydrate(r.state),models:r.models??r.names.map((_,i)=>r.state?.players[i]?.model??i),peers:r.names.map(()=>null),ready:0,until:0});
       }
       if(!r)return fail('找不到房间，请检查房间码或重新开局');
+      if(legacy&&id===m.code){
+       if(!r.keys.includes(m.token))return fail('本机没有这个席位，请重新加入');
+       const fresh=allocate();if(!fresh)return fail('房间已满，请稍后再试');
+       data().migrate(id,fresh);r.legacy=id;r.code=fresh;
+      }
      }else return fail('请检查房间码');
      let i=r.keys.indexOf(m.token);
      if(i<0){
