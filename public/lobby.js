@@ -104,9 +104,10 @@ export function lobby({title,roles,localLabel,subtitle,english,guide,render,loca
     else{paused=value;value?pausePage():close();}
   }
   function join(prefill=''){
-    panel('join','加入双人房间','<input id="code" autocomplete="off" autocapitalize="characters" placeholder="五位房间码" maxlength="5">',[
-      ['加入房间',()=>{const s=$('code').value.trim().toUpperCase();if(s.length!==5)return toast('请输入五位房间码');connect(s);}],
+    panel('join','加入双人房间','<input id="code" autocomplete="off" inputmode="numeric" pattern="[0-9]{4}" placeholder="四位数字房间码" maxlength="4">',[
+      ['加入房间',()=>{const s=$('code').value.trim();if(!/^[0-9]{4}$/.test(s))return toast('请输入四位数字房间码');connect(s);}],
       ['返回',leave]]);
+    $('code').oninput=e=>{e.target.value=e.target.value.replace(/[^0-9]/g,'');};
     $('code').value=prefill;$('code').focus();
     $('code').onkeydown=e=>{if(e.key==='Enter')$('panel').querySelector('button').click();};
   }
@@ -186,7 +187,7 @@ export function lobby({title,roles,localLabel,subtitle,english,guide,render,loca
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing&&!paused&&!won)pause(true);});
   const invitation=new URLSearchParams(location.search).get('room');
-  if(invitation)join(invitation.toUpperCase().slice(0,5));
+  if(invitation)join(/^[0-9]{4}$/.test(invitation)?invitation:'');
   return {toast,tone,finish,action:v=>send('action',v),get seat(){return seat;},get local(){return mode==='local';},
     get playing(){return playing;},get active(){return playing&&!paused&&!won&&!page;},get won(){return won;}};
 }
