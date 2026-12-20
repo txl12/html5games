@@ -10,7 +10,7 @@
     npm test
     npm start
 
-在浏览器访问 http://localhost:8788/。可用 HOST 和 PORT 环境变量更改监听地址及端口。双人联机时第一位创建房间，第二位用邀请链接或房间码进入。若通过公网反向代理，请将 /ws 的 WebSocket Upgrade 请求一起转发。
+在浏览器访问 http://localhost:8788/。可用 HOST 和 PORT 环境变量更改监听地址及端口。双人联机时第一位创建房间，第二位用邀请链接或四位数字房间码进入。若通过公网反向代理，请将 /ws 的 WebSocket Upgrade 请求一起转发。
 
 ## 玩法
 
