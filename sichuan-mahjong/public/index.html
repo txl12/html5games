@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#083937">
+  <title>四川麻将 · 血战到底</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="./brush.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./table.css">
+</head>
+<body>
+  <div id="art"></div>
+  <main id="app">
+    <section id="home" class="home" aria-label="四川麻将">
+      <div class="stage">
+        <div class="breeze" aria-hidden="true"></div>
+        <div class="mascot" aria-hidden="true">
+          <img src="panda.svg" alt="" draggable="false">
+          <div id="hero-tiles"></div>
+          <div class="paw left"></div><div class="paw right"></div>
+        </div>
+        <div class="desk" aria-hidden="true"></div>
+        <div class="tea" aria-hidden="true"><i></i><i></i><img src="tea.svg" alt=""></div>
+        <div class="intro">
+          <h1 class="brush">四川麻将<span>蓉<br>城</span></h1>
+          <div class="subtitle"><b></b>血战到底<b></b></div>
+          <div class="play-buttons">
+            <button class="gold start" data-do="solo"><span data-icon="play"></span><span id="solo-label">单人开局</span></button>
+            <div class="duo">
+              <button class="emerald" data-do="create"><span data-icon="group"></span>创建房间</button>
+              <button class="emerald" data-do="join"><span data-icon="join"></span>加入房间</button>
+            </div>
+            <div id="returning" hidden></div>
+          </div>
+        </div>
+        <div class="bottom-links">
+          <button data-do="options"><span data-icon="settings"></span><span id="preset"></span></button>
+        </div>
+      </div>
+      <div class="topbar">
+        <a class="glass" href="/" id="portal"><span data-icon="back"></span>游戏大厅</a>
+        <div class="bar-right">
+          <button class="glass" data-do="rules"><span data-icon="rules"></span>玩法</button>
+          <button class="glass toggle-sound" data-do="sound" aria-label="开关音效"></button>
+        </div>
+      </div>
+    </section>
+    <section id="table" class="table" aria-label="麻将牌桌" hidden></section>
+  </main>
+  <dialog id="modal" aria-labelledby="modal-title"></dialog>
+  <div id="toast" role="status" hidden></div>
+  <noscript>请开启 JavaScript 后进入牌桌。</noscript>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "sichuan-mahjong",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {"node": ">=22.13"},
+  "scripts": {"start": "node server.js", "test": "node --test"},
+  "dependencies": {"ws": "8.23.2"}
+}
