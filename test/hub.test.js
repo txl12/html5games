@@ -17,19 +17,24 @@ test('all eight covers, game entrypoints, invitation redirects and room connecti
     const cover=await get(id+'.jpg');
     assert.equal(cover.status,200);
     assert.ok((await cover.arrayBuffer()).byteLength>8192);
-    const jump=await get(id+'?room=ABCDE',{redirect:'manual'});
-    assert.equal(jump.headers.get('location'),'/'+id+'/?room=ABCDE');
+    const jump=await get(id+'?room=0123',{redirect:'manual'});
+    assert.equal(jump.headers.get('location'),'/'+id+'/?room=0123');
     assert.equal((await get(id+'/')).status,200);
     assert.equal((await get(id+'/main.js')).status,200);
     assert.equal((await get(id+'/server.js')).status,404);
     const ws=new WebSocket('ws://'+host+'/'+id+'/ws',{origin:'http://'+host});
     await once(ws,'open');
     try{
+      for(const code of ['A123','123','01234',1234]){
+        ws.send(JSON.stringify({type:'join',code}));
+        const [reply]=await once(ws,'message');
+        assert.equal(JSON.parse(reply).type,'error',id+' rejects '+JSON.stringify(code));
+      }
       ws.send(JSON.stringify({type:'create'}));
       const [data]=await once(ws,'message');
       const msg=JSON.parse(data);
       assert.equal(msg.type,'room');
-      assert.match(msg.code,/^[A-Z2-9]{5}$/);
+      assert.match(msg.code,/^[0-9]{4}$/);
     }finally{ws.terminate();await once(ws,'close');}
   }
 });

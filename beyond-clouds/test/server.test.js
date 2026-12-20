@@ -79,7 +79,7 @@ test('two players, seat reservation, rejoin and restore after reopening SQLite',
   a.send('create');
   const first=await a.next('room');
   const {code}=first;
-  assert.match(code,/^[A-Z2-9]{5}$/);
+  assert.match(code,/^[0-9]{4}$/);
   assert.equal(first.seat,0);
   assert.deepEqual(first.state.online,[true,false]);
   b.send('join',{code:code.toLowerCase()});

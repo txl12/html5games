@@ -54,7 +54,7 @@ test('two seats, shared pause, sanitized notes and token-based reconnection', as
   a.send('create');
   const lobby = await a.next('room');
   const {code} = lobby;
-  assert.match(code, /^[A-Z2-9]{5}$/);
+  assert.match(code, /^[0-9]{4}$/);
   assert.equal(lobby.seat, 0);
   assert.equal(lobby.started, false);
   b.send('join', {code});

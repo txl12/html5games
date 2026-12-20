@@ -6,7 +6,6 @@ import {WebSocketServer} from 'ws';
 import * as game from './game.js';
 
 const types={html:'text/html',css:'text/css',js:'text/javascript',svg:'image/svg+xml',txt:'text/plain',webp:'image/webp',woff2:'font/woff2'};
-const alphabet='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 export function mount(server, base='/') {
   const rooms=new Map();
   const ws=new WebSocketServer({noServer:true,maxPayload:1024,perMessageDeflate:false});
@@ -72,11 +71,13 @@ export function mount(server, base='/') {
       if(!r){
         let target;
         if(m.type==='create'){
-          let code;
-          do{code=Array.from({length:5},()=>alphabet[randomInt(alphabet.length)]).join('');}while(rooms.has(code));
+          if(rooms.size>=10000)return fail('房间已满，请稍后再试');
+          let n=randomInt(10000),code;
+          do{code=String(n++%10000).padStart(4,'0');}while(rooms.has(code));
           target={code,peers:[null,null],state:game.make(),started:false,paused:false};
           rooms.set(code,target);
         }else if(m.type==='join'){
+          if(typeof m.code!=='string'||!/^[0-9]{4}$/.test(m.code))return fail('请输入四位数字房间码');
           target=rooms.get(m.code);
           if(!target)return fail('房间不存在，请核对房间码');
         }else return;

@@ -12,7 +12,6 @@ import {jobAction,observeJobs} from './public/contracts.js';
 const root=fileURLToPath(new URL('./public',import.meta.url));
 const mime={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',svg:'image/svg+xml',mp3:'audio/mpeg',ogg:'audio/ogg',png:'image/png',jpg:'image/jpeg',webp:'image/webp',txt:'text/plain',woff2:'font/woff2'};
 const key=()=>randomBytes(22).toString('base64url');
-const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function database(folder){
  const {DatabaseSync}=createRequire(import.meta.url)('node:sqlite');
  if(folder!==':memory:')mkdirSync(folder,{recursive:true,mode:0o700});
@@ -72,7 +71,7 @@ export function mount(server,base='/',folder=process.env.CLOUDS_DATA_DIR||proces
  }
  function room(row){
   let code;
-  do{code=Array.from({length:5},()=>alphabet[randomInt(alphabet.length)]).join('');}while(rooms.has(code));
+  do{code=String(randomInt(10000)).padStart(4,'0');}while(rooms.has(code));
   const r={code,keys:row?[row.captain,row.mate]:[key(),key()],id:row?.id||key(),peers:[null,null],
    inputs:[neutral(),neutral()],expiry:[0,0],s:row?restore(JSON.parse(row.payload)):create(),saved:row?.updated||0};
   observeJobs(r.s);rooms.set(code,r);active.set(r.id,r);return r;
@@ -109,7 +108,8 @@ export function mount(server,base='/',folder=process.env.CLOUDS_DATA_DIR||proces
       if(seat<0)return fail('座位已变更，请使用房间码加入');
       i=seat;r=match;
      }else if(m.type==='join'&&typeof m.code==='string'){
-      const match=rooms.get(m.code.toUpperCase());
+      if(!/^[0-9]{4}$/.test(m.code))return fail('请输入四位数字房间码');
+      const match=rooms.get(m.code);
       if(!match)return fail('房间不存在，请先由一人继续旅程并分享当前房间码');
       const seat=match.keys.indexOf(m.token);
       i=seat>=0?seat:match.peers.findIndex((p,j)=>!p&&Date.now()>match.expiry[j]);

@@ -84,11 +84,11 @@ test('six humans override fill count, host-only start, no seventh player, no rep
   const host=await srv.connect();
   host.send('create',{name:'甲',config:{bots:5}});
   const first=await host.next();
-  assert.match(first.code,/^[A-Z2-9]{5}$/);
+  assert.match(first.code,/^[0-9]{4}$/);
   const code=first.code,guests=[],keys=[first.token];
   for(let i=1;i<6;i++){
     const p=await srv.connect();guests.push(p);
-    p.send('join',{code:code.toLowerCase(),name:'玩家'+i});
+    p.send('join',{code,name:'玩家'+i});
     const r=await p.next();
     assert.equal(r.seat,i);assert.equal(r.host,0);
     assert.equal(r.config.bots,5-i);
@@ -144,4 +144,39 @@ test('a lobby transfers ownership on departure and robots take actual server tur
   b.send('action',{a:'end',rev:moved.rev});
   const bot=await b.next('room',r=>r.last?.auto&&r.last.a==='roll');
   assert.equal(bot.last.i,1);assert.equal(bot.state.move.i,1);
+});
+
+test('only a private seat ticket migrates an older save to a four-digit room for all returning players',async t=>{
+  const dir=await mkdtemp(join(tmpdir(),'fortune-legacy-'));
+  let srv=await start(dir);
+  t.after(async()=>{await srv?.close();await rm(dir,{recursive:true,force:true});});
+  const a=await srv.connect(),b=await srv.connect();
+  a.send('create');
+  const {code,token}=await a.next();
+  b.send('join',{code});
+  const guest=await b.next();
+  a.send('start');
+  const initial=await a.next('room',msg=>!!msg.state);
+  await srv.close();srv=null;
+  const {DatabaseSync}=await import('node:sqlite');
+  const db=new DatabaseSync(join(dir,'bay.sqlite'));
+  const old='QW7X2';
+  db.prepare("UPDATE matches SET code=?,body=json_set(body,'$.code',?) WHERE code=?").run(old,old,code);
+  db.close();
+  srv=await start(dir);
+  const host=await srv.connect();
+  host.send('join',{code:old,token});
+  assert.ok((await host.next('error')).text);
+  host.send('resume',{code:old,token:'invalid'});
+  assert.ok((await host.next('error')).text);
+  host.send('resume',{code:old,token});
+  const restored=await host.next();
+  assert.match(restored.code,/^[0-9]{4}$/);
+  assert.deepEqual(restored.state,initial.state);
+  await srv.close();srv=await start(dir);
+  const mate=await srv.connect();
+  mate.send('resume',{code:old,token:guest.token});
+  const back=await mate.next();
+  assert.equal(back.code,restored.code);
+  assert.equal(back.seat,1);
 });
