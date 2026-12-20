@@ -10,7 +10,7 @@
     npm test
     npm start
 
-默认网址为 http://localhost:8792/，可通过 PORT 和 HOST 配置。联机时由一人创建房间，另一人通过邀请链接或输入五位房间码加入。反向代理需要同时转发 WebSocket 的 Upgrade 请求。
+默认网址为 http://localhost:8792/，可通过 PORT 和 HOST 配置。联机时由一人创建房间，另一人通过邀请链接或输入四位数字房间码加入。反向代理需要同时转发 WebSocket 的 Upgrade 请求。
 
 ## 规则
 
