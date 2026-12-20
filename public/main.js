@@ -77,8 +77,9 @@ function restoreBox(){
  enter('secret',go);
 }
 function join(prefill=''){
- const go=()=>{const v=$('room').value.trim().toUpperCase();if(v.length!==5)return toast('请输入五位房间码');connect('join',v);};
- modal('join','JOIN THE CREW','加入同行','<p>向已进入游戏的搭档索取五位房间码。</p><input id="room" maxlength="5" placeholder="房间码" autocapitalize="characters" autocomplete="off">',[['登船',go,true]]);
+ const go=()=>{const v=$('room').value.trim();if(!/^[0-9]{4}$/.test(v))return toast('请输入四位数字房间码');connect('join',v);};
+ modal('join','JOIN THE CREW','加入同行','<p>向已进入游戏的搭档索取四位数字房间码。</p><input id="room" maxlength="4" placeholder="房间码" inputmode="numeric" pattern="[0-9]{4}" autocomplete="off">',[['登船',go,true]]);
+ $('room').oninput=e=>{e.target.value=e.target.value.replace(/[^0-9]/g,'');};
  $('room').value=prefill;enter('room',go);
 }
 function options(){
@@ -112,7 +113,7 @@ function copy(value){
 function invite(){
  const url=new URL(location.pathname,location.href);url.searchParams.set('room',code);
  modal('crew','THE CREW','邀请同行','<p>分享邀请码，搭档可以直接登船。重新开启航程后请使用新的房间码。</p><div class="code">'+code+'</div><p>我的位置 · '+['橙衣旅人','青衣旅人'][seat]+'　搭档'+(state.online[1-seat]?'在线':'暂未登船')+'</p>',[
-  ['复制邀请链接',()=>copy(url.href),true],['发送消息',message],['我的航程密钥',()=>modal('key','PRIVATE KEY','我的航程密钥','<p>仅在换设备时使用。密钥能直接接管你的角色，请勿发给其他人。请只用五位房间码邀请朋友。</p>',[['复制自己的密钥',()=>copy(token),true],['返回',invite]])]]);
+  ['复制邀请链接',()=>copy(url.href),true],['发送消息',message],['我的航程密钥',()=>modal('key','PRIVATE KEY','我的航程密钥','<p>仅在换设备时使用。密钥能直接接管你的角色，请勿发给其他人。请只用四位数字房间码邀请朋友。</p>',[['复制自己的密钥',()=>copy(token),true],['返回',invite]])]]);
 }
 function message(){
  const go=()=>{send({type:'note',text:$('msg').value});closePane();};
@@ -303,7 +304,7 @@ $('photoExit').onclick=togglePhoto;$('photoMode').onclick=()=>frame.ctrl.close=!
 $('grading').onclick=()=>{$('world').style.filter=cssFilters[grade=(grade+1)%cssFilters.length];};
 $('photoMinus').onclick=()=>changeZoom(1.19);$('photoPlus').onclick=()=>changeZoom(.84);$('shoot').onclick=()=>forcePhoto=true;
 const incoming=new URLSearchParams(location.search).get('room');
-if(incoming)join(incoming.toUpperCase().slice(0,5));
+if(incoming)join(/^[0-9]{4}$/.test(incoming)?incoming:'');
 function neutral(){
  keys.clear();steering.x=steering.y=0;
  $('joystick').firstElementChild.style.transform='';document.querySelectorAll('button.down').forEach(e=>e.classList.remove('down'));
