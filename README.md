@@ -1,13 +1,14 @@
 # 游戏放映厅
 
-八款独立的中文 H5 游戏。联机时选择同一款游戏，由一人开房，朋友在各自设备输入四位数字房间码。《金湾商会》支持 1 至 6 人，可选机器人，支持手机横竖屏。《云海彼端》可单人游玩或双人联机，其余六款双人游戏也能在一台设备上同屏玩。
+九款独立的中文 H5 游戏。联机时选择同一款游戏，由一人开房，朋友在各自设备输入四位数字房间码，保留开头的零。《四川麻将》支持 1 至 4 人，空位自动补电脑。《金湾商会》支持 1 至 6 人，可选机器人，支持手机横竖屏。《云海彼端》可单人游玩或双人联机，其余六款双人游戏也能在一台设备上同屏玩。
 
-| [金湾商会](fortune-bay/README.md) | [云海彼端](beyond-clouds/README.md) |
-| --- | --- |
-| ![金湾商会实机画面](portal/bay.jpg) | ![云海彼端实机画面](portal/clouds.jpg) |
+| [四川麻将](sichuan-mahjong/README.md) | [金湾商会](fortune-bay/README.md) | [云海彼端](beyond-clouds/README.md) |
+| --- | --- | --- |
+| ![四川麻将](portal/mahjong.jpg) | ![金湾商会实机画面](portal/bay.jpg) | ![云海彼端实机画面](portal/clouds.jpg) |
 
 | 游戏 | 入口 | 玩法 | 独立分支 |
 | --- | --- | --- | --- |
+| [四川麻将](sichuan-mahjong/README.md) | /mahjong/ | 1 至 4 人血战到底，换三张、定缺、碰杠胡、一炮多响和荒庄结算。支持单人续局和好友房断线重连 | [codex/sichuan-mahjong](https://github.com/txl12/html5games/tree/codex/sichuan-mahjong) |
 | [金湾商会](fortune-bay/README.md) | /bay/ | 1 至 6 人环球地产游戏。三国随机地图，39 款沿街建筑，可自由旋转和缩放。支持路障、换位、抢夺和遥控骰子。限时和轮次局清算后按现金排名。可同机、联机或添加机器人。默认中国双桥 64 格、限时 20 分钟 | [codex/fortune-bay](https://github.com/txl12/html5games/tree/codex/fortune-bay) |
 | [云海彼端](beyond-clouds/README.md) | /clouds/ | 在 15 座浮岛之间远航，修复风塔，参加飞行试炼，布置飞空艇 | [codex/beyond-clouds](https://github.com/txl12/html5games/tree/codex/beyond-clouds) |
 | [深渊同行](into-the-deep/README.md) | /deep/ | 蓝鲸遗音，驾驶员与工程师回收沉船档案并返航 | [codex/into-the-deep](https://github.com/txl12/html5games/tree/codex/into-the-deep) |
@@ -25,7 +26,7 @@
 
 ## Ubuntu、WSL 和云端开发
 
-main 已包含八款游戏的完整源码。请使用 Node.js 22.13 或更高版本，建议使用 Node.js 24。开发环境为 WSL Ubuntu，部署环境为 Ubuntu 24.04。
+本仓库包含九款游戏的完整源码。请使用 Node.js 22.13 或更高版本，建议使用 Node.js 24。开发环境为 WSL Ubuntu，部署环境为 Ubuntu 24.04。
 
     npm ci
     npm test
@@ -49,14 +50,17 @@ main 已包含八款游戏的完整源码。请使用 Node.js 22.13 或更高版
 
 房间仅在单进程内维护。重启会断开在线连接。请在无活动对局时更新服务。《荒岛余生》和《双人星球》的存档保存在同屏设备或联机房主的浏览器中。清除浏览器站点数据将丢失本地存档。
 
+《四川麻将》单人对局保存在浏览器。好友房中途掉线由电脑代打，所有人均掉线后保留十分钟。服务器重启后需要重新开房。详见[麻将玩法和计分](sichuan-mahjong/README.md)。
+
 《金湾商会》本机比赛自动保存在浏览器。联机比赛写入独立的 bay.sqlite，目录依次取 BAY_DATA_DIR、systemd 的 STATE_DIRECTORY 或工作目录下的 bay-data。超过七天未更新的联机对局会定期清理。原浏览器可通过席位凭证重连，详情见[商会手册](fortune-bay/README.md)。
 
 《云海彼端》的航程持久化在服务器 SQLite 中。systemd 服务示例使用 /var/lib/html5games 作为独立存档目录。手动启动可指定 CLOUDS_DATA_DIR，默认写入工作目录下的 cloud-data。请使用 SQLite 在线备份或停服后备份整个目录。房间码只在航程在线时有效，换设备前请在「同行」中复制私人密钥。详见[航程存档说明](beyond-clouds/README.md#航程存档)。
 
 ## 分支同步
 
-main 用 Git subtree 集成八款独立游戏。游戏分支更新后，在工作区干净的 main 执行相应命令，同步后重新运行测试。
+main 用 Git subtree 集成九款独立游戏。游戏分支更新后，在工作区干净的 main 执行相应命令，同步后重新运行测试。
 
+    git subtree pull --prefix=sichuan-mahjong origin codex/sichuan-mahjong
     git subtree pull --prefix=two-timelines origin codex/two-timelines
     git subtree pull --prefix=tethered origin codex/tethered
     git subtree pull --prefix=into-the-deep origin codex/into-the-deep

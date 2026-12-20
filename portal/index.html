@@ -33,7 +33,7 @@ h2{font-size:clamp(21px,1.75vw,27px);line-height:1.34;letter-spacing:.05em;margi
 a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
 @media(hover:hover){a:hover{transform:translateY(-4px);border-color:var(--accent)}a:hover img{transform:scale(1.04)}a:hover .go{background:var(--accent);color:#172238}}
 footer{border-top:1px solid #ffffff1f;padding-top:18px;margin-top:30px;flex-wrap:wrap}
-.showcase{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:inherit}
+.showcase{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:inherit}
 .feature{background:linear-gradient(115deg,#162b41,#1f2239);isolation:isolate}
 .feature img{aspect-ratio:1.86;object-position:50% 46%}
 .feature.bay img{aspect-ratio:1.86;object-fit:contain;background:#0e6486;transform:scale(1.035)}
@@ -46,7 +46,9 @@ footer{border-top:1px solid #ffffff1f;padding-top:18px;margin-top:30px;flex-wrap
 .launch svg{width:19px;transition:transform .25s}.feature:hover .launch svg{transform:translateX(4px)}
 @media(max-width:1030px){.grid{grid-template-columns:1fr 1fr}.brand{gap:10px}.logo{width:38px}.bar p{font-size:14px}}
 @media(max-width:640px){.grid{grid-template-columns:1fr}header small,.logo{display:none}header p{line-height:1.7}.bar{padding:17px 19px}footer{margin-top:22px}}
-@media(max-width:960px){.launch{font-size:0;gap:0;padding:10px}.feature .bar p{font-size:13px}}
+@media(min-width:641px) and (max-width:1030px){.showcase{grid-template-columns:repeat(2,minmax(0,1fr))}.feature.mahjong{display:grid;grid-template-columns:1.2fr 1fr;grid-column:1/-1}.feature.mahjong .bar{flex-direction:column;justify-content:center;align-items:flex-start;gap:1em}.feature.mahjong .launch{font-size:14px;gap:10px;padding:9px 16px}}
+@media(min-width:1031px){.feature .bar{padding:17px 18px}.feature .bar p{font-size:13px}.feature h2{font-size:24px}}
+@media(max-width:1800px){.launch{font-size:0;gap:0;padding:10px}.feature .bar p{font-size:13px}}
 @media(max-width:640px){.showcase{grid-template-columns:1fr}.feature .label{font-size:12px}.feature .bar{padding:16px 18px}}
 @media(prefers-reduced-motion:reduce){a,img{transition:none}}
 </style>
@@ -63,6 +65,11 @@ footer{border-top:1px solid #ffffff1f;padding-top:18px;margin-top:30px;flex-wrap
 <small>本机游玩　 /　 多人联机</small></header>
 <section class="grid" aria-label="选择游戏">
 <div class="showcase">
+<a class="feature mahjong" href="/mahjong/" style="--accent:#ffdb8b">
+<figure><img src="mahjong.jpg" alt="四川麻将，茶馆里手捧麻将牌的熊猫" fetchpriority="high"><span class="label">1 – 4 人　·　血战到底</span></figure>
+<div class="bar"><div><h2>四川麻将</h2><p>换三张，定缺，和牌友血战到底</p></div>
+<span class="launch">上牌桌<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.2" aria-hidden="true"><path d="M3 12H21 M14 5L21 12L14 19"/></svg></span>
+</div></a>
 <a class="feature bay" href="/bay/" style="--accent:#83ecd5">
 <figure><img src="bay.jpg" alt="金湾商会第 25 轮，旋转视角下的江城楼阁和沿街地产" fetchpriority="high"><span class="label">1 – 6 人　·　地产棋盘</span></figure>
 <div class="bar"><div><h2>金湾商会</h2><p>旋转棋盘看街景，设路障、换位置、遥控骰子</p></div>
@@ -105,5 +112,5 @@ footer{border-top:1px solid #ffffff1f;padding-top:18px;margin-top:30px;flex-wrap
 <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.2" aria-hidden="true"><path d="M3 12H21 M14 5L21 12L14 19"/></svg></span>
 </div></a>
 </section>
-<footer><small>《云海彼端》双人联机需两台设备。其他游戏也可以共用一台设备。</small><small>《金湾商会》支持手机竖屏，其余推荐横屏</small></footer>
+<footer><small>《四川麻将》和《云海彼端》联机时每位玩家需一台设备。</small><small>《四川麻将》和《金湾商会》支持手机竖屏，其余推荐横屏</small></footer>
 </main></body></html>
