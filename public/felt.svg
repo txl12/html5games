@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1000 600">
+<defs>
+<g id="twig" fill="#a8d396"><path d="M0 0Q60 49 144 68Q53 56 0 0M40 33Q95 23 135 43 86 50 40 33M75 48Q115 76 125 131 85 115 75 48M113 61Q160 38 215 64 156 77 113 61M139 66Q182 83 213 129 167 105 139 66Z"/></g>
+<g id="corner" stroke="#b3d7a1" stroke-width="3" fill="none"><path d="M10 208V44h38V9h243M10 72h66V9M2 9h21v15H2Z"/><use xlink:href="#twig" stroke="none" transform="translate(32 55) rotate(26)"/><use xlink:href="#twig" stroke="none" transform="translate(65 4) scale(.8)"/></g>
+<g id="petal"><path d="M0-210Q43-158 0-107-43-158 0-210ZM0-187l11 29-11 33-11-33Z"/></g>
+</defs>
+<use xlink:href="#corner"/><use xlink:href="#corner" transform="translate(1000) scale(-1 1)"/><use xlink:href="#corner" transform="translate(0 600) scale(1 -1)"/><use xlink:href="#corner" transform="translate(1000 600) scale(-1 -1)"/>
+<g stroke="#b0d79e" fill="none" transform="translate(500 300)">
+<circle r="223" stroke-width="3"/><circle r="217"/><circle r="195" stroke-dasharray="2 9" stroke-width="6"/><circle r="122" stroke-width="1"/>
+<use xlink:href="#petal"/><use xlink:href="#petal" transform="rotate(45)"/><use xlink:href="#petal" transform="rotate(90)"/><use xlink:href="#petal" transform="rotate(135)"/><use xlink:href="#petal" transform="rotate(180)"/><use xlink:href="#petal" transform="rotate(225)"/><use xlink:href="#petal" transform="rotate(270)"/><use xlink:href="#petal" transform="rotate(315)"/>
+</g></svg>
