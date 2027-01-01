@@ -1,0 +1,79 @@
+{
+  "layout": [
+    {
+      "stage": "create",
+      "width": 320,
+      "height": 568,
+      "docWidth": 320,
+      "docHeight": 890,
+      "blocked": [],
+      "clipped": []
+    },
+    {
+      "stage": "camp",
+      "width": 320,
+      "height": 568,
+      "docWidth": 320,
+      "docHeight": 909,
+      "blocked": [],
+      "clipped": []
+    },
+    {
+      "stage": "team",
+      "width": 320,
+      "height": 568,
+      "docWidth": 320,
+      "docHeight": 947,
+      "blocked": [],
+      "clipped": []
+    },
+    {
+      "stage": "fight320",
+      "width": 320,
+      "height": 568,
+      "docWidth": 320,
+      "docHeight": 568,
+      "blocked": [],
+      "clipped": []
+    },
+    {
+      "stage": "fight568",
+      "width": 568,
+      "height": 320,
+      "docWidth": 568,
+      "docHeight": 320,
+      "blocked": [],
+      "clipped": []
+    },
+    {
+      "stage": "fight360",
+      "width": 360,
+      "height": 800,
+      "docWidth": 360,
+      "docHeight": 800,
+      "blocked": [],
+      "clipped": []
+    },
+    {
+      "stage": "fight430",
+      "width": 430,
+      "height": 932,
+      "docWidth": 430,
+      "docHeight": 932,
+      "blocked": [],
+      "clipped": []
+    }
+  ],
+  "assets": [
+    "pass.webp",
+    "portraits.webp",
+    "sprites.webp"
+  ],
+  "manifestVerified": 4,
+  "pageErrors": [],
+  "httpErrors": [],
+  "longNameLabel": true,
+  "verifiedAllyTarget": true,
+  "verifiedRankChange": true,
+  "guideStepsVerified": 10
+}

@@ -1,0 +1,52 @@
+{
+  "browser": "143.0.7499.0",
+  "desktop": [
+    1366,
+    820
+  ],
+  "mobile": [
+    390,
+    844
+  ],
+  "guestResult": "win",
+  "headings": [
+    "惜败沙场",
+    "旗开得胜"
+  ],
+  "turns": [
+    {
+      "round": 1,
+      "events": 7,
+      "hp": [
+        121,
+        87,
+        111,
+        107
+      ]
+    },
+    {
+      "round": 2,
+      "events": 7,
+      "hp": [
+        92,
+        0,
+        52,
+        14
+      ]
+    },
+    {
+      "round": 3,
+      "events": 3,
+      "hp": [
+        92,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "resumedPending": true,
+  "unchangedProfiles": true,
+  "javascriptErrors": [],
+  "missingFiles": []
+}

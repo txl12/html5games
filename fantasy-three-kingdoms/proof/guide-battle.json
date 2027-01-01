@@ -1,0 +1,766 @@
+{
+  "seed": 184208,
+  "initial": {
+    "name": "铁云",
+    "job": "ranger",
+    "level": 1,
+    "xp": 0,
+    "nextXp": 100,
+    "points": 0,
+    "wins": 0,
+    "losses": 0,
+    "added": {
+      "hp": 0,
+      "atk": 0,
+      "mag": 0,
+      "def": 0,
+      "spd": 0
+    },
+    "deputy": "yueying",
+    "skill": {
+      "level": 1,
+      "xp": 0
+    },
+    "unique": {
+      "level": 1,
+      "xp": 0
+    },
+    "deputyData": {
+      "guanyu": {
+        "name": "关羽",
+        "job": "vanguard",
+        "level": 1,
+        "xp": 0,
+        "nextXp": 100,
+        "points": 0,
+        "trueGeneral": true,
+        "added": {
+          "hp": 0,
+          "atk": 0,
+          "mag": 0,
+          "def": 0,
+          "spd": 0
+        },
+        "skill": {
+          "level": 1,
+          "xp": 0
+        },
+        "unique": {
+          "level": 1,
+          "xp": 0
+        },
+        "revision": 0,
+        "history": [],
+        "skillBook": {},
+        "aptitude": 96,
+        "growthRate": 96,
+        "aptitudes": {
+          "hp": 95,
+          "mag": 99,
+          "atk": 97,
+          "def": 95,
+          "spd": 94
+        },
+        "distinction": {
+          "version": 1,
+          "scope": "本库同类副将",
+          "score": 582,
+          "matched": true,
+          "reason": "同类最优，完全并列也属于真副将"
+        }
+      },
+      "zhaoyun": {
+        "name": "赵云",
+        "job": "ranger",
+        "level": 1,
+        "xp": 0,
+        "nextXp": 100,
+        "points": 0,
+        "trueGeneral": true,
+        "added": {
+          "hp": 0,
+          "atk": 0,
+          "mag": 0,
+          "def": 0,
+          "spd": 0
+        },
+        "skill": {
+          "level": 1,
+          "xp": 0
+        },
+        "unique": {
+          "level": 1,
+          "xp": 0
+        },
+        "revision": 0,
+        "history": [],
+        "skillBook": {},
+        "aptitude": 96,
+        "growthRate": 96,
+        "aptitudes": {
+          "hp": 95,
+          "mag": 99,
+          "atk": 97,
+          "def": 95,
+          "spd": 94
+        },
+        "distinction": {
+          "version": 1,
+          "scope": "本库同类副将",
+          "score": 626,
+          "matched": true,
+          "reason": "同类最优，完全并列也属于真副将"
+        }
+      },
+      "yueying": {
+        "name": "黄月英",
+        "job": "scholar",
+        "level": 1,
+        "xp": 0,
+        "nextXp": 100,
+        "points": 0,
+        "trueGeneral": true,
+        "added": {
+          "hp": 0,
+          "atk": 0,
+          "mag": 0,
+          "def": 0,
+          "spd": 0
+        },
+        "skill": {
+          "level": 1,
+          "xp": 0
+        },
+        "unique": {
+          "level": 1,
+          "xp": 0
+        },
+        "revision": 0,
+        "history": [],
+        "skillBook": {},
+        "aptitude": 96,
+        "growthRate": 96,
+        "aptitudes": {
+          "hp": 95,
+          "mag": 99,
+          "atk": 97,
+          "def": 95,
+          "spd": 94
+        },
+        "distinction": {
+          "version": 1,
+          "scope": "本库同类副将",
+          "score": 611,
+          "matched": true,
+          "reason": "同类最优，完全并列也属于真副将"
+        }
+      }
+    },
+    "progress": {
+      "revision": 0,
+      "coins": 100,
+      "mount": 0,
+      "history": [],
+      "stones": {
+        "iron": {
+          "level": 1,
+          "qi": 0
+        },
+        "water": {
+          "level": 1,
+          "qi": 0
+        },
+        "wood": {
+          "level": 1,
+          "qi": 0
+        },
+        "earth": {
+          "level": 1,
+          "qi": 0
+        }
+      },
+      "equipped": [
+        null,
+        null
+      ],
+      "gems": {
+        "ruby": 1,
+        "sapphire": 1,
+        "onyx": 1,
+        "amber": 1,
+        "jade": 1
+      },
+      "sockets": {
+        "weapon": null,
+        "armor": null,
+        "charm": null
+      }
+    },
+    "deputies": [
+      "yueying"
+    ],
+    "formation": "wind"
+  },
+  "battle": {
+    "id": "guide",
+    "stage": "normal",
+    "round": 9,
+    "status": "win",
+    "log": [
+      {
+        "round": 1,
+        "text": "铁云施展【缚灵】，黄巾术士受到45伤害，迟缓2回合。",
+        "actor": "hero",
+        "target": "e2",
+        "action": "skill",
+        "damage": 45,
+        "heal": 0
+      },
+      {
+        "round": 1,
+        "text": "【无双】铁云·幽火噬灵，追击黄巾术士造成10伤害。",
+        "actor": "hero",
+        "target": "e2",
+        "action": "unique",
+        "damage": 10,
+        "heal": 0
+      },
+      {
+        "round": 1,
+        "text": "黄月英施展【普攻】，黄巾术士受到19伤害。",
+        "actor": "ally",
+        "target": "e2",
+        "action": "attack",
+        "damage": 19,
+        "heal": 0
+      },
+      {
+        "round": 1,
+        "text": "黄巾术士施展【扬沙】，黄月英受到28伤害，迟缓2回合。",
+        "actor": "e2",
+        "target": "ally",
+        "action": "skill",
+        "damage": 28,
+        "heal": 0
+      },
+      {
+        "round": 1,
+        "text": "【无双】黄巾术士·黄天蔽日，追击黄月英造成1伤害。",
+        "actor": "e2",
+        "target": "ally",
+        "action": "unique",
+        "damage": 1,
+        "heal": 0
+      },
+      {
+        "round": 1,
+        "text": "黄巾力士施展【重锤】，黄月英受到43伤害，破甲2回合。",
+        "actor": "e1",
+        "target": "ally",
+        "action": "skill",
+        "damage": 43,
+        "heal": 0
+      },
+      {
+        "round": 1,
+        "text": "【无双】黄巾力士·擂鼓震天，追击黄月英造成6伤害。",
+        "actor": "e1",
+        "target": "ally",
+        "action": "unique",
+        "damage": 6,
+        "heal": 0
+      },
+      {
+        "round": 2,
+        "text": "铁云施展【缚灵】，黄巾术士受到47伤害，迟缓2回合。",
+        "actor": "hero",
+        "target": "e2",
+        "action": "skill",
+        "damage": 47,
+        "heal": 0
+      },
+      {
+        "round": 2,
+        "text": "【无双】铁云·幽火噬灵，追击黄巾术士造成11伤害。",
+        "actor": "hero",
+        "target": "e2",
+        "action": "unique",
+        "damage": 11,
+        "heal": 0
+      },
+      {
+        "round": 2,
+        "text": "黄月英施展【回春】，黄月英恢复54气血，净化了负面状态。",
+        "actor": "ally",
+        "target": "ally",
+        "action": "skill",
+        "damage": 0,
+        "heal": 54
+      },
+      {
+        "round": 2,
+        "text": "【无双】黄月英·千机回春，黄月英额外恢复18气血。",
+        "actor": "ally",
+        "target": "ally",
+        "action": "unique",
+        "damage": 0,
+        "heal": 18
+      },
+      {
+        "round": 2,
+        "text": "黄巾力士施展【普攻】，黄月英受到30伤害。",
+        "actor": "e1",
+        "target": "ally",
+        "action": "attack",
+        "damage": 30,
+        "heal": 0
+      },
+      {
+        "round": 2,
+        "text": "黄巾术士施展【扬沙】，黄月英受到30伤害，迟缓2回合。",
+        "actor": "e2",
+        "target": "ally",
+        "action": "skill",
+        "damage": 30,
+        "heal": 0
+      },
+      {
+        "round": 2,
+        "text": "【无双】黄巾术士·黄天蔽日，追击黄月英造成1伤害。",
+        "actor": "e2",
+        "target": "ally",
+        "action": "unique",
+        "damage": 1,
+        "heal": 0
+      },
+      {
+        "round": 3,
+        "text": "铁云施展【普攻】，黄巾术士受到19伤害。",
+        "actor": "hero",
+        "target": "e2",
+        "action": "attack",
+        "damage": 19,
+        "heal": 0
+      },
+      {
+        "round": 3,
+        "text": "【无双】铁云·幽火噬灵，追击黄巾术士造成11伤害。",
+        "actor": "hero",
+        "target": "e2",
+        "action": "unique",
+        "damage": 11,
+        "heal": 0
+      },
+      {
+        "round": 3,
+        "text": "黄月英施展【回春】，黄月英恢复54气血，净化了负面状态。",
+        "actor": "ally",
+        "target": "ally",
+        "action": "skill",
+        "damage": 0,
+        "heal": 54
+      },
+      {
+        "round": 3,
+        "text": "【无双】黄月英·千机回春，黄月英额外恢复13气血。",
+        "actor": "ally",
+        "target": "ally",
+        "action": "unique",
+        "damage": 0,
+        "heal": 13
+      },
+      {
+        "round": 3,
+        "text": "黄巾力士施展【重锤】，黄月英受到45伤害，破甲2回合。",
+        "actor": "e1",
+        "target": "ally",
+        "action": "skill",
+        "damage": 45,
+        "heal": 0
+      },
+      {
+        "round": 3,
+        "text": "【无双】黄巾力士·擂鼓震天，追击黄月英造成6伤害。",
+        "actor": "e1",
+        "target": "ally",
+        "action": "unique",
+        "damage": 6,
+        "heal": 0
+      },
+      {
+        "round": 3,
+        "text": "黄巾术士施展【普攻】，黄月英受到24伤害。",
+        "actor": "e2",
+        "target": "ally",
+        "action": "attack",
+        "damage": 24,
+        "heal": 0
+      },
+      {
+        "round": 4,
+        "text": "铁云施展【缚灵】，黄巾术士受到19伤害，力竭退场。",
+        "actor": "hero",
+        "target": "e2",
+        "action": "skill",
+        "damage": 19,
+        "heal": 0
+      },
+      {
+        "round": 4,
+        "text": "黄月英施展【普攻】，黄巾力士受到15伤害。",
+        "actor": "ally",
+        "target": "e1",
+        "action": "attack",
+        "damage": 15,
+        "heal": 0
+      },
+      {
+        "round": 4,
+        "text": "黄巾力士施展【普攻】，黄月英受到31伤害。",
+        "actor": "e1",
+        "target": "ally",
+        "action": "attack",
+        "damage": 31,
+        "heal": 0
+      },
+      {
+        "round": 4,
+        "text": "【无双】黄巾力士·擂鼓震天，追击黄月英造成7伤害。",
+        "actor": "e1",
+        "target": "ally",
+        "action": "unique",
+        "damage": 7,
+        "heal": 0
+      },
+      {
+        "round": 5,
+        "text": "铁云施展【普攻】，黄巾力士受到14伤害。",
+        "actor": "hero",
+        "target": "e1",
+        "action": "attack",
+        "damage": 14,
+        "heal": 0
+      },
+      {
+        "round": 5,
+        "text": "黄月英施展【回春】，黄月英恢复54气血，净化了负面状态。",
+        "actor": "ally",
+        "target": "ally",
+        "action": "skill",
+        "damage": 0,
+        "heal": 54
+      },
+      {
+        "round": 5,
+        "text": "【无双】黄月英·千机回春，黄月英额外恢复18气血。",
+        "actor": "ally",
+        "target": "ally",
+        "action": "unique",
+        "damage": 0,
+        "heal": 18
+      },
+      {
+        "round": 5,
+        "text": "黄巾力士施展【重锤】，黄月英受到43伤害，破甲2回合。",
+        "actor": "e1",
+        "target": "ally",
+        "action": "skill",
+        "damage": 43,
+        "heal": 0
+      },
+      {
+        "round": 5,
+        "text": "【无双】黄巾力士·擂鼓震天，追击黄月英造成7伤害。",
+        "actor": "e1",
+        "target": "ally",
+        "action": "unique",
+        "damage": 7,
+        "heal": 0
+      },
+      {
+        "round": 6,
+        "text": "铁云施展【缚灵】，黄巾力士受到47伤害，迟缓2回合。",
+        "actor": "hero",
+        "target": "e1",
+        "action": "skill",
+        "damage": 47,
+        "heal": 0
+      },
+      {
+        "round": 6,
+        "text": "【无双】铁云·幽火噬灵，追击黄巾力士造成16伤害。",
+        "actor": "hero",
+        "target": "e1",
+        "action": "unique",
+        "damage": 16,
+        "heal": 0
+      },
+      {
+        "round": 6,
+        "text": "黄月英施展【普攻】，黄巾力士受到14伤害。",
+        "actor": "ally",
+        "target": "e1",
+        "action": "attack",
+        "damage": 14,
+        "heal": 0
+      },
+      {
+        "round": 6,
+        "text": "黄巾力士施展【普攻】，黄月英受到34伤害。",
+        "actor": "e1",
+        "target": "ally",
+        "action": "attack",
+        "damage": 34,
+        "heal": 0
+      },
+      {
+        "round": 6,
+        "text": "【无双】黄巾力士·擂鼓震天，追击黄月英造成7伤害。",
+        "actor": "e1",
+        "target": "ally",
+        "action": "unique",
+        "damage": 7,
+        "heal": 0
+      },
+      {
+        "round": 7,
+        "text": "铁云施展【普攻】，黄巾力士受到14伤害。",
+        "actor": "hero",
+        "target": "e1",
+        "action": "attack",
+        "damage": 14,
+        "heal": 0
+      },
+      {
+        "round": 7,
+        "text": "【无双】铁云·幽火噬灵，追击黄巾力士造成16伤害。",
+        "actor": "hero",
+        "target": "e1",
+        "action": "unique",
+        "damage": 16,
+        "heal": 0
+      },
+      {
+        "round": 7,
+        "text": "黄月英施展【回春】，黄月英恢复54气血，净化了负面状态。",
+        "actor": "ally",
+        "target": "ally",
+        "action": "skill",
+        "damage": 0,
+        "heal": 54
+      },
+      {
+        "round": 7,
+        "text": "【无双】黄月英·千机回春，黄月英额外恢复18气血。",
+        "actor": "ally",
+        "target": "ally",
+        "action": "unique",
+        "damage": 0,
+        "heal": 18
+      },
+      {
+        "round": 7,
+        "text": "黄巾力士施展【重锤】，铁云受到39伤害，破甲2回合。",
+        "actor": "e1",
+        "target": "hero",
+        "action": "skill",
+        "damage": 39,
+        "heal": 0
+      },
+      {
+        "round": 7,
+        "text": "【无双】黄巾力士·擂鼓震天，追击铁云造成7伤害。",
+        "actor": "e1",
+        "target": "hero",
+        "action": "unique",
+        "damage": 7,
+        "heal": 0
+      },
+      {
+        "round": 8,
+        "text": "铁云施展【普攻】，黄巾力士受到14伤害。",
+        "actor": "hero",
+        "target": "e1",
+        "action": "attack",
+        "damage": 14,
+        "heal": 0
+      },
+      {
+        "round": 8,
+        "text": "【无双】铁云·幽火噬灵，追击黄巾力士造成16伤害。",
+        "actor": "hero",
+        "target": "e1",
+        "action": "unique",
+        "damage": 16,
+        "heal": 0
+      },
+      {
+        "round": 8,
+        "text": "黄月英施展【普攻】，黄巾力士受到14伤害。",
+        "actor": "ally",
+        "target": "e1",
+        "action": "attack",
+        "damage": 14,
+        "heal": 0
+      },
+      {
+        "round": 8,
+        "text": "黄巾力士施展【普攻】，铁云受到31伤害。",
+        "actor": "e1",
+        "target": "hero",
+        "action": "attack",
+        "damage": 31,
+        "heal": 0
+      },
+      {
+        "round": 8,
+        "text": "【无双】黄巾力士·擂鼓震天，追击铁云造成6伤害。",
+        "actor": "e1",
+        "target": "hero",
+        "action": "unique",
+        "damage": 6,
+        "heal": 0
+      },
+      {
+        "round": 9,
+        "text": "铁云施展【缚灵】，黄巾力士受到50伤害，迟缓2回合。",
+        "actor": "hero",
+        "target": "e1",
+        "action": "skill",
+        "damage": 50,
+        "heal": 0
+      },
+      {
+        "round": 9,
+        "text": "【无双】铁云·幽火噬灵，追击黄巾力士造成4伤害，力竭退场。",
+        "actor": "hero",
+        "target": "e1",
+        "action": "unique",
+        "damage": 4,
+        "heal": 0
+      }
+    ],
+    "reward": {
+      "xp": 150,
+      "levels": 1,
+      "points": 3,
+      "allyXp": 150,
+      "allyLevels": 1,
+      "skillXp": 5,
+      "uniqueXp": 5,
+      "allySkillXp": 5,
+      "allyUniqueXp": 5
+    }
+  },
+  "turns": [
+    [
+      {
+        "actor": "hero",
+        "action": "skill",
+        "target": "e2"
+      },
+      {
+        "actor": "ally",
+        "action": "attack",
+        "target": "e2"
+      }
+    ],
+    [
+      {
+        "actor": "hero",
+        "action": "skill",
+        "target": "e2"
+      },
+      {
+        "actor": "ally",
+        "action": "skill",
+        "target": "ally"
+      }
+    ],
+    [
+      {
+        "actor": "hero",
+        "action": "attack",
+        "target": "e2"
+      },
+      {
+        "actor": "ally",
+        "action": "skill",
+        "target": "ally"
+      }
+    ],
+    [
+      {
+        "actor": "hero",
+        "action": "skill",
+        "target": "e2"
+      },
+      {
+        "actor": "ally",
+        "action": "attack",
+        "target": "e2"
+      }
+    ],
+    [
+      {
+        "actor": "hero",
+        "action": "attack",
+        "target": "e1"
+      },
+      {
+        "actor": "ally",
+        "action": "skill",
+        "target": "ally"
+      }
+    ],
+    [
+      {
+        "actor": "hero",
+        "action": "skill",
+        "target": "e1"
+      },
+      {
+        "actor": "ally",
+        "action": "attack",
+        "target": "e1"
+      }
+    ],
+    [
+      {
+        "actor": "hero",
+        "action": "attack",
+        "target": "e1"
+      },
+      {
+        "actor": "ally",
+        "action": "skill",
+        "target": "ally"
+      }
+    ],
+    [
+      {
+        "actor": "hero",
+        "action": "attack",
+        "target": "e1"
+      },
+      {
+        "actor": "ally",
+        "action": "attack",
+        "target": "e1"
+      }
+    ],
+    [
+      {
+        "actor": "hero",
+        "action": "skill",
+        "target": "e1"
+      },
+      {
+        "actor": "ally",
+        "action": "attack",
+        "target": "e1"
+      }
+    ]
+  ],
+  "version": 3
+}

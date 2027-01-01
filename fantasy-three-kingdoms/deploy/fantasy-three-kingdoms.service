@@ -1,0 +1,28 @@
+[Unit]
+Description=Fantasy Three Kingdoms battle service
+After=network.target
+
+[Service]
+User=tkgame
+Group=tkgame
+Type=simple
+StateDirectory=fantasy-three-kingdoms
+StateDirectoryMode=0700
+UMask=0077
+WorkingDirectory=/opt/fantasy-three-kingdoms-current
+EnvironmentFile=/etc/fantasy-three-kingdoms.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/fantasy-three-kingdoms-venv/bin/python gateway.py
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/fantasy-three-kingdoms
+MemoryMax=160M
+TasksMax=48
+LimitNOFILE=1024
+
+[Install]
+WantedBy=multi-user.target

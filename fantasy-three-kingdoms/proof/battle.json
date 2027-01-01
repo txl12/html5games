@@ -1,0 +1,317 @@
+{
+  "version": 1,
+  "seed": 2499041108174344,
+  "initial": {
+    "name": "铁云",
+    "job": "ranger",
+    "level": 1,
+    "xp": 0,
+    "nextXp": 100,
+    "points": 0,
+    "wins": 0,
+    "losses": 0,
+    "added": {
+      "hp": 0,
+      "atk": 0,
+      "mag": 0,
+      "def": 0,
+      "spd": 0
+    },
+    "deputy": "yueying",
+    "formation": "wind"
+  },
+  "turns": [
+    [
+      {
+        "actor": "hero",
+        "action": "skill",
+        "target": "e2"
+      },
+      {
+        "actor": "ally",
+        "action": "attack",
+        "target": "e2"
+      }
+    ],
+    [
+      {
+        "actor": "hero",
+        "action": "skill",
+        "target": "e2"
+      },
+      {
+        "actor": "ally",
+        "action": "skill",
+        "target": "ally"
+      }
+    ],
+    [
+      {
+        "actor": "hero",
+        "action": "attack",
+        "target": "e2"
+      },
+      {
+        "actor": "ally",
+        "action": "ult",
+        "target": "e2"
+      }
+    ],
+    [
+      {
+        "actor": "hero",
+        "action": "ult",
+        "target": "e1"
+      },
+      {
+        "actor": "ally",
+        "action": "skill",
+        "target": "ally"
+      }
+    ],
+    [
+      {
+        "actor": "hero",
+        "action": "skill",
+        "target": "e1"
+      },
+      {
+        "actor": "ally",
+        "action": "attack",
+        "target": "e1"
+      }
+    ],
+    [
+      {
+        "actor": "hero",
+        "action": "attack",
+        "target": "e1"
+      },
+      {
+        "actor": "ally",
+        "action": "attack",
+        "target": "e1"
+      }
+    ]
+  ],
+  "player": {
+    "name": "铁云",
+    "job": "ranger",
+    "level": 2,
+    "xp": 50,
+    "nextXp": 125,
+    "points": 3,
+    "wins": 1,
+    "losses": 0,
+    "added": {
+      "hp": 0,
+      "atk": 0,
+      "mag": 0,
+      "def": 0,
+      "spd": 0
+    },
+    "deputy": "yueying",
+    "formation": "wind",
+    "stats": {
+      "hp": 174,
+      "atk": 34,
+      "mag": 26,
+      "def": 15,
+      "spd": 39
+    }
+  },
+  "verified": true,
+  "battle": {
+    "id": "example",
+    "stage": "normal",
+    "round": 6,
+    "status": "win",
+    "log": [
+      {
+        "round": 1,
+        "text": "铁云施展【绊马】，黄巾术士受到44伤害，迟缓2回合。",
+        "actor": "hero",
+        "target": "e2",
+        "action": "skill",
+        "damage": 44,
+        "heal": 0
+      },
+      {
+        "round": 1,
+        "text": "黄月英施展【普攻】，黄巾术士受到20伤害。",
+        "actor": "ally",
+        "target": "e2",
+        "action": "attack",
+        "damage": 20,
+        "heal": 0
+      },
+      {
+        "round": 1,
+        "text": "黄巾术士施展【扬沙】，黄月英受到35伤害，迟缓2回合。",
+        "actor": "e2",
+        "target": "ally",
+        "action": "skill",
+        "damage": 35,
+        "heal": 0
+      },
+      {
+        "round": 1,
+        "text": "黄巾力士施展【重锤】，黄月英受到42伤害，破甲2回合。",
+        "actor": "e1",
+        "target": "ally",
+        "action": "skill",
+        "damage": 42,
+        "heal": 0
+      },
+      {
+        "round": 2,
+        "text": "铁云施展【绊马】，黄巾术士受到44伤害，迟缓2回合。",
+        "actor": "hero",
+        "target": "e2",
+        "action": "skill",
+        "damage": 44,
+        "heal": 0
+      },
+      {
+        "round": 2,
+        "text": "黄月英施展【回春】，黄月英恢复56气血，净化了负面状态。",
+        "actor": "ally",
+        "target": "ally",
+        "action": "skill",
+        "damage": 0,
+        "heal": 56
+      },
+      {
+        "round": 2,
+        "text": "黄巾力士施展【普攻】，黄月英受到27伤害。",
+        "actor": "e1",
+        "target": "ally",
+        "action": "attack",
+        "damage": 27,
+        "heal": 0
+      },
+      {
+        "round": 2,
+        "text": "黄巾术士施展【扬沙】，黄月英受到34伤害，迟缓2回合。",
+        "actor": "e2",
+        "target": "ally",
+        "action": "skill",
+        "damage": 34,
+        "heal": 0
+      },
+      {
+        "round": 3,
+        "text": "铁云施展【普攻】，黄巾术士受到25伤害。",
+        "actor": "hero",
+        "target": "e2",
+        "action": "attack",
+        "damage": 25,
+        "heal": 0
+      },
+      {
+        "round": 3,
+        "text": "黄月英施展【千机连弩】，黄巾术士受到48伤害，力竭退场。",
+        "actor": "ally",
+        "target": "e2",
+        "action": "ult",
+        "damage": 48,
+        "heal": 0
+      },
+      {
+        "round": 3,
+        "text": "黄月英施展【千机连弩】，黄巾力士受到59伤害，迟缓2回合。",
+        "actor": "ally",
+        "target": "e1",
+        "action": "ult",
+        "damage": 59,
+        "heal": 0
+      },
+      {
+        "round": 3,
+        "text": "黄巾力士施展【重锤】，黄月英受到39伤害，破甲2回合。",
+        "actor": "e1",
+        "target": "ally",
+        "action": "skill",
+        "damage": 39,
+        "heal": 0
+      },
+      {
+        "round": 4,
+        "text": "铁云施展【百步穿杨】，黄巾力士受到88伤害。",
+        "actor": "hero",
+        "target": "e1",
+        "action": "ult",
+        "damage": 88,
+        "heal": 0
+      },
+      {
+        "round": 4,
+        "text": "黄月英施展【回春】，黄月英恢复56气血，净化了负面状态。",
+        "actor": "ally",
+        "target": "ally",
+        "action": "skill",
+        "damage": 0,
+        "heal": 56
+      },
+      {
+        "round": 4,
+        "text": "黄巾力士施展【擂鼓震天】，铁云受到61伤害。",
+        "actor": "e1",
+        "target": "hero",
+        "action": "ult",
+        "damage": 61,
+        "heal": 0
+      },
+      {
+        "round": 5,
+        "text": "铁云施展【绊马】，黄巾力士受到36伤害，迟缓2回合。",
+        "actor": "hero",
+        "target": "e1",
+        "action": "skill",
+        "damage": 36,
+        "heal": 0
+      },
+      {
+        "round": 5,
+        "text": "黄月英施展【普攻】，黄巾力士受到15伤害。",
+        "actor": "ally",
+        "target": "e1",
+        "action": "attack",
+        "damage": 15,
+        "heal": 0
+      },
+      {
+        "round": 5,
+        "text": "黄巾力士施展【重锤】，铁云受到44伤害，破甲2回合。",
+        "actor": "e1",
+        "target": "hero",
+        "action": "skill",
+        "damage": 44,
+        "heal": 0
+      },
+      {
+        "round": 6,
+        "text": "铁云施展【普攻】，黄巾力士受到21伤害。",
+        "actor": "hero",
+        "target": "e1",
+        "action": "attack",
+        "damage": 21,
+        "heal": 0
+      },
+      {
+        "round": 6,
+        "text": "黄月英施展【普攻】，黄巾力士受到15伤害，力竭退场。",
+        "actor": "ally",
+        "target": "e1",
+        "action": "attack",
+        "damage": 15,
+        "heal": 0
+      }
+    ],
+    "reward": {
+      "xp": 150,
+      "levels": 1,
+      "points": 3
+    }
+  }
+}

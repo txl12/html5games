@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "roundLimit": 30,
+  "pointsPerLevel": 3,
+  "initialXp": 100,
+  "xpStep": 25,
+  "maxMp": 60,
+  "initialRage": 35,
+  "onHitRage": 10,
+  "growth": {"hp": 10, "atk": 2, "mag": 2, "def": 1, "spd": 1},
+  "stats": [
+    {"id": "hp", "name": "气血", "gain": 15, "desc": "提高主将气血上限"},
+    {"id": "atk", "name": "武力", "gain": 3, "desc": "增强物理伤害"},
+    {"id": "mag", "name": "智谋", "gain": 3, "desc": "增强法术伤害和法术抵抗"},
+    {"id": "def", "name": "防御", "gain": 3, "desc": "减轻物理伤害"},
+    {"id": "spd", "name": "速度", "gain": 2, "desc": "让主将更早行动"}
+  ],
+  "formations": [
+    {"id":"wedge","name":"锋矢阵","desc":"全队武力、智谋 +4，防御 −3","bonus":{"atk":4,"mag":4,"def":-3}},
+    {"id":"wall","name":"鱼鳞阵","desc":"全队气血 +18，防御 +5，速度 −3","bonus":{"hp":18,"def":5,"spd":-3}},
+    {"id":"wind","name":"雁行阵","desc":"全队速度 +7，智谋 +2","bonus":{"spd":7,"mag":2}}
+  ],
+  "stages": [
+    {"id":"easy","name":"渡口初战","desc":"先破术士，截断黄巾援军。","xp":100,"level":1,"focus":0},
+    {"id":"normal","name":"长坂截营","desc":"敌将会合力追击气血低的目标。","xp":150,"level":4,"focus":48},
+    {"id":"hard","name":"孤城夜袭","desc":"敌军精锐倾巢而出，善用防御。","xp":230,"level":8,"focus":80}
+  ],
+  "baseActions": {
+    "attack":{"name":"普攻","desc":"单体物理伤害，回18精力、28怒气。","target":"enemy","type":"atk","power":105,"recover":18,"charge":28},
+    "guard":{"name":"防御","desc":"先手减伤65%，回30精力、32怒气。","target":"self","type":"guard","recover":30,"charge":32},
+    "skill":{"target":"enemy","mp":24,"charge":25},
+    "ult":{"target":"enemy","rage":100}
+  },
+  "jobs": [
+    {
+      "id":"vanguard","name":"先锋","desc":"铁甲突阵，先破甲，再聚力斩将。",
+      "stats":{"hp":185,"atk":34,"mag":15,"def":20,"spd":20},
+      "skill":{"name":"裂甲","desc":"单体物理伤害，破甲2回合。","type":"atk","power":141,"effect":"破甲","turns":2},
+      "ult":{"name":"铁骑破关","desc":"重创单敌，目标破甲时额外增伤。","type":"atk","power":245,"bonus":"破甲"}
+    },
+    {
+      "id":"scholar","name":"谋士","desc":"借东风，以火攻同时压制双敌。",
+      "stats":{"hp":152,"atk":20,"mag":39,"def":12,"spd":23},
+      "skill":{"name":"火计","desc":"群体法术伤害，选中者伤害更高。","type":"mag","power":127,"splash":68},
+      "ult":{"name":"八门锁阵","desc":"群体法术伤害，虚弱1回合。","type":"mag","power":195,"splash":85,"effect":"虚弱","turns":1}
+    },
+    {
+      "id":"ranger","name":"游侠","desc":"轻装抢先，断敌步伐，追击迟缓之敌。",
+      "stats":{"hp":164,"atk":32,"mag":22,"def":14,"spd":31},
+      "skill":{"name":"绊马","desc":"单体物理伤害，迟缓2回合。","type":"atk","power":155,"effect":"迟缓","turns":2},
+      "ult":{"name":"百步穿杨","desc":"精准狙击，目标迟缓时额外增伤。","type":"atk","power":252,"bonus":"迟缓"}
+    }
+  ],
+  "deputies": [
+    {
+      "id":"guanyu","name":"关羽","desc":"重刃横扫，擅长同时迎战多敌。",
+      "stats":{"hp":182,"atk":36,"mag":18,"def":17,"spd":17},
+      "skill":{"name":"横斩","desc":"群体物理伤害，选中者伤害更高。","type":"atk","power":129,"splash":65},
+      "ult":{"name":"青龙卷雪","desc":"群体物理伤害，破甲2回合。","type":"atk","power":201,"splash":82,"effect":"破甲","turns":2}
+    },
+    {
+      "id":"zhaoyun","name":"赵云","desc":"快枪夺势，削弱强敌，掩护主将。",
+      "stats":{"hp":170,"atk":33,"mag":21,"def":16,"spd":28},
+      "skill":{"name":"挑枪","desc":"单体物理伤害，虚弱1回合。","type":"atk","power":138,"effect":"虚弱","turns":1},
+      "ult":{"name":"银枪照夜","desc":"单体物理猛击，额外波及另一名敌人。","type":"atk","power":240,"splash":42}
+    },
+    {
+      "id":"yueying","name":"黄月英","desc":"妙手疗伤净化，连弩杀敌。",
+      "stats":{"hp":159,"atk":26,"mag":34,"def":13,"spd":24},
+      "skill":{"name":"回春","desc":"恢复一名友军气血，解除全部负面状态。","target":"friend","type":"heal","power":157},
+      "ult":{"name":"千机连弩","desc":"群体法术伤害，迟缓2回合。","type":"mag","power":215,"splash":80,"effect":"迟缓","turns":2}
+    }
+  ],
+  "enemies": [
+    {
+      "id":"brute","name":"黄巾力士","desc":"挥锤击碎甲胄。",
+      "stats":{"hp":204,"atk":29,"mag":14,"def":18,"spd":16},
+      "cycle":["skill","attack","skill","attack"],
+      "skill":{"name":"重锤","desc":"单体物理伤害，破甲2回合。","type":"atk","power":140,"effect":"破甲","turns":2},
+      "ult":{"name":"擂鼓震天","desc":"单体物理猛击。","type":"atk","power":193}
+    },
+    {
+      "id":"mystic","name":"黄巾术士","desc":"以妖术扰乱军心。",
+      "stats":{"hp":151,"atk":21,"mag":30,"def":11,"spd":22},
+      "cycle":["skill","skill","attack","skill"],
+      "skill":{"name":"扬沙","desc":"单体法术伤害，迟缓2回合。","type":"mag","power":130,"effect":"迟缓","turns":2},
+      "ult":{"name":"黄天蔽日","desc":"群体法术伤害，虚弱1回合。","type":"mag","power":166,"splash":70,"effect":"虚弱","turns":1}
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "seed": 184208,
+  "round": 4,
+  "reward": {
+    "xp": 100,
+    "levels": 1,
+    "points": 3,
+    "allyXp": 100,
+    "allyLevels": 1,
+    "skillXp": 5,
+    "uniqueXp": 5,
+    "allySkillXp": 5,
+    "allyUniqueXp": 5
+  },
+  "wins": 1,
+  "playerLevel": 2,
+  "playerXP": 0,
+  "points": 3,
+  "lostResponse": true,
+  "retryHTTP": 409,
+  "oldSessionHTTP": 401,
+  "replayVerified": true,
+  "freshChromiumLogins": 2,
+  "snapshotSHA256": "d3a4af3d460aefc0ddb8f506299aeba62f269382262b139bff6f97155b8e724a"
+}

@@ -1,0 +1,568 @@
+{
+  "version": 4,
+  "roundLimit": 30,
+  "pointsPerLevel": 3,
+  "initialXp": 100,
+  "xpStep": 25,
+  "maxMp": 60,
+  "growth": {
+    "hp": 10,
+    "atk": 2,
+    "mag": 2,
+    "def": 1,
+    "spd": 1
+  },
+  "stats": [
+    {
+      "id": "hp",
+      "name": "气血",
+      "gain": 15,
+      "desc": "提高主将气血上限"
+    },
+    {
+      "id": "atk",
+      "name": "武力",
+      "gain": 3,
+      "desc": "增强物理伤害"
+    },
+    {
+      "id": "mag",
+      "name": "智谋",
+      "gain": 3,
+      "desc": "增强法术伤害和法术抵抗"
+    },
+    {
+      "id": "def",
+      "name": "防御",
+      "gain": 3,
+      "desc": "减轻物理伤害"
+    },
+    {
+      "id": "spd",
+      "name": "速度",
+      "gain": 2,
+      "desc": "让主将更早行动"
+    }
+  ],
+  "formations": [
+    {
+      "id": "wedge",
+      "name": "锋矢阵",
+      "desc": "全队武力、智谋 +4，防御 −3",
+      "bonus": {
+        "atk": 4,
+        "mag": 4,
+        "def": -3
+      }
+    },
+    {
+      "id": "wall",
+      "name": "鱼鳞阵",
+      "desc": "全队气血 +18，防御 +5，速度 −3",
+      "bonus": {
+        "hp": 18,
+        "def": 5,
+        "spd": -3
+      }
+    },
+    {
+      "id": "wind",
+      "name": "雁行阵",
+      "desc": "全队速度 +7，智谋 +2",
+      "bonus": {
+        "spd": 7,
+        "mag": 2
+      }
+    }
+  ],
+  "stages": [
+    {
+      "id": "easy",
+      "name": "渡口初战",
+      "desc": "先破术士，截断黄巾援军。",
+      "xp": 100,
+      "level": 1,
+      "focus": 0
+    },
+    {
+      "id": "normal",
+      "name": "长坂截营",
+      "desc": "敌将会合力追击气血低的目标。",
+      "xp": 150,
+      "level": 4,
+      "focus": 48
+    },
+    {
+      "id": "hard",
+      "name": "孤城夜袭",
+      "desc": "敌军精锐倾巢而出，善用防御。",
+      "xp": 230,
+      "level": 8,
+      "focus": 80
+    }
+  ],
+  "baseActions": {
+    "attack": {
+      "name": "普攻",
+      "desc": "单体物理伤害，回18精力。",
+      "target": "enemy",
+      "type": "atk",
+      "power": 105,
+      "recover": 18
+    },
+    "guard": {
+      "name": "防御",
+      "desc": "先手减伤65%，回30精力。",
+      "target": "self",
+      "type": "guard",
+      "recover": 30
+    },
+    "skill": {
+      "target": "enemy",
+      "mp": 24,
+      "hit": 96
+    }
+  },
+  "jobs": [
+    {
+      "id": "vanguard",
+      "name": "武士",
+      "desc": "铁甲突阵，先破甲，再聚力斩将。",
+      "stats": {
+        "hp": 185,
+        "atk": 34,
+        "mag": 15,
+        "def": 20,
+        "spd": 20
+      },
+      "skill": {
+        "name": "裂甲",
+        "desc": "单体物理伤害，破甲2回合。",
+        "type": "atk",
+        "power": 141,
+        "effect": "破甲",
+        "turns": 2
+      },
+      "job": "vanguard",
+      "growth": {
+        "hp": 12,
+        "atk": 2,
+        "mag": 1,
+        "def": 1,
+        "spd": 1
+      },
+      "unique": {
+        "name": "铁骑破关",
+        "event": "破甲",
+        "trigger": "命中破甲目标",
+        "type": "atk",
+        "power": 66,
+        "chance": 100,
+        "limit": 1,
+        "durationKind": "instant",
+        "durationRounds": 0,
+        "startAt": "onTrigger",
+        "tickAt": "none",
+        "stacking": "none",
+        "maxStacks": 0,
+        "effectName": "",
+        "guardPct": 0,
+        "onDeath": "clear",
+        "onRevive": "reset",
+        "onTransform": "clear",
+        "source": "docs/UNIQUE.md",
+        "sourceStatus": "unverified"
+      },
+      "resist": 3
+    },
+    {
+      "id": "scholar",
+      "name": "文人",
+      "desc": "借东风，以火攻同时压制双敌。",
+      "stats": {
+        "hp": 152,
+        "atk": 20,
+        "mag": 39,
+        "def": 12,
+        "spd": 23
+      },
+      "skill": {
+        "name": "火计",
+        "desc": "群体法术伤害，选中者伤害更高。",
+        "type": "mag",
+        "power": 127,
+        "splash": 68
+      },
+      "job": "scholar",
+      "growth": {
+        "hp": 10,
+        "atk": 1,
+        "mag": 3,
+        "def": 1,
+        "spd": 1
+      },
+      "unique": {
+        "name": "八门锁阵",
+        "event": "spell",
+        "trigger": "施展法术并命中",
+        "type": "mag",
+        "power": 49,
+        "chance": 100,
+        "limit": 1,
+        "durationKind": "timed",
+        "durationRounds": 2,
+        "startAt": "onTrigger",
+        "tickAt": "roundEndIncludingTrigger",
+        "stacking": "refresh",
+        "maxStacks": 1,
+        "effectName": "阵守",
+        "guardPct": 6,
+        "onDeath": "clear",
+        "onRevive": "reset",
+        "onTransform": "clear",
+        "source": "docs/UNIQUE.md",
+        "sourceStatus": "unverified"
+      },
+      "resist": 12
+    },
+    {
+      "id": "ranger",
+      "name": "异人",
+      "desc": "以咒术牵制敌人，迟缓时引发追击。",
+      "stats": {
+        "hp": 164,
+        "atk": 25,
+        "mag": 35,
+        "def": 14,
+        "spd": 31
+      },
+      "skill": {
+        "name": "缚灵",
+        "desc": "单体法术伤害，迟缓2回合。",
+        "type": "mag",
+        "power": 155,
+        "effect": "迟缓",
+        "turns": 2
+      },
+      "job": "ranger",
+      "growth": {
+        "hp": 10,
+        "atk": 1,
+        "mag": 2,
+        "def": 1,
+        "spd": 2
+      },
+      "unique": {
+        "name": "幽火噬灵",
+        "event": "迟缓",
+        "trigger": "命中迟缓目标",
+        "type": "mag",
+        "power": 61,
+        "chance": 100,
+        "limit": 1,
+        "durationKind": "timed",
+        "durationRounds": 3,
+        "startAt": "onTrigger",
+        "tickAt": "roundEndIncludingTrigger",
+        "stacking": "stack",
+        "maxStacks": 2,
+        "effectName": "灵障",
+        "guardPct": 4,
+        "onDeath": "clear",
+        "onRevive": "reset",
+        "onTransform": "clear",
+        "source": "docs/UNIQUE.md",
+        "sourceStatus": "unverified"
+      },
+      "resist": 7
+    }
+  ],
+  "deputies": [
+    {
+      "id": "guanyu",
+      "name": "关羽",
+      "desc": "重刃横扫，擅长同时迎战多敌。",
+      "stats": {
+        "hp": 182,
+        "atk": 36,
+        "mag": 18,
+        "def": 17,
+        "spd": 17
+      },
+      "skill": {
+        "name": "横斩",
+        "desc": "群体物理伤害，选中者伤害更高。",
+        "type": "atk",
+        "power": 129,
+        "splash": 65
+      },
+      "job": "vanguard",
+      "growth": {
+        "hp": 12,
+        "atk": 2,
+        "mag": 1,
+        "def": 1,
+        "spd": 1
+      },
+      "unique": {
+        "name": "青龙卷雪",
+        "event": "skill",
+        "trigger": "横斩命中敌人",
+        "type": "atk",
+        "power": 58,
+        "chance": 100,
+        "limit": 1,
+        "durationKind": "timed",
+        "durationRounds": 2,
+        "startAt": "onTrigger",
+        "tickAt": "roundEndIncludingTrigger",
+        "stacking": "replace",
+        "maxStacks": 1,
+        "effectName": "刀势",
+        "guardPct": 5,
+        "onDeath": "clear",
+        "onRevive": "reset",
+        "onTransform": "clear",
+        "source": "docs/UNIQUE.md",
+        "sourceStatus": "unverified"
+      }
+    },
+    {
+      "id": "zhaoyun",
+      "name": "赵云",
+      "desc": "快枪夺势，削弱强敌，掩护主将。",
+      "stats": {
+        "hp": 170,
+        "atk": 33,
+        "mag": 21,
+        "def": 16,
+        "spd": 28
+      },
+      "skill": {
+        "name": "挑枪",
+        "desc": "单体物理伤害，虚弱1回合。",
+        "type": "atk",
+        "power": 138,
+        "effect": "虚弱",
+        "turns": 1
+      },
+      "job": "ranger",
+      "growth": {
+        "hp": 10,
+        "atk": 1,
+        "mag": 2,
+        "def": 1,
+        "spd": 2
+      },
+      "unique": {
+        "name": "银枪照夜",
+        "event": "虚弱",
+        "trigger": "命中虚弱目标",
+        "type": "atk",
+        "power": 65,
+        "chance": 100,
+        "limit": 1,
+        "durationKind": "permanent",
+        "durationRounds": null,
+        "startAt": "onTrigger",
+        "tickAt": "none",
+        "stacking": "keep",
+        "maxStacks": 1,
+        "effectName": "枪围",
+        "guardPct": 4,
+        "onDeath": "clear",
+        "onRevive": "reset",
+        "onTransform": "clear",
+        "source": "docs/UNIQUE.md",
+        "sourceStatus": "unverified"
+      }
+    },
+    {
+      "id": "yueying",
+      "name": "黄月英",
+      "desc": "为友军疗伤净化，并追加回复。",
+      "stats": {
+        "hp": 159,
+        "atk": 26,
+        "mag": 34,
+        "def": 13,
+        "spd": 24
+      },
+      "skill": {
+        "name": "回春",
+        "desc": "恢复一名友军气血，解除全部负面状态。",
+        "target": "friend",
+        "type": "heal",
+        "power": 157,
+        "hit": 100
+      },
+      "job": "scholar",
+      "growth": {
+        "hp": 10,
+        "atk": 1,
+        "mag": 3,
+        "def": 1,
+        "spd": 1
+      },
+      "unique": {
+        "name": "千机回春",
+        "event": "heal",
+        "trigger": "回春恢复队友气血",
+        "type": "heal",
+        "power": 52,
+        "chance": 100,
+        "limit": 1,
+        "durationKind": "instant",
+        "durationRounds": 0,
+        "startAt": "onTrigger",
+        "tickAt": "none",
+        "stacking": "none",
+        "maxStacks": 0,
+        "effectName": "",
+        "guardPct": 0,
+        "onDeath": "clear",
+        "onRevive": "reset",
+        "onTransform": "clear",
+        "source": "docs/UNIQUE.md",
+        "sourceStatus": "unverified"
+      }
+    }
+  ],
+  "enemies": [
+    {
+      "id": "brute",
+      "name": "黄巾力士",
+      "desc": "挥锤击碎甲胄。",
+      "stats": {
+        "hp": 204,
+        "atk": 29,
+        "mag": 14,
+        "def": 18,
+        "spd": 16
+      },
+      "cycle": [
+        "skill",
+        "attack",
+        "skill",
+        "attack"
+      ],
+      "skill": {
+        "name": "重锤",
+        "desc": "单体物理伤害，破甲2回合。",
+        "type": "atk",
+        "power": 140,
+        "effect": "破甲",
+        "turns": 2
+      },
+      "job": "vanguard",
+      "growth": {
+        "hp": 10,
+        "atk": 2,
+        "mag": 2,
+        "def": 1,
+        "spd": 1
+      },
+      "unique": {
+        "name": "擂鼓震天",
+        "event": "破甲",
+        "trigger": "命中破甲目标",
+        "type": "atk",
+        "power": 29,
+        "chance": 100,
+        "limit": 1,
+        "durationKind": "instant",
+        "durationRounds": 0,
+        "startAt": "onTrigger",
+        "tickAt": "none",
+        "stacking": "none",
+        "maxStacks": 0,
+        "effectName": "",
+        "guardPct": 0,
+        "onDeath": "clear",
+        "onRevive": "reset",
+        "onTransform": "clear",
+        "source": "docs/UNIQUE.md",
+        "sourceStatus": "unverified"
+      }
+    },
+    {
+      "id": "mystic",
+      "name": "黄巾术士",
+      "desc": "以妖术扰乱军心。",
+      "stats": {
+        "hp": 151,
+        "atk": 21,
+        "mag": 30,
+        "def": 11,
+        "spd": 22
+      },
+      "cycle": [
+        "skill",
+        "skill",
+        "attack",
+        "skill"
+      ],
+      "skill": {
+        "name": "扬沙",
+        "desc": "单体法术伤害，迟缓2回合。",
+        "type": "mag",
+        "power": 130,
+        "effect": "迟缓",
+        "turns": 2
+      },
+      "job": "ranger",
+      "growth": {
+        "hp": 10,
+        "atk": 2,
+        "mag": 2,
+        "def": 1,
+        "spd": 1
+      },
+      "unique": {
+        "name": "黄天蔽日",
+        "event": "迟缓",
+        "trigger": "命中迟缓目标",
+        "type": "mag",
+        "power": 23,
+        "chance": 100,
+        "limit": 1,
+        "durationKind": "pending",
+        "durationRounds": null,
+        "startAt": "onTrigger",
+        "tickAt": "none",
+        "stacking": "none",
+        "maxStacks": 0,
+        "effectName": "",
+        "guardPct": 0,
+        "onDeath": "clear",
+        "onRevive": "reset",
+        "onTransform": "clear",
+        "source": "docs/UNIQUE.md",
+        "sourceStatus": "unverified"
+      }
+    }
+  ],
+  "maxLevel": 60,
+  "maxSkill": 10,
+  "skillThreshold": 20,
+  "party": {
+    "breakpoints": [
+      30,
+      40
+    ],
+    "maxGap": 10
+  },
+  "uniqueTiming": {
+    "scope": "限本项目现有八种出战模板。无双追击作用于命中敌人，追加治疗作用于友军。持续减伤只作用于触发者自身。",
+    "forms": "初始职业或转世后职业。转世副将保留自身无双，以新职业专技命中触发。",
+    "lifecycle": {
+      "death": "implemented",
+      "revive": "hookOnly",
+      "transform": "hookOnly"
+    },
+    "source": "docs/UNIQUE.md",
+    "references": "docs/SOURCES.md",
+    "sourceStatus": "unverified",
+    "notice": "本项目自主设计的试验参数。未核实原作逐将持续时间。"
+  }
+}

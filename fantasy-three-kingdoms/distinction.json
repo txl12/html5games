@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "scope": "本库同类副将",
+  "attributes": [
+    "hp",
+    "atk",
+    "mag",
+    "def",
+    "spd"
+  ],
+  "aptitudeRange": [
+    90,
+    100
+  ],
+  "growthRange": [
+    88,
+    100
+  ],
+  "weights": {
+    "hp": 1,
+    "atk": 5,
+    "mag": 5,
+    "def": 5,
+    "spd": 5
+  },
+  "legacy": {
+    "normal": {
+      "aptitude": 94,
+      "growthRate": 90
+    },
+    "perfect": {
+      "aptitude": 100,
+      "growthRate": 100
+    }
+  }
+}

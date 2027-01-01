@@ -1,0 +1,93 @@
+{
+  "game": "烽火将星",
+  "schemaVersion": 1,
+  "scope": "独立私人试玩。内置 ImageGen 按本项目文字描述生成，未使用原游戏参考图。未获原作授权。清单不构成第三方素材转授权或独占承诺。",
+  "fileRoot": "web/assets",
+  "documentation": "docs/SOURCES.md",
+  "grids": {
+    "cast": {
+      "columns": 4,
+      "rows": 2,
+      "order": "row-major",
+      "items": [
+        {
+          "id": "vanguard",
+          "name": "武士"
+        },
+        {
+          "id": "scholar",
+          "name": "文人"
+        },
+        {
+          "id": "ranger",
+          "name": "异人"
+        },
+        {
+          "id": "guanyu",
+          "name": "关羽"
+        },
+        {
+          "id": "zhaoyun",
+          "name": "赵云"
+        },
+        {
+          "id": "yueying",
+          "name": "黄月英"
+        },
+        {
+          "id": "brute",
+          "name": "黄巾力士"
+        },
+        {
+          "id": "mystic",
+          "name": "黄巾术士"
+        }
+      ]
+    }
+  },
+  "files": [
+    {
+      "file": "portraits.webp",
+      "role": "军营、建角、选将和战斗指令的八人头像",
+      "source": "ImageGen",
+      "bytes": 640116,
+      "sha256": "6d0200ffac578da34b18e9ff12f06a704c1f2d3bcfa628460877327f2eaea8b5",
+      "promptFile": "docs/ART_PROMPTS.md",
+      "width": 1774,
+      "height": 887,
+      "alpha": false,
+      "grid": "cast"
+    },
+    {
+      "file": "sprites.webp",
+      "role": "入口与战斗的八位透明人物立绘",
+      "source": "ImageGen",
+      "bytes": 793724,
+      "sha256": "bae27773c661b2b75476970c63e5ea53c8eaca0b479f7cdb4b2c2b574a686583",
+      "promptFile": "docs/ART.md",
+      "width": 1774,
+      "height": 887,
+      "alpha": true,
+      "grid": "cast"
+    },
+    {
+      "file": "pass.webp",
+      "role": "关隘夕照，入口与战场背景",
+      "source": "ImageGen",
+      "bytes": 592554,
+      "sha256": "a69c5e3f1f9d20fa185dad8169922a6d4d8c677aa6bacd8a7b14ad1580e84248",
+      "promptFile": "docs/ART.md",
+      "width": 1672,
+      "height": 941,
+      "alpha": false
+    },
+    {
+      "file": "seal.svg",
+      "role": "项目图标",
+      "source": "本项目手写 SVG",
+      "bytes": 294,
+      "sha256": "6a4a763e3c29912658256584f31dc875798e49057f2e2ac06f8c844244728d07",
+      "viewBox": "0 0 48 48"
+    }
+  ]
+}

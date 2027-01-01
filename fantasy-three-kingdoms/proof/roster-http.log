@@ -1,0 +1,12 @@
+{"stage": "initial", "version": 4, "actors": {"hero": {"skillLevel": 1, "mag": 17, "maxMp": 60, "skillMp": 24}, "ally": {"skillLevel": 1, "mag": 21, "maxMp": 60, "skillMp": 24}}, "replays": 1}
+{"stage": "max", "version": 4, "actors": {"hero": {"skillLevel": 10, "mag": 76, "maxMp": 60, "skillMp": 20}, "ally": {"skillLevel": 10, "mag": 127, "maxMp": 60, "skillMp": 20}}, "replays": 2}
+{"stage": "intellect", "version": 4, "actors": {"hero": {"skillLevel": 10, "mag": 79, "maxMp": 60, "skillMp": 20}, "ally": {"skillLevel": 10, "mag": 130, "maxMp": 60, "skillMp": 20}}, "replays": 3}
+{"hero": 19, "slots": 1, "deployed": ["vanguard", "zhaoyun"], "overLimit": "当前最多携带1名副将，至少选择一名"}
+{"hero": 20, "slots": 1, "deployed": ["vanguard", "zhaoyun"], "overLimit": "当前最多携带1名副将，至少选择一名"}
+{"hero": 29, "slots": 1, "deployed": ["vanguard", "zhaoyun"], "overLimit": "当前最多携带1名副将，至少选择一名"}
+{"hero": 30, "slots": 2, "deployed": ["vanguard", "zhaoyun", "guanyu"], "overLimit": "当前最多携带2名副将，至少选择一名"}
+{"hero": 39, "slots": 2, "deployed": ["vanguard", "zhaoyun", "guanyu"], "overLimit": "当前最多携带2名副将，至少选择一名"}
+{"hero": 40, "slots": 3, "deployed": ["vanguard", "zhaoyun", "guanyu", "yueying"], "overLimit": "当前最多携带3名副将，至少选择一名"}
+{"transfers": 0, "rebirths": 1, "http400": ["setup", "start", "maxLevel", "room/create", "room/join"], "unchanged": true, "legalReplacementJoined": true}
+{"transfers": 1, "rebirths": 2, "http400": ["setup", "start", "maxLevel", "room/create", "room/join"], "unchanged": true, "legalReplacementJoined": true}
+{"before": [30, 40], "plusEleven": "主将首次转职前，副将不能高于主将10级", "transferredPvE": [30, 41, 60], "duelMirrored": true}

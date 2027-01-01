@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>烽火将星 · 演武图解</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#202f2d;background:#efe5ce;font:16px/1.72 "Noto Serif CJK SC","Songti SC",serif}
+h1,h2,h3,p{margin:0}main,.inner{width:min(1040px,92vw);margin:auto}
+header{color:#ffedc3;background:linear-gradient(90deg,#0a1c1de6,#081c1c34),url(../web/assets/pass.webp) center 43%/cover}
+.inner{padding:48px 0}h1{font-size:clamp(46px,8vw,88px);letter-spacing:.12em;line-height:1.45;text-shadow:2px 5px 12px #0c1e1e}
+.tag{letter-spacing:.32em;font-weight:bold}header p{max-width:35em;color:#fff4df}
+section{padding:32px 0;border-bottom:1px solid #ae9a76}h2{font-size:clamp(23px,3vw,32px);margin-bottom:12px;line-height:1.45}
+h2 i{display:inline-block;background:#922f24;color:#ffedc3;font-size:16px;font-style:normal;padding:5px 9px;margin-right:12px;vertical-align:4px}
+a{color:#833221;text-underline-offset:4px}h3{font-size:18px;color:#7c2d1d}
+.grid,.duo,.flow{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0}
+.duo{grid-template-columns:1fr 1fr}article{border-top:2px solid #b39357;padding:14px;background:#fffaf054}
+.avatar{display:block;aspect-ratio:1;background:url(../web/assets/portraits.webp) var(--x) var(--y)/400% 200%;border:1px solid #b39357}
+.team{display:grid;grid-template-columns:80px 1fr;gap:14px;align-items:center}
+.team p{font:14px/1.6 "Noto Sans CJK SC",sans-serif}.chip{font:13px system-ui,sans-serif;color:#47615a;letter-spacing:.15em}
+.scene{background:#132f2e;color:#f2dfbc;padding:22px 24px;border:2px solid #bb9455;border-radius:3px;margin:18px 0}
+.lineup{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.lineup .avatar{margin:0 auto 8px;width:100%;max-width:130px}
+.unit{text-align:center;min-width:0}.bar{height:6px;background:#0b1f1e;margin:7px 0}
+.bar span{display:block;height:100%;background:#83c994}.unit:nth-child(n+3) .bar span{background:#df8061}
+.unit small{font:13px system-ui;display:block}.out .avatar{filter:grayscale(1);opacity:.5}
+.bars{margin-top:18px;display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+button{font:inherit;font-size:15px;cursor:pointer;background:transparent;color:#f0e1ba;border:1px solid #987a48;min-height:43px}
+button[aria-pressed=true]{background:#d3ae6e;color:#1c302e;font-weight:bold}
+#note{color:#f4d598;font-weight:bold}#record{padding-top:14px;margin-top:16px;border-top:1px solid #8b7d5c;min-height:172px}
+#hits{font:14px/1.7 "Noto Sans CJK SC",sans-serif;color:#f5efdf;margin:8px 0 0 20px;padding:0}
+.flow{gap:28px}.flow article{position:relative;background:#1c3837;color:#f5ead0}
+.flow h3{color:#f5d59a}.flow p{font-size:15px}.flow code{color:#d4c397;font-size:13px}
+.flow article:not(:last-child):after{content:"⇄";position:absolute;right:-24px;top:40%;color:#93402d;font-size:21px}
+footer{padding:24px 0 40px;font-size:14px}footer a{display:inline-block;margin-right:14px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.duo{grid-template-columns:1fr}.team{grid-template-columns:65px 1fr}.flow{grid-template-columns:1fr}.flow article:not(:last-child):after{content:"↕";right:50%;top:100%;line-height:28px}.inner{padding:38px 0}.scene{padding:14px}.lineup{gap:8px}.unit{font-size:13px}.unit small{font-size:12px}.bars{gap:4px;grid-template-columns:repeat(5,1fr)}.bars button{font-size:13px;padding:0}#record{min-height:210px}section{padding:24px 0}}
+@media print{body{font-size:12px;print-color-adjust:exact;-webkit-print-color-adjust:exact}.inner{padding:20px 0}h1{font-size:40px}section{padding:16px 0;break-inside:avoid}.scene{break-inside:avoid}.lineup .avatar{max-width:90px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.duo{grid-template-columns:1fr 1fr}.flow{grid-template-columns:repeat(3,minmax(0,1fr))}article{padding:8px}.team{grid-template-columns:60px 1fr}}
+</style>
+</head>
+<body>
+<header><div class="inner"><div class="tag">汉末 · 演武图解</div><h1>烽火将星</h1>
+<p>每回合，你同时指挥一名主将与最多三名副将。无双是被动能力。铁云用缚灵施加迟缓，就能让下一次普攻也带上追击。黄月英施展回春，能为残血队友额外疗伤。</p></div></header>
+<main>
+<section><h2><i>壹</i>长坂截营，九回合看懂被动无双</h2>
+<p>一级异人铁云携真副将黄月英，以雁行阵迎战两名四级敌将。点选回合可查看当轮结束时的气血与出招记录。</p>
+<div class="scene">
+<div id="lineup" class="lineup"></div>
+<nav class="bars" aria-label="回合切换" id="rounds"></nav>
+<div id="record" aria-live="polite"><p id="note"></p><ol id="hits"></ol></div></div>
+<p>这份图解按<a href="../proof/guide-battle.json">实测战报</a>重排，可以离线查看。每次新开一局，敌人的出招对象与伤害浮动可能不同。</p>
+</section>
+<section><h2><i>贰</i>主将选职业，副将看成长</h2>
+<div class="grid">
+<article class="team"><span class="avatar" style="--x:0%;--y:0%"></span><div><h3>武士</h3><p>裂甲降低敌方防御。命中破甲目标时，铁骑破关自动追击。</p></div></article>
+<article class="team"><span class="avatar" style="--x:33.333333333333336%;--y:0%"></span><div><h3>文人</h3><p>火计同时灼伤双敌。法术命中时，八门锁阵自动追击。</p></div></article>
+<article class="team"><span class="avatar" style="--x:66.66666666666667%;--y:0%"></span><div><h3>异人</h3><p>缚灵降低敌方速度。命中迟缓的敌人时触发幽火噬灵。</p></div></article>
+<article class="team"><span class="avatar" style="--x:100%;--y:0%"></span><div><h3>关羽</h3><p>横斩波及两敌。命中时自动触发青龙卷雪追击。</p></div></article>
+<article class="team"><span class="avatar" style="--x:0%;--y:100%"></span><div><h3>赵云</h3><p>挑枪令单敌虚弱。击中虚弱目标时，银枪照夜自动追击。</p></div></article>
+<article class="team"><span class="avatar" style="--x:33.333333333333336%;--y:100%"></span><div><h3>黄月英</h3><p>回春疗伤并净化负面状态。千机回春可追加治疗。</p></div></article>
+</div>
+<div class="duo"><article><h3>什么样的副将能评为「真」</h3><p>同一存档库内，赵云只与其他赵云比较，黄月英也只与黄月英比较。先看成长值，成长相同才比较五项综合初值。两项都并列最优时，全都是真副将。</p></article><article><h3>为什么这位黄月英获评</h3><p>本场用两个测试样本对比。她的成长为 96%，综合初值分为 611。另一位黄月英的五项资质都为 100%，综合初值分为 644，但成长只有 95%。本场的黄月英胜在成长更高。</p></article></div>
+<p>锋矢阵用 3 点防御换 4 点武力和 4 点智谋。鱼鳞阵减 3 点速度，换 18 点气血和 5 点防御。雁行阵加 7 点速度与 2 点智谋。阵型作用于整队，战斗结束后可重新布阵。</p>
+</section>
+<section><h2><i>叁</i>这一回合，谁先动</h2>
+<div class="duo"><article><h3>下令与结算</h3><p>为所有存活武将分别选招和指定目标，最后整队一次提交。防御优先，当轮减伤 65%。其余行动按速度排序。目标先倒下时，攻击会转向另一名存活敌将。</p></article>
+<article><h3>专技与被动无双</h3><p>开场有 60 精力，一级专技耗 24 精力。智谋与职业法术减免都会影响受到的法术伤害。普攻回 18 精力，防御回 30 精力。无双在达到触发条件后自动结算，每名武将每轮至多一次。战报单列其效果。</p></article>
+<article><h3>单人演武</h3><p>渡口初战、长坂截营、孤城夜袭三场依次提高难度。渡口初战获胜得 100 经验，足够升到二级。每级得 3 点，可以加强气血、武力、智谋、防御或速度。30 回合未分胜负则撤军。</p></article>
+<article><h3>双人约战</h3><p>两名玩家各用一个账号，在同一游戏服务以六位房号会合。双方分别下令，第二人提交后结算。第一人提交后，如果对方 120 秒内未下令，可选择超时补防，由未下令方全员防御并结算本轮。第 30 回合仍未分胜负则平局，切磋不给经验。</p></article></div>
+</section>
+<section><h2><i>肆</i>养成如何改变战斗</h2><div class="duo"><article><h3>最多三名副将</h3><p>当前测试配置在 30 级解锁第二个位置，40 级解锁第三个。20 至 29 级暂按一个位置处理。首次转职前，副将最多高出主将 10 级。转职后取消这一等级差限制。副将转世次数不得超过主将转职次数。</p></article><article><h3>称号会变，战报保留</h3><p>有更强的同类副将入库时，军营里的称号可能改变。称号不再提供额外加成。已开始的战斗使用开局时的属性和称号，重放不会跟着排名改写。</p></article><article><h3>等级、资质与成长</h3><p>主将和每名副将分别保存等级、加点、专技与无双熟练度。资质影响初值，成长决定每级提升。副将满级且主将转职次数足够时可以转世，从一级开始培养新职业，原职业的专技熟练度会记录下来。试炼模式可一键升至 60 级，并将专技与无双升至 10 级。</p></article><article><h3>转职与坐骑</h3><p>初始军资 100，每赢一场单人演武补充 20。主将转职消耗 12，保留等级、加点与熟练度，依新职业重算属性。追风每升一级为主将增加 8 气血和 2 速度，最高 5 级。</p></article><article><h3>天赋石</h3><p>每次花 5 军资注入 10 元气，首级注满 20 元气即可升到 2 级。在两槽中装备不同的石头，金戈石增强武力，明澜石增加智谋，青木石和磐岩石强化气血或防御。</p></article><article><h3>宝石</h3><p>兵器、战甲、佩饰各可镶嵌一颗。替换和取下不丢等级。以兵器为例，赤玉强化物理攻击，蓝玉强化智谋。换成文人后可以换上蓝玉来提高火计威力。</p></article></div></section>
+<section><h2><i>伍</i>关掉网页后，角色留在哪里</h2>
+<div class="flow">
+<article><h3>网页界面</h3><p>收集角色选择与回合指令，展示气血、招式和战报。</p><code>web/game.js</code></article>
+<article><h3>Python 游戏服务</h3><p>核对登录会话、当前轮次和操作权限。战斗引擎按规则及随机种子计算结果。</p><code>server.py · engine.py<br>duel.py · progress.py<br>distinction.py</code></article>
+<article><h3>SQLite 存档</h3><p>保存账号、角色、当前战斗、历史指令与约战房间。结算和奖励在同一事务中写入。</p><code>data/game.sqlite3</code></article>
+</div>
+<p>在同一游戏服务重新登录即可恢复进度。恢复演练中，胜局写入后连接立即中断，重发最后指令只保留一次奖励。备份文件移除旧会话，恢复后要重新登录。请使用同一服务器的游戏入口。不同存档库的进度互相独立。当前版本未做公开匹配、大地图、跑环和交易。</p>
+</section>
+<footer>原创私人试玩项目 · 规则版本 3<br><a href="COMBAT.md">数值与实测</a><a href="QA.md">存档恢复</a><a href="DUEL.md">约战细则</a><a href="SOURCES.md">资料与美术来源</a></footer>
+</main>
+<script>
+const log=[[1,"铁云施展【缚灵】，黄巾术士受到45伤害，迟缓2回合。","e2",-45],[1,"【无双】铁云·幽火噬灵，追击黄巾术士造成10伤害。","e2",-10],[1,"黄月英施展【普攻】，黄巾术士受到19伤害。","e2",-19],[1,"黄巾术士施展【扬沙】，黄月英受到28伤害，迟缓2回合。","ally",-28],[1,"【无双】黄巾术士·黄天蔽日，追击黄月英造成1伤害。","ally",-1],[1,"黄巾力士施展【重锤】，黄月英受到43伤害，破甲2回合。","ally",-43],[1,"【无双】黄巾力士·擂鼓震天，追击黄月英造成6伤害。","ally",-6],[2,"铁云施展【缚灵】，黄巾术士受到47伤害，迟缓2回合。","e2",-47],[2,"【无双】铁云·幽火噬灵，追击黄巾术士造成11伤害。","e2",-11],[2,"黄月英施展【回春】，黄月英恢复54气血，净化了负面状态。","ally",54],[2,"【无双】黄月英·千机回春，黄月英额外恢复18气血。","ally",18],[2,"黄巾力士施展【普攻】，黄月英受到30伤害。","ally",-30],[2,"黄巾术士施展【扬沙】，黄月英受到30伤害，迟缓2回合。","ally",-30],[2,"【无双】黄巾术士·黄天蔽日，追击黄月英造成1伤害。","ally",-1],[3,"铁云施展【普攻】，黄巾术士受到19伤害。","e2",-19],[3,"【无双】铁云·幽火噬灵，追击黄巾术士造成11伤害。","e2",-11],[3,"黄月英施展【回春】，黄月英恢复54气血，净化了负面状态。","ally",54],[3,"【无双】黄月英·千机回春，黄月英额外恢复13气血。","ally",13],[3,"黄巾力士施展【重锤】，黄月英受到45伤害，破甲2回合。","ally",-45],[3,"【无双】黄巾力士·擂鼓震天，追击黄月英造成6伤害。","ally",-6],[3,"黄巾术士施展【普攻】，黄月英受到24伤害。","ally",-24],[4,"铁云施展【缚灵】，黄巾术士受到19伤害，力竭退场。","e2",-19],[4,"黄月英施展【普攻】，黄巾力士受到15伤害。","e1",-15],[4,"黄巾力士施展【普攻】，黄月英受到31伤害。","ally",-31],[4,"【无双】黄巾力士·擂鼓震天，追击黄月英造成7伤害。","ally",-7],[5,"铁云施展【普攻】，黄巾力士受到14伤害。","e1",-14],[5,"黄月英施展【回春】，黄月英恢复54气血，净化了负面状态。","ally",54],[5,"【无双】黄月英·千机回春，黄月英额外恢复18气血。","ally",18],[5,"黄巾力士施展【重锤】，黄月英受到43伤害，破甲2回合。","ally",-43],[5,"【无双】黄巾力士·擂鼓震天，追击黄月英造成7伤害。","ally",-7],[6,"铁云施展【缚灵】，黄巾力士受到47伤害，迟缓2回合。","e1",-47],[6,"【无双】铁云·幽火噬灵，追击黄巾力士造成16伤害。","e1",-16],[6,"黄月英施展【普攻】，黄巾力士受到14伤害。","e1",-14],[6,"黄巾力士施展【普攻】，黄月英受到34伤害。","ally",-34],[6,"【无双】黄巾力士·擂鼓震天，追击黄月英造成7伤害。","ally",-7],[7,"铁云施展【普攻】，黄巾力士受到14伤害。","e1",-14],[7,"【无双】铁云·幽火噬灵，追击黄巾力士造成16伤害。","e1",-16],[7,"黄月英施展【回春】，黄月英恢复54气血，净化了负面状态。","ally",54],[7,"【无双】黄月英·千机回春，黄月英额外恢复18气血。","ally",18],[7,"黄巾力士施展【重锤】，铁云受到39伤害，破甲2回合。","hero",-39],[7,"【无双】黄巾力士·擂鼓震天，追击铁云造成7伤害。","hero",-7],[8,"铁云施展【普攻】，黄巾力士受到14伤害。","e1",-14],[8,"【无双】铁云·幽火噬灵，追击黄巾力士造成16伤害。","e1",-16],[8,"黄月英施展【普攻】，黄巾力士受到14伤害。","e1",-14],[8,"黄巾力士施展【普攻】，铁云受到31伤害。","hero",-31],[8,"【无双】黄巾力士·擂鼓震天，追击铁云造成6伤害。","hero",-6],[9,"铁云施展【缚灵】，黄巾力士受到50伤害，迟缓2回合。","e1",-50],[9,"【无双】铁云·幽火噬灵，追击黄巾力士造成4伤害，力竭退场。","e1",-4]];
+const units=[['hero','铁云',164,2],['ally','黄月英',151,5],['e1','黄巾力士',234,6],['e2','黄巾术士',181,7]];
+const tips=['雁行阵提高速度，先集中攻击会施加迟缓的术士。','缚灵命中造成 45 点伤害，迟缓随即让幽火噬灵追击 10 点。','黄月英施展回春自救，恢复 54 点气血，千机回春再补 18 点。','铁云改用普攻回复精力。术士仍有迟缓，普攻也触发了追击。','术士退场。黄月英原本指定术士，系统把目标转到仍在场的力士。','力士再次重锤破甲，黄月英的治疗与被动让她保住战力。','铁云再用缚灵，幽火噬灵对力士追加 16 点伤害。','力士改为攻击主将，铁云受到重锤及无双追击。','两人普攻恢复精力。迟缓仍在，铁云额外打出 16 点伤害。','力士最后 4 点气血由被动无双打掉。主副将各获 150 经验，升到 2 级，各有 3 点可分配。'];
+const byId=id=>document.getElementById(id);
+function show(round){
+ const attacks=log.filter(a=>a[0]<=round);
+ byId('lineup').innerHTML=units.map(([id,name,max,i])=>{
+ const hp=attacks.filter(a=>a[2]===id).reduce((h,a)=>h+a[3],max);
+ return '<div class="unit '+(hp?'':'out')+'"><span class="avatar" style="--x:'+(i%4)*100/3+'%;--y:'+(i>3?100:0)+'%"></span><b>'+name+'</b><div class="bar"><span style="width:'+hp*100/max+'%"></span></div><small>'+hp+' / '+max+'</small></div>';
+ }).join('');
+ byId('note').textContent=tips[round];
+ byId('hits').innerHTML=attacks.filter(a=>a[0]===round).map(a=>'<li>'+a[1]+'</li>').join('');
+ [...byId('rounds').children].forEach((btn,k)=>btn.setAttribute('aria-pressed',k===round));
+}
+tips.forEach((_,i)=>{let b=document.createElement('button');b.textContent=i?'第'+i+'轮':'开局';b.onclick=()=>show(i);byId('rounds').append(b)});
+show(1);
+</script>
+</body></html>

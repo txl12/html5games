@@ -1,0 +1,108 @@
+{
+  "browser": "143.0.7499.0",
+  "unitsPerSide": 4,
+  "desktop": [
+    1366,
+    820
+  ],
+  "mobile": [
+    390,
+    844
+  ],
+  "guestResult": "win",
+  "headings": [
+    "惜败沙场",
+    "旗开得胜"
+  ],
+  "turns": [
+    {
+      "round": 1,
+      "events": 23,
+      "hp": [
+        663,
+        13,
+        606,
+        629,
+        331,
+        219,
+        377,
+        408
+      ]
+    },
+    {
+      "round": 2,
+      "events": 11,
+      "hp": [
+        742,
+        0,
+        606,
+        629,
+        0,
+        0,
+        679,
+        232
+      ]
+    },
+    {
+      "round": 3,
+      "events": 10,
+      "hp": [
+        658,
+        0,
+        606,
+        629,
+        0,
+        0,
+        175,
+        688
+      ]
+    },
+    {
+      "round": 4,
+      "events": 7,
+      "hp": [
+        620,
+        0,
+        606,
+        629,
+        0,
+        0,
+        0,
+        688
+      ]
+    },
+    {
+      "round": 5,
+      "events": 4,
+      "hp": [
+        571,
+        0,
+        606,
+        629,
+        0,
+        0,
+        0,
+        524
+      ]
+    },
+    {
+      "round": 6,
+      "events": 5,
+      "hp": [
+        571,
+        0,
+        606,
+        629,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "resumedPending": true,
+  "unchangedProfiles": true,
+  "passiveEvents": 17,
+  "javascriptErrors": [],
+  "missingFiles": []
+}

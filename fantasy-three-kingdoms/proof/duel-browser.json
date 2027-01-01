@@ -1,0 +1,63 @@
+{
+  "browser": "143.0.7499.0",
+  "desktop": [
+    1366,
+    820
+  ],
+  "mobile": [
+    390,
+    844
+  ],
+  "guestResult": "lose",
+  "headings": [
+    "旗开得胜",
+    "惜败沙场"
+  ],
+  "turns": [
+    {
+      "round": 1,
+      "events": 11,
+      "hp": [
+        126,
+        49,
+        102,
+        85
+      ]
+    },
+    {
+      "round": 2,
+      "events": 6,
+      "hp": [
+        67,
+        0,
+        70,
+        25
+      ]
+    },
+    {
+      "round": 3,
+      "events": 3,
+      "hp": [
+        1,
+        0,
+        70,
+        7
+      ]
+    },
+    {
+      "round": 4,
+      "events": 5,
+      "hp": [
+        0,
+        0,
+        24,
+        0
+      ]
+    }
+  ],
+  "resumedPending": true,
+  "unchangedProfiles": true,
+  "passiveEvents": 7,
+  "javascriptErrors": [],
+  "missingFiles": []
+}

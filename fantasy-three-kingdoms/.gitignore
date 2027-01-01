@@ -1,0 +1,11 @@
+data/
+*.sqlite*
+__pycache__/
+*.pyc
+.venv/
+.cache/
+node_modules/
+*.zip
+*.bundle
+
+!proof/*.log

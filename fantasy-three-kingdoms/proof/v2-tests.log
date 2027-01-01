@@ -1,0 +1,31 @@
+test_draw_at_round_limit (test_duel.RoomTests.test_draw_at_round_limit) ... ok
+test_join_race_third_party_and_duplicate_submission (test_duel.RoomTests.test_join_race_third_party_and_duplicate_submission) ... ok
+test_pending_private_restart_timeout_and_claim (test_duel.RoomTests.test_pending_private_restart_timeout_and_claim) ... ok
+test_wait_cancel_rejoin_and_surrender (test_duel.RoomTests.test_wait_cancel_rejoin_and_surrender) ... ok
+test_whole_match_both_views_and_pve_resume (test_duel.RoomTests.test_whole_match_both_views_and_pve_resume) ... ok
+test_full_matrix_replays (test_game.EngineTests.test_full_matrix_replays) ... ok
+test_growth_after_defeat_through_all_stages (test_game.EngineTests.test_growth_after_defeat_through_all_stages) ... ok
+test_guard_speed_and_effect_expiry (test_game.EngineTests.test_guard_speed_and_effect_expiry) ... ok
+test_healing_cleanse_and_retarget (test_game.EngineTests.test_healing_cleanse_and_retarget) ... ok
+test_recorded_manual_match (test_game.EngineTests.test_recorded_manual_match) ... ok
+test_round_limit_settles_once (test_game.EngineTests.test_round_limit_settles_once) ... ok
+test_double_submit_is_atomic (test_game.HTTPTests.test_double_submit_is_atomic) ... ok
+test_isolation_persistence_restart_victory_and_replay (test_game.HTTPTests.test_isolation_persistence_restart_victory_and_replay) ... ok
+test_live_backup_is_portable_and_has_no_valid_sessions (test_game.HTTPTests.test_live_backup_is_portable_and_has_no_valid_sessions) ... ok
+test_reject_malformed_and_unauthorized_actions (test_game.HTTPTests.test_reject_malformed_and_unauthorized_actions) ... ok
+test_static_boundaries_and_request_contract (test_game.HTTPTests.test_static_boundaries_and_request_contract) ... ok
+test_gear_pve_pvp_replay_and_funds (test_progress.ProgressHTTP.test_gear_pve_pvp_replay_and_funds) ... ok
+test_repeated_request_and_spoofed_fields (test_progress.ProgressHTTP.test_repeated_request_and_spoofed_fields) ... ok
+test_gems_mount_and_costs (test_progress.ProgressTests.test_gems_mount_and_costs) ... ok
+test_stones_replacement_and_caps (test_progress.ProgressTests.test_stones_replacement_and_caps) ... ok
+test_transfer_ledger_and_migration (test_progress.ProgressTests.test_transfer_ledger_and_migration) ... ok
+test_after_commit_without_ack (test_recovery.RecoveryTest.test_after_commit_without_ack) ... ok
+test_passive_gating_mastery_scaling_and_replay (test_v2.SkillTests.test_passive_gating_mastery_scaling_and_replay) ... ok
+test_resistance_and_quality_affect_resolution (test_v2.SkillTests.test_resistance_and_quality_affect_resolution) ... ok
+test_rebirth_requires_cap_revision_and_separate_mastery (test_v2.UpgradeHTTP.test_rebirth_requires_cap_revision_and_separate_mastery) ... ok
+test_v1_saved_round_continues_and_replays_across_upgrade (test_v2.UpgradeHTTP.test_v1_saved_round_continues_and_replays_across_upgrade) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 32.559s
+
+OK

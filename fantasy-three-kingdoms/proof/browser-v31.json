@@ -1,0 +1,15 @@
+{
+  "rounds": 5,
+  "result": "win",
+  "passive": true,
+  "player": {
+    "name": "林长风",
+    "wins": 1,
+    "level": 2,
+    "points": 2
+  },
+  "progress": 8,
+  "testLevel": 60,
+  "clean_login_restored": true,
+  "continued": true
+}

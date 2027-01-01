@@ -1,0 +1,103 @@
+{
+  "currency": "军资",
+  "initial": 100,
+  "victory": 20,
+  "transfer": 12,
+  "jobs": {
+    "vanguard": "武士",
+    "scholar": "文人",
+    "ranger": "异人"
+  },
+  "mount": {
+    "name": "追风",
+    "max": 5,
+    "cost": 12,
+    "perLevel": {
+      "hp": 8,
+      "spd": 2
+    }
+  },
+  "stones": {
+    "slots": 2,
+    "charge": 10,
+    "cost": 5,
+    "thresholds": [
+      20,
+      30,
+      40,
+      50
+    ],
+    "items": {
+      "iron": {
+        "name": "金戈石",
+        "stats": {
+          "atk": 3
+        }
+      },
+      "water": {
+        "name": "明澜石",
+        "stats": {
+          "mag": 3
+        }
+      },
+      "wood": {
+        "name": "青木石",
+        "stats": {
+          "hp": 14
+        }
+      },
+      "earth": {
+        "name": "磐岩石",
+        "stats": {
+          "def": 3
+        }
+      }
+    }
+  },
+  "gems": {
+    "max": 4,
+    "cost": 10,
+    "slots": {
+      "weapon": "兵器",
+      "armor": "战甲",
+      "charm": "佩饰"
+    },
+    "items": {
+      "ruby": {
+        "name": "赤玉",
+        "slot": "weapon",
+        "stats": {
+          "atk": 3
+        }
+      },
+      "sapphire": {
+        "name": "蓝玉",
+        "slot": "weapon",
+        "stats": {
+          "mag": 3
+        }
+      },
+      "onyx": {
+        "name": "墨玉",
+        "slot": "armor",
+        "stats": {
+          "def": 3
+        }
+      },
+      "amber": {
+        "name": "琥珀",
+        "slot": "armor",
+        "stats": {
+          "hp": 15
+        }
+      },
+      "jade": {
+        "name": "风玉",
+        "slot": "charm",
+        "stats": {
+          "spd": 2
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "labels": [
+    {
+      "screen": "create",
+      "kind": "vanguard",
+      "width": 320,
+      "text": "单次生效 · 试验设定，时长待核",
+      "fontPx": 14,
+      "lines": 1,
+      "clipped": false
+    },
+    {
+      "screen": "create",
+      "kind": "scholar",
+      "width": 320,
+      "text": "阵守减伤6% · 持续2回合（含本轮） · 刷新 · 试验设定，时长待核",
+      "fontPx": 14,
+      "lines": 2,
+      "clipped": false
+    },
+    {
+      "screen": "create",
+      "kind": "ranger",
+      "width": 320,
+      "text": "灵障减伤4% · 持续3回合（含本轮） · 上限2层 · 试验设定，时长待核",
+      "fontPx": 14,
+      "lines": 2,
+      "clipped": false
+    },
+    {
+      "screen": "training",
+      "kind": "guanyu",
+      "width": 320,
+      "text": "刀势减伤5% · 持续2回合（含本轮） · 覆盖 · 试验设定，时长待核",
+      "fontPx": 14,
+      "lines": 2,
+      "clipped": false
+    },
+    {
+      "screen": "training",
+      "kind": "yueying",
+      "width": 320,
+      "text": "单次生效 · 试验设定，时长待核",
+      "fontPx": 14,
+      "lines": 1,
+      "clipped": false
+    },
+    {
+      "screen": "training",
+      "kind": "zhaoyun",
+      "width": 320,
+      "text": "枪围减伤4% · 触发后本场常驻 · 不叠加 · 试验设定，时长待核",
+      "fontPx": 14,
+      "lines": 2,
+      "clipped": false
+    },
+    {
+      "screen": "setup",
+      "kind": "zhaoyun",
+      "width": 568,
+      "text": "枪围减伤4% · 触发后本场常驻 · 不叠加 · 试验设定，时长待核",
+      "fontPx": 14,
+      "lines": 1,
+      "clipped": false
+    },
+    {
+      "screen": "setup",
+      "kind": "zhaoyun",
+      "width": 1366,
+      "text": "枪围减伤4% · 触发后本场常驻 · 不叠加 · 试验设定，时长待核",
+      "fontPx": 14,
+      "lines": 1,
+      "clipped": false
+    },
+    {
+      "screen": "setup",
+      "kind": "zhaoyun",
+      "width": 320,
+      "text": "枪围减伤4% · 触发后本场常驻 · 不叠加 · 试验设定，时长待核",
+      "fontPx": 14,
+      "lines": 2,
+      "clipped": false
+    }
+  ],
+  "afterRounds": [
+    [
+      "灵障·2轮",
+      "枪围·常驻"
+    ],
+    [
+      "灵障×2·2轮",
+      "枪围·常驻"
+    ],
+    [
+      "灵障×2·1轮",
+      "枪围·常驻"
+    ],
+    []
+  ],
+  "secondRoundReload": true,
+  "errors": []
+}

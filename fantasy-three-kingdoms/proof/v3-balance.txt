@@ -1,0 +1,7 @@
+stage   style       wins   total   win_rate  mean_rounds  pair_rounds
+easy    attack      249     648      38.4%         8.60  7.76–9.17
+easy    skill       648     648     100.0%         5.12  4.12–6.96
+normal  attack        1     648       0.2%         6.03  5.35–7.03
+normal  skill       508     648      78.4%         6.99  5.89–8.49
+hard    attack        0     648       0.0%         4.43  4.11–4.72
+hard    skill         6     648       0.9%         5.19  4.40–5.93
