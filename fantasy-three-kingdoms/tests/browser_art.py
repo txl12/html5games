@@ -53,7 +53,8 @@ def inspect(page, stage, images, folder, details):
     assert len(m["imgs"]) >= images, (stage, m["imgs"])
     for kind, bg, width in m["imgs"]:
         if width:
-            assert ("portraits.webp" if kind == "face" else "sprites.webp") in bg, (kind, bg)
+            atlas = "leaders.webp" if "captain" in kind else "heroes.webp" if "illustration" in kind else "portraits.webp" if kind == "face" else "sprites.webp"
+            assert atlas in bg, (kind, bg)
 
 
 def verify_guide(browser, folder):
@@ -94,7 +95,7 @@ def verify(page, url, folder):
     def response(r):
         if r.status >= 400:
             broken.append((r.status, r.url.split("?")[0]))
-        elif "/assets/" in r.url:
+        elif "/assets/" in r.url or "/art-lab/" in r.url:
             loaded.add(r.url.rsplit("/", 1)[-1])
 
     page.on("pageerror", lambda exc: errors.append(str(exc)))
@@ -160,7 +161,7 @@ def verify(page, url, folder):
     assert any(e["actor"] == "ally" and e["target"] == "hero" and e["action"] == "skill"
                for e in turn["battle"]["log"])
     assert not broken and not errors, (broken, errors)
-    assert {"portraits.webp", "sprites.webp", "pass.webp"} <= loaded, loaded
+    assert {"portraits.webp", "sprites.webp", "pass.webp", "leaders.webp", "heroes.webp"} <= loaded, loaded
     m = page.request.get(url + "assets/manifest.json").json()
     for row in m["files"]:
         response = page.request.get(url + "assets/" + row["file"])

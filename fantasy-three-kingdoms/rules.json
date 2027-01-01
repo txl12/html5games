@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "roundLimit": 30,
   "pointsPerLevel": 3,
   "initialXp": 100,
@@ -327,7 +327,8 @@
         "onTransform": "clear",
         "source": "docs/UNIQUE.md",
         "sourceStatus": "unverified"
-      }
+      },
+      "gender": "male"
     },
     {
       "id": "zhaoyun",
@@ -377,7 +378,8 @@
         "onTransform": "clear",
         "source": "docs/UNIQUE.md",
         "sourceStatus": "unverified"
-      }
+      },
+      "gender": "male"
     },
     {
       "id": "yueying",
@@ -427,7 +429,8 @@
         "onTransform": "clear",
         "source": "docs/UNIQUE.md",
         "sourceStatus": "unverified"
-      }
+      },
+      "gender": "female"
     }
   ],
   "enemies": [

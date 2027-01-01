@@ -180,7 +180,7 @@ dialog::backdrop{background:#050b0dc7;backdrop-filter:blur(3px)}
 .result h1{font-size:clamp(34px,5vw,50px);color:#ffe2a1;margin-top:8px}
 .result .inline{margin-top:16px;align-items:stretch}
 .result button{font-size:16px;letter-spacing:0;padding:5px 6px}
-[aria-busy=true] button{pointer-events:none}
+[aria-busy=true] button:not([data-do=skip]){pointer-events:none}
 @media(max-width:1030px){
 .commands{grid-template-columns:190px 1fr 179px;gap:10px}
 .actions button{flex-direction:column;gap:2px;font-size:15px}
@@ -463,3 +463,19 @@ details summary{margin-top:12px;color:var(--gold);cursor:pointer}
   .vial h3{margin:0;font-size:15px}
   dialog:has(.vial)>p:last-of-type{grid-column:2;grid-row:4}
 }
+
+.gender-row,.lesson>div{display:flex;gap:10px;align-items:center}
+.gender-row{margin:10px 0}.gender-row .switch{flex:1}
+.discipline .bio{margin:12px 0}.discipline p{font-size:13px}
+.lesson{border:1px solid #bd975154;margin:8px 0;padding:10px;background:#0c202394}
+.lesson.worn{border-color:#ceb371;background:linear-gradient(115deg,#6a4c2980,#21161282)}
+.lesson>div>b{color:#ffdb91;font-size:17px}
+.lesson button{min-height:35px;margin-left:auto}
+.lesson small{color:#afc8c9}
+.lesson p{margin-top:4px}
+html[data-fx=off] #embers,html[data-fx=off] .delta{display:none}
+html[data-fx=off] .unit *,html[data-fx=off] button{animation:none!important;transition:none!important}
+.ticker button[data-do=skip]{color:#ffd580;min-width:78px}
+
+.sprite.captain,.face.captain{background-image:url("assets/leaders.webp");background-size:300% 200%}
+.face.captain{background-size:900% 600%;background-color:#334541}

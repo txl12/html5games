@@ -20,7 +20,6 @@ def run(browser, url, folder):
         page.click(action("menu"))
         page.click(action("tryArt"))
 
-    costume()
     request(page, "start", action("start"))
     ready(page)
     for w, h in ((390, 844), (320, 568), (844, 390), (1366, 820)):

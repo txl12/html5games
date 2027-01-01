@@ -1,0 +1,131 @@
+{
+  "cases": [
+    {
+      "job": "vanguard",
+      "gender": "male",
+      "exclusive": "cleave",
+      "shared": "sacrifice",
+      "creation": {
+        "width": 568,
+        "height": 320,
+        "buttons": 7,
+        "issues": []
+      },
+      "book": {
+        "width": 568,
+        "height": 320,
+        "buttons": 6,
+        "issues": []
+      },
+      "freshLogin": true,
+      "cast": "力劈华山"
+    },
+    {
+      "job": "vanguard",
+      "gender": "female",
+      "exclusive": "surge",
+      "shared": "bastion",
+      "creation": {
+        "width": 320,
+        "height": 568,
+        "buttons": 7,
+        "issues": []
+      },
+      "book": {
+        "width": 320,
+        "height": 568,
+        "buttons": 6,
+        "issues": []
+      },
+      "roundTrip": true,
+      "freshLogin": true,
+      "cast": "排山倒海"
+    },
+    {
+      "job": "scholar",
+      "gender": "male",
+      "exclusive": "confuse",
+      "shared": "snare",
+      "creation": {
+        "width": 568,
+        "height": 320,
+        "buttons": 7,
+        "issues": []
+      },
+      "book": {
+        "width": 568,
+        "height": 320,
+        "buttons": 6,
+        "issues": []
+      },
+      "freshLogin": true,
+      "cast": "趁火打劫"
+    },
+    {
+      "job": "scholar",
+      "gender": "female",
+      "exclusive": "seal",
+      "shared": "rescue",
+      "creation": {
+        "width": 320,
+        "height": 568,
+        "buttons": 7,
+        "issues": []
+      },
+      "book": {
+        "width": 320,
+        "height": 568,
+        "buttons": 6,
+        "issues": []
+      },
+      "freshLogin": true,
+      "cast": "四面楚歌"
+    },
+    {
+      "job": "ranger",
+      "gender": "male",
+      "exclusive": "thunder",
+      "shared": "rain",
+      "creation": {
+        "width": 568,
+        "height": 320,
+        "buttons": 7,
+        "issues": []
+      },
+      "book": {
+        "width": 568,
+        "height": 320,
+        "buttons": 6,
+        "issues": []
+      },
+      "freshLogin": true,
+      "cast": "五雷轰顶"
+    },
+    {
+      "job": "ranger",
+      "gender": "female",
+      "exclusive": "poison",
+      "shared": "blaze",
+      "creation": {
+        "width": 320,
+        "height": 568,
+        "buttons": 7,
+        "issues": []
+      },
+      "book": {
+        "width": 320,
+        "height": 568,
+        "buttons": 6,
+        "issues": []
+      },
+      "freshLogin": true,
+      "cast": "巫蛊极毒"
+    }
+  ],
+  "legacy": {
+    "gender": "female",
+    "retained": "bastion",
+    "canChooseAgain": false
+  },
+  "errors": []
+}

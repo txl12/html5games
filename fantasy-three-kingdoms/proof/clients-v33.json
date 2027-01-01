@@ -1,0 +1,312 @@
+{
+  "events": [
+    {
+      "emulatedCPU": 1,
+      "framesRecorded": 0,
+      "events": [
+        "凌霄施展【五雷轰顶】，黄巾术士受到64伤害。",
+        "赵云施展【挑枪】，黄巾术士受到38伤害，虚弱1回合。",
+        "【无双】赵云·银枪照夜，追击黄巾术士造成15伤害。",
+        "赵云获得【枪围】1层，减伤4%，本场常驻。",
+        "黄巾术士施展【扬沙】，赵云受到18伤害，迟缓2回合。",
+        "【无双】黄巾术士·黄天蔽日，追击赵云造成1伤害。",
+        "黄巾力士施展【重锤】，赵云受到41伤害，破甲2回合。",
+        "【无双】黄巾力士·擂鼓震天，追击赵云造成7伤害。"
+      ],
+      "maxCanvas": 1,
+      "displaySamples": 276,
+      "medianFrameMs": 16.7,
+      "p95FrameMs": 50.0,
+      "meanRafHz": 43.7,
+      "skipToNextMs": 50.4,
+      "serverMatches": true,
+      "errors": []
+    },
+    {
+      "emulatedCPU": 4,
+      "framesRecorded": 0,
+      "events": [
+        "凌霄施展【五雷轰顶】，黄巾术士受到64伤害。",
+        "赵云施展【挑枪】，黄巾术士受到38伤害，虚弱1回合。",
+        "【无双】赵云·银枪照夜，追击黄巾术士造成15伤害。",
+        "赵云获得【枪围】1层，减伤4%，本场常驻。",
+        "黄巾术士施展【扬沙】，赵云受到18伤害，迟缓2回合。",
+        "【无双】黄巾术士·黄天蔽日，追击赵云造成1伤害。",
+        "黄巾力士施展【重锤】，赵云受到41伤害，破甲2回合。",
+        "【无双】黄巾力士·擂鼓震天，追击赵云造成7伤害。"
+      ],
+      "maxCanvas": 1,
+      "displaySamples": 149,
+      "medianFrameMs": 33.35,
+      "p95FrameMs": 116.7,
+      "meanRafHz": 22.0,
+      "skipToNextMs": 181.1,
+      "serverMatches": true,
+      "errors": []
+    },
+    {
+      "emulatedCPU": 1,
+      "framesRecorded": 145,
+      "events": [
+        "凌霄施展【五雷轰顶】，黄巾术士受到64伤害。",
+        "赵云施展【挑枪】，黄巾术士受到38伤害，虚弱1回合。",
+        "【无双】赵云·银枪照夜，追击黄巾术士造成15伤害。",
+        "赵云获得【枪围】1层，减伤4%，本场常驻。",
+        "黄巾术士施展【扬沙】，赵云受到18伤害，迟缓2回合。",
+        "【无双】黄巾术士·黄天蔽日，追击赵云造成1伤害。",
+        "黄巾力士施展【重锤】，赵云受到41伤害，破甲2回合。",
+        "【无双】黄巾力士·擂鼓震天，追击赵云造成7伤害。"
+      ],
+      "maxCanvas": 1,
+      "displaySamples": 136,
+      "medianFrameMs": 33.4,
+      "p95FrameMs": 83.3,
+      "meanRafHz": 22.6,
+      "skipToNextMs": 24.2,
+      "serverMatches": true,
+      "errors": []
+    }
+  ],
+  "pve": {
+    "rounds": 5,
+    "result": "win",
+    "passive": true,
+    "player": {
+      "name": "林长风",
+      "wins": 1,
+      "level": 2,
+      "points": 2
+    },
+    "progress": 8,
+    "testLevel": 60,
+    "clean_login_restored": true,
+    "continued": true
+  },
+  "duel": {
+    "browser": "143.0.7499.0",
+    "unitsPerSide": 4,
+    "desktop": [
+      1366,
+      820
+    ],
+    "mobile": [
+      390,
+      844
+    ],
+    "guestResult": "lose",
+    "headings": [
+      "旗开得胜",
+      "惜败沙场"
+    ],
+    "turns": [
+      {
+        "round": 1,
+        "events": 29,
+        "hp": [
+          661,
+          0,
+          627,
+          594,
+          294,
+          219,
+          400,
+          443
+        ]
+      },
+      {
+        "round": 2,
+        "events": 16,
+        "hp": [
+          154,
+          0,
+          627,
+          594,
+          599,
+          0,
+          270,
+          337
+        ]
+      },
+      {
+        "round": 3,
+        "events": 10,
+        "hp": [
+          0,
+          0,
+          706,
+          594,
+          441,
+          0,
+          691,
+          337
+        ]
+      },
+      {
+        "round": 4,
+        "events": 6,
+        "hp": [
+          0,
+          0,
+          590,
+          594,
+          308,
+          0,
+          691,
+          717
+        ]
+      },
+      {
+        "round": 5,
+        "events": 5,
+        "hp": [
+          0,
+          0,
+          368,
+          594,
+          214,
+          0,
+          691,
+          717
+        ]
+      },
+      {
+        "round": 6,
+        "events": 9,
+        "hp": [
+          0,
+          0,
+          0,
+          677,
+          50,
+          0,
+          691,
+          717
+        ]
+      },
+      {
+        "round": 7,
+        "events": 5,
+        "hp": [
+          0,
+          0,
+          0,
+          551,
+          602,
+          0,
+          691,
+          717
+        ]
+      },
+      {
+        "round": 8,
+        "events": 5,
+        "hp": [
+          0,
+          0,
+          0,
+          0,
+          602,
+          0,
+          691,
+          717
+        ]
+      }
+    ],
+    "resumedPending": true,
+    "unchangedProfiles": true,
+    "passiveEvents": 22,
+    "javascriptErrors": [],
+    "missingFiles": []
+  },
+  "costume": {
+    "poses": [
+      "sprite illustration zhaoyun strike",
+      "sprite illustration yueying strike"
+    ],
+    "errors": [],
+    "missing": []
+  },
+  "layout": {
+    "layout": [
+      {
+        "stage": "create",
+        "width": 320,
+        "height": 568,
+        "docWidth": 320,
+        "docHeight": 963,
+        "blocked": [],
+        "clipped": []
+      },
+      {
+        "stage": "camp",
+        "width": 320,
+        "height": 568,
+        "docWidth": 320,
+        "docHeight": 909,
+        "blocked": [],
+        "clipped": []
+      },
+      {
+        "stage": "team",
+        "width": 320,
+        "height": 568,
+        "docWidth": 320,
+        "docHeight": 947,
+        "blocked": [],
+        "clipped": []
+      },
+      {
+        "stage": "fight320",
+        "width": 320,
+        "height": 568,
+        "docWidth": 320,
+        "docHeight": 568,
+        "blocked": [],
+        "clipped": []
+      },
+      {
+        "stage": "fight568",
+        "width": 568,
+        "height": 320,
+        "docWidth": 568,
+        "docHeight": 320,
+        "blocked": [],
+        "clipped": []
+      },
+      {
+        "stage": "fight360",
+        "width": 360,
+        "height": 800,
+        "docWidth": 360,
+        "docHeight": 800,
+        "blocked": [],
+        "clipped": []
+      },
+      {
+        "stage": "fight430",
+        "width": 430,
+        "height": 932,
+        "docWidth": 430,
+        "docHeight": 932,
+        "blocked": [],
+        "clipped": []
+      }
+    ],
+    "assets": [
+      "heroes.webp",
+      "leaders.webp",
+      "pass.webp",
+      "portraits.webp",
+      "poses.css",
+      "sprites.webp"
+    ],
+    "manifestVerified": 5,
+    "pageErrors": [],
+    "httpErrors": [],
+    "longNameLabel": true,
+    "verifiedAllyTarget": true,
+    "verifiedRankChange": true,
+    "guideStepsVerified": 10
+  },
+  "gateway": "PASS path, health, 2 isolated browser registrations, disabled test tool, origin rejection, locked duel, round 2."
+}

@@ -43,6 +43,37 @@
           "name": "黄巾术士"
         }
       ]
+    },
+    "captains": {
+      "columns": 3,
+      "rows": 2,
+      "order": "row-major",
+      "items": [
+        {
+          "id": "vanguard-male",
+          "name": "武士 · 男"
+        },
+        {
+          "id": "scholar-male",
+          "name": "文人 · 男"
+        },
+        {
+          "id": "ranger-male",
+          "name": "异人 · 男"
+        },
+        {
+          "id": "vanguard-female",
+          "name": "武士 · 女"
+        },
+        {
+          "id": "scholar-female",
+          "name": "文人 · 女"
+        },
+        {
+          "id": "ranger-female",
+          "name": "异人 · 女"
+        }
+      ]
     }
   },
   "files": [
@@ -88,6 +119,18 @@
       "bytes": 294,
       "sha256": "6a4a763e3c29912658256584f31dc875798e49057f2e2ac06f8c844244728d07",
       "viewBox": "0 0 48 48"
+    },
+    {
+      "file": "leaders.webp",
+      "role": "三职业男女主将，建角、军营、战斗与头像",
+      "source": "ImageGen",
+      "bytes": 346466,
+      "sha256": "9ecdc4372d8eac3d4daf491342c68a9832c2b0c3afc70e2a6b86d0557a7f99fe",
+      "promptFile": "docs/ART33.md",
+      "width": 1536,
+      "height": 1024,
+      "alpha": true,
+      "grid": "captains"
     }
   ]
 }

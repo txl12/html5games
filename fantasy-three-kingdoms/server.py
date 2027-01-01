@@ -18,6 +18,7 @@ import duel
 import distinction
 import progress
 import medicine
+import techniques
 import engine
 from engine import Error, fields, require
 
@@ -29,6 +30,8 @@ LIFETIME = 7 * 86400
 ROUTES = {
     **duel.ROUTES,
     **progress.ROUTES,
+    "gender": ("gender",),
+    "technique": ("revision", "op", "id"),
     "maxLevel": (),
     "quality": ("trueGeneral",),
     "allyTrain": ("stat",),
@@ -165,7 +168,10 @@ def _dispatch(conn, route, data, token, test_tools):
     """Caller holds a transaction through validation, transition and persistence."""
     digest = digest_session(token)
     new_cookie = None
-    if route == "setup" and type(data) is dict and "deputies" in data:
+    if route == "create" and type(data) is dict and "gender" in data:
+        fields(data, *ROUTES["create"], "gender")
+        require(data["gender"] in techniques.GENDERS, "性别无效")
+    elif route == "setup" and type(data) is dict and "deputies" in data:
         fields(data, "deputies", "formation")
         require(type(data["deputies"]) is list, "请按顺序选择副将")
         data = dict(deputy=data["deputies"], formation=data["formation"])
@@ -233,7 +239,11 @@ def _dispatch(conn, route, data, token, test_tools):
                          (encode(turns), encode(b), bid, owner))
         else:
             require(not active, "请先结束当前战斗", 409)
-            if route == "setup":
+            if route == "gender":
+                techniques.choose(p, **data)
+            elif route == "technique":
+                techniques.modify(p, **data)
+            elif route == "setup":
                 engine.set_team(p, **data)
             elif route == "train":
                 engine.train(p, data["stat"])
@@ -250,6 +260,8 @@ def _dispatch(conn, route, data, token, test_tools):
                 engine.max_level(p)
             elif route in progress.ROUTES:
                 progress.apply(p, route, data)
+                if data["op"] == "transfer":
+                    p["techniques"]["revision"] += 1
             elif route == "start":
                 bid = secrets.token_hex(16)
                 b = engine.begin(p, data["stage"], bid)

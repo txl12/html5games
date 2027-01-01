@@ -1,0 +1,70 @@
+/* Visual effects only. The entire layer is transparent to hit testing. */
+.fx-trace,.piece .fx-breath {
+  display:block; position:absolute; inset:0; width:100%; height:100%;
+  pointer-events:none; user-select:none; overflow:visible;
+}
+.fx-trace { z-index:2; }
+.piece .fx-breath { z-index:1; }
+.fx-west { transform:scaleX(-1); }
+.dead .fx-breath,.fx-acting .fx-breath { display:none; }
+.fx-breath .fx-silk {
+  transform-origin:0 0;
+  animation:fx-sway 3.3s ease-in-out var(--fx-delay) infinite alternate;
+}
+.fx-silk path+path { opacity:.52; }
+.fx-breath .fx-mote {
+  animation:fx-ember 3.7s ease-out var(--fx-delay) infinite;
+}
+.fx-breath .fx-mote:last-child { animation-delay:calc(var(--fx-delay) - 1.9s); }
+.fx-breath .fx-light {
+  transform-origin:0 0;
+  animation:fx-shine 4.4s ease-out var(--fx-delay) infinite;
+}
+.fx-breath .fx-chest {
+  transform-origin:50% 48%;
+  animation:fx-inhale 2.2s ease-in-out var(--fx-delay) infinite alternate;
+}
+.fx-breath .fx-ring { display:none; }
+.fx-ward .fx-ring {
+  display:block;
+  animation:fx-inhale 2.4s ease-in-out var(--fx-delay) infinite alternate;
+}
+@keyframes fx-sway {
+  0% { transform:rotate(-3deg) skewY(2deg); }
+  46% { transform:rotate(3deg) skewY(-5deg); }
+  100% { transform:rotate(-8deg) skewY(6deg); }
+}
+@keyframes fx-inhale {
+  from { transform:translateY(0); opacity:.28; }
+  to { transform:translateY(-1.35px); opacity:.78; }
+}
+@keyframes fx-shine {
+  0%,46%,75%,100% { transform:scale(.22) rotate(0deg); opacity:0; }
+  55% { transform:scale(1) rotate(36deg); opacity:.94; }
+  63% { transform:scale(.64) rotate(72deg); opacity:.54; }
+}
+@keyframes fx-ember {
+  0% { transform:translate(0,0); opacity:0; }
+  36% { transform:translate(-3px,-8px); opacity:.84; }
+  100% { transform:translate(2px,-23px); opacity:0; }
+}
+/* Keep reduced motion and the game switch independent of JavaScript timers. */
+html[data-fx=off] :is(.fx-breath,.fx-trace){ display:none; }
+html[data-fx=off] .fx-breath * { animation:none; }
+@media (prefers-reduced-motion:reduce) {
+  .fx-breath,.piece .fx-breath,.fx-trace { display:none; }
+  .fx-breath * { animation:none; }
+}
+@media (max-width:540px) {
+  .crowded .fx-breath .fx-mote:last-child { display:none; }
+}
+
+/* Suspend off-stage decoration and cache moving pieces during playback. */
+body:has(.arena) #embers{display:none}
+[aria-busy=true] .fx-breath *{animation-play-state:paused}
+[aria-busy=true] .field .piece{will-change:translate}
+@media(max-width:720px),(max-height:540px){
+  .field .piece .sprite{filter:none}
+  .field .piece .fx-breath{contain:paint}
+  [aria-busy=true] .fx-breath :is(.fx-mote,.fx-chest,.fx-light){display:none}
+}

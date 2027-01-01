@@ -48,7 +48,9 @@ with TemporaryDirectory() as d:
             raise RuntimeError('health check failed')
         assert health['status']=='ok'
         visit(prefix)
-        for f in ('pass.webp','portraits.webp','seal.svg','sprites.webp'):
+        for f in ("battle-fx.js","battle-fx.css","battle-sound.js"):
+            assert sha256(visit(prefix+f)[0]).hexdigest()==listed["web/"+f]
+        for f in ('pass.webp','portraits.webp','seal.svg','sprites.webp','leaders.webp'):
             assert sha256(visit(prefix+'assets/'+f)[0]).hexdigest()==listed['web/assets/'+f]
         for f in ("index.html", "art.css", "art.js", "poses.css", "heroes.webp"):
             assert sha256(visit(prefix+"art-lab/"+f)[0]).hexdigest()==listed["web/art-lab/"+f]

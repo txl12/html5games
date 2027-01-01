@@ -1,0 +1,18 @@
+{
+  "evidence": "docs/REFERENCE-AUDIT.md#b3",
+  "notice": "2022 年渠道资料用于判断技能方向和明确标出的性别。未标性别的六项暂按本职业通用开放。数值、等级和控制时长为独立试验配置。",
+  "items": [
+    {"id":"cleave","job":"vanguard","gender":"male","name":"力劈华山","desc":"削去单个敌人当前气血的24%与精力的20%。","type":"atk","style":"drain","power":24,"drain":20},
+    {"id":"surge","job":"vanguard","gender":"female","name":"排山倒海","desc":"削去单个敌人当前气血的20%与精力的28%。","type":"atk","style":"drain","power":20,"drain":28},
+    {"id":"sacrifice","job":"vanguard","gender":"any","name":"舍命一击","desc":"消耗自身当前气血，发起无视防御的物理重击。自身至少保留1点气血。","type":"atk","style":"sacrifice","power":175,"risk":10},
+    {"id":"bastion","job":"vanguard","gender":"any","name":"固若金汤","desc":"全队获得铁壁，受到物理与法术伤害降低20%，至下轮末。","type":"ward","style":"ward","target":"self","power":20,"hit":100},
+    {"id":"confuse","job":"scholar","gender":"male","name":"趁火打劫","desc":"令一名敌人陷入乱，随机普攻其他存活者，至下轮末。","type":"control","style":"control","control":"乱","power":0,"hit":83},
+    {"id":"seal","job":"scholar","gender":"female","name":"四面楚歌","desc":"封住一名敌人的行动，至下轮末。","type":"control","style":"control","control":"封","power":0,"hit":83},
+    {"id":"snare","job":"scholar","gender":"any","name":"画地为牢","desc":"围困一名敌人至下轮末，仍能用药，受到直接攻击解除。","type":"control","style":"control","control":"围","power":0,"hit":95},
+    {"id":"rescue","job":"scholar","gender":"any","name":"暗渡陈仓","desc":"尝试为一个友方目标解除乱、封、围。","type":"release","style":"release","target":"friend","power":0,"hit":90},
+    {"id":"thunder","job":"ranger","gender":"male","name":"五雷轰顶","desc":"以强力雷术打击单个敌人。","type":"mag","style":"bolt","power":195,"hit":91},
+    {"id":"poison","job":"ranger","gender":"female","name":"巫蛊极毒","desc":"单体毒术，随后两轮开始时各损失首击一半气血，可叠加两层。","type":"mag","style":"poison","power":110,"layers":2,"ticks":2},
+    {"id":"rain","job":"ranger","gender":"any","name":"呼风唤雨","desc":"必中群法，对其他目标造成主招式80%强度的攻击。","type":"mag","style":"rain","power":108,"splash":80,"hit":100},
+    {"id":"blaze","job":"ranger","gender":"any","name":"妖火燎原","desc":"必中群法，集中打击指定目标，其他目标受到55%强度的攻击。","type":"mag","style":"blaze","power":134,"splash":55,"hit":100}
+  ]
+}

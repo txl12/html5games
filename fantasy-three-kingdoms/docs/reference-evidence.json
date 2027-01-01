@@ -7,7 +7,10 @@
     "baseline": "烽火将星 v0.3.1",
     "rulesVersion": 4,
     "reviewFor": "烽火将星 v0.3.2",
-    "reviewRulesVersion": 5
+    "reviewRulesVersion": 5,
+    "nextReviewFor": "烽火将星 v0.3.3",
+    "nextReviewBase": "c8c3ce6",
+    "nextRulesVersion": 6
   },
   "grades": {
     "U": "玩家指定的项目行为",
@@ -62,6 +65,15 @@
       "version": null,
       "url": null,
       "limit": "待机自身不产生增益。未给药品种类、治疗量或技能参数。"
+    },
+    {
+      "id": "U6",
+      "title": "玩家确认角色分性别，技能有专属与通用之分",
+      "grade": "U",
+      "publishedOn": "2027-01-01",
+      "version": null,
+      "url": null,
+      "limit": "只确认分类存在。未指定逐项名单、补选次数、技能槽数、传承范围或男女间的数值差异。"
     },
     {
       "id": "A1",
@@ -226,6 +238,24 @@
       "limit": "仅支持系列关系。帖文未逐项比较机制，作者认证待核。"
     },
     {
+      "id": "C9",
+      "title": "高手游职业专技介绍",
+      "grade": "C",
+      "publishedOn": "2024-12-26",
+      "version": "汉风幻想三国OL，未标版本号",
+      "url": "https://www.gaoshouyou.com/zhuanqu/836194.html",
+      "limit": "12 项顺序、性别标记和内容都与 B3 重合，合并判断。不能据转载年份认定 2024 年或此后仍然如此。"
+    },
+    {
+      "id": "C10",
+      "title": "高手游副将获取与培养介绍",
+      "grade": "C",
+      "publishedOn": "2024-12-26",
+      "version": "汉风幻想三国OL，未标版本号",
+      "url": "https://www.gaoshouyou.com/zhuanqu/836196.html",
+      "limit": "与 B2 的十级副将学技定职业示例高度重合，不能证明主将传承或全部副将通用。"
+    },
+    {
       "id": "D1",
       "title": "第三方小米版介绍的天赋石段落",
       "grade": "D",
@@ -369,7 +399,7 @@
       "source": "A2",
       "version": "2.7.5",
       "date": "2025-09-28",
-      "summary": "仙貂蝉无双、战中物品与副将列表、技能蓝量不足提示"
+      "summary": "仙貂蝉无双、战中物品与副将列表、技能蓝量不足提示、女武士造型"
     },
     {
       "source": "A2",
@@ -387,7 +417,7 @@
       "source": "A2",
       "version": "2.8.1",
       "date": "2026-03-12",
-      "summary": "神诸葛无双外观动画"
+      "summary": "神诸葛无双外观动画、男武士造型动画"
     },
     {
       "source": "A2",
@@ -432,6 +462,18 @@
         "汉风幻想三国 普攻 回蓝 先手"
       ],
       "result": "仅查公开文字。未核到同版本技能费用表、药品恢复数值、用药先手或普攻回精。未找到含同场前后数值和客户端版本的可靠截图记录。",
+      "url": null
+    },
+    {
+      "channel": "性别与学技",
+      "queries": [
+        "汉风幻想三国 通用技能 男文 女文 围 封",
+        "幻想三国 暗渡陈仓 男女 共用",
+        "幻想三国 呼风唤雨 男女 异人",
+        "site:17hf.cn 幻想三国 性别 技能",
+        "汉风幻想三国 性别 转职 保留"
+      ],
+      "result": "官网、商店及可查公开攻略未给出现版逐项通用名单。旧文性别标记有交叉重复，未能证明原版转职后保留哪些技能和熟练度。",
       "url": null
     }
   ],
@@ -525,6 +567,18 @@
       "decision": "新局按待机验收，仍可能受伤或触发独立状态。基线防御会回精、减伤，仅用于复核旧战报。"
     },
     {
+      "id": "P0-09",
+      "topic": "角色性别与技能权限",
+      "status": "user",
+      "sources": [
+        "U6",
+        "A2",
+        "B3"
+      ],
+      "summary": "玩家确认存在性别专属和通用技能。官方 iOS 记录涉及男、女武士造型，未提供专属权限表。",
+      "decision": "主将按职业与性别联合校验。未选性别的旧档保留原有进度，可自行补选。战中既有技能和旧战报按创建时规则解释。"
+    },
+    {
       "id": "P1-01",
       "topic": "属性与派生值",
       "status": "historical",
@@ -584,7 +638,7 @@
         "C4"
       ],
       "summary": "旧文区分单体削减气血和精力、耗自身生命的破防攻击、友军抗性增益。",
-      "decision": "专技当前为单体破甲。耗血能否致死、减耗顺序、抗性时长未核实。"
+      "decision": "基线专技为单体破甲。耗血能否致死、减耗顺序、抗性时长未核实。"
     },
     {
       "id": "P1-06",
@@ -607,7 +661,7 @@
         "C5"
       ],
       "summary": "旧文分单体雷击、可重复施加的毒和两种必中群法。毒的后续伤害在下轮行动前结算，旧文称为首击的一半。",
-      "decision": "当前为迟缓和追击。必中只适用于文中指定群法。目标上限、毒层数及持续轮次、抗性和躲避公式不明。"
+      "decision": "基线为迟缓和追击。必中只适用于文中指定群法。目标上限、毒层数及持续轮次、抗性和躲避公式不明。"
     },
     {
       "id": "P1-08",
@@ -708,6 +762,32 @@
       ],
       "summary": "历史资料支持技能耗精、战斗用药、部分武士专技削精力。小米另有南华承伤扣蓝显示修复。",
       "decision": "待机没有回精。不能据特例推断人人承伤掉蓝或回蓝。初始、上限、普攻、轮末、受击和场间恢复分别待核。"
+    },
+    {
+      "id": "P1-16",
+      "topic": "历史性别标注",
+      "status": "historical",
+      "sources": [
+        "B3",
+        "C4",
+        "C5",
+        "C9"
+      ],
+      "summary": "2022 年旧表每职业有两项明确标男或女，另两项没有标注。C4 只覆盖武士和文人，C5 对雷与毒的偏好不能推出性别限制，C9 与 B3 同文。",
+      "decision": "六项未标保持未知。项目内按职业开放给两种性别是一项试验选择，不能用作原作通用名单。"
+    },
+    {
+      "id": "P1-17",
+      "topic": "学习与传承",
+      "status": "partial",
+      "sources": [
+        "B2",
+        "B4",
+        "C10",
+        "A2"
+      ],
+      "summary": "旧文举例部分副将十级学技可改变职业，另有于吉不能学巫蛊极毒的个例。官方只提到副将转世职业历程。",
+      "decision": "不能将于吉的限制归因于单一条件，亦不能把副将示例转为主将学技门槛。主将可学数量、装配槽、熟练度跨技能和跨职业继承均待核。"
     },
     {
       "id": "P2-01",
@@ -954,8 +1034,12 @@
       "mpCost": null,
       "status": "historical",
       "sources": [
-        "B3"
-      ]
+        "B3",
+        "C9"
+      ],
+      "genderEvidence": "historical",
+      "projectId": "cleave",
+      "projectGender": "male"
     },
     {
       "job": "武士",
@@ -966,8 +1050,12 @@
       "mpCost": null,
       "status": "historical",
       "sources": [
-        "B3"
-      ]
+        "B3",
+        "C9"
+      ],
+      "genderEvidence": "historical",
+      "projectId": "surge",
+      "projectGender": "female"
     },
     {
       "job": "武士",
@@ -978,8 +1066,12 @@
       "mpCost": null,
       "status": "historical",
       "sources": [
-        "B3"
-      ]
+        "B3",
+        "C9"
+      ],
+      "genderEvidence": "unknown",
+      "projectId": "sacrifice",
+      "projectGender": "any"
     },
     {
       "job": "武士",
@@ -990,8 +1082,12 @@
       "mpCost": null,
       "status": "historical",
       "sources": [
-        "B3"
-      ]
+        "B3",
+        "C9"
+      ],
+      "genderEvidence": "unknown",
+      "projectId": "bastion",
+      "projectGender": "any"
     },
     {
       "job": "文人",
@@ -1002,8 +1098,12 @@
       "mpCost": null,
       "status": "historical",
       "sources": [
-        "B3"
-      ]
+        "B3",
+        "C9"
+      ],
+      "genderEvidence": "historical",
+      "projectId": "confuse",
+      "projectGender": "male"
     },
     {
       "job": "文人",
@@ -1014,8 +1114,12 @@
       "mpCost": null,
       "status": "historical",
       "sources": [
-        "B3"
-      ]
+        "B3",
+        "C9"
+      ],
+      "genderEvidence": "historical",
+      "projectId": "seal",
+      "projectGender": "female"
     },
     {
       "job": "文人",
@@ -1026,8 +1130,12 @@
       "mpCost": null,
       "status": "historical",
       "sources": [
-        "B3"
-      ]
+        "B3",
+        "C9"
+      ],
+      "genderEvidence": "unknown",
+      "projectId": "snare",
+      "projectGender": "any"
     },
     {
       "job": "文人",
@@ -1038,8 +1146,12 @@
       "mpCost": null,
       "status": "historical",
       "sources": [
-        "B3"
-      ]
+        "B3",
+        "C9"
+      ],
+      "genderEvidence": "unknown",
+      "projectId": "rescue",
+      "projectGender": "any"
     },
     {
       "job": "异人",
@@ -1050,8 +1162,12 @@
       "mpCost": null,
       "status": "historical",
       "sources": [
-        "B3"
-      ]
+        "B3",
+        "C9"
+      ],
+      "genderEvidence": "historical",
+      "projectId": "thunder",
+      "projectGender": "male"
     },
     {
       "job": "异人",
@@ -1062,8 +1178,12 @@
       "mpCost": null,
       "status": "historical",
       "sources": [
-        "B3"
-      ]
+        "B3",
+        "C9"
+      ],
+      "genderEvidence": "historical",
+      "projectId": "poison",
+      "projectGender": "female"
     },
     {
       "job": "异人",
@@ -1074,8 +1194,12 @@
       "mpCost": null,
       "status": "historical",
       "sources": [
-        "B3"
-      ]
+        "B3",
+        "C9"
+      ],
+      "genderEvidence": "unknown",
+      "projectId": "rain",
+      "projectGender": "any"
     },
     {
       "job": "异人",
@@ -1086,8 +1210,12 @@
       "mpCost": null,
       "status": "historical",
       "sources": [
-        "B3"
-      ]
+        "B3",
+        "C9"
+      ],
+      "genderEvidence": "unknown",
+      "projectId": "blaze",
+      "projectGender": "any"
     }
   ],
   "checks": [
@@ -1132,6 +1260,34 @@
       "evidence": "新版按玩家指定待机。",
       "acceptance": "主将缺精力时待机，核对前后数值、受伤和战报。另用空白浏览器重登核库存及战局。",
       "pending": "普通攻击回精与待机分开确认。"
+    },
+    {
+      "id": "G1",
+      "rule": "P0-09",
+      "evidence": "官方有男女武士造型记录，旧表按职业分男女。",
+      "acceptance": "三职业各试男、女。确认可输入姓名、创建入营、刷新后保留选择。",
+      "pending": "初始职业或性别是否影响基础数值？"
+    },
+    {
+      "id": "G2",
+      "rule": "P1-16",
+      "evidence": "每个职业有两项旧表未标性别。",
+      "acceptance": "分别核对本项目专属、通用和不符条件的禁用项。切换角色后重新读取权限。",
+      "pending": "六项未标技能的真实约束各是什么？"
+    },
+    {
+      "id": "G3",
+      "rule": "P1-17",
+      "evidence": "旧文只给出副将学习的部分例子。",
+      "acceptance": "学技与装备分别校验。核对转职后可选集、转回后已学记录、重登后出战的技能。",
+      "pending": "主将和副将的学习、传承及装备上限是否相同？"
+    },
+    {
+      "id": "G4",
+      "rule": "P0-09",
+      "evidence": "旧档没有玩家主动选择的性别。",
+      "acceptance": "旧档进营后可以补选。核对补选前后姓名、进度与无双，重登不可再补。",
+      "pending": "补选是本项目的存档迁移，原作无对应证据。"
     }
   ]
 }

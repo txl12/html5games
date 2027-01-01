@@ -120,7 +120,7 @@ def join(conn, owner, player, code):
     require(row is not None, "房间不存在或已关闭", 404)
     state = json.loads(row["body"])
     require(state["status"] == "waiting" and now() < state["deadline"], "房间已满或已过期", 409)
-    if state["version"] in (1, 2, 3, 4):
+    if state["version"] in (1, 2, 3, 4, 5):
         state["version"] = engine.VERSION
     require(state["version"] == engine.VERSION, "战斗规则已更新，请重建房间", 409)
     host = engine.ensure(json.loads(row["player"]))
@@ -128,7 +128,7 @@ def join(conn, owner, player, code):
     units = engine.squad(host)
     for u in engine.squad(player):
         units.append(u | {"id": SWAP[u["id"]], "side": "them"})
-    battle = dict(id=row["id"], stage="duel", round=1, units=units, log=[], reward=None,
+    battle = dict(id=row["id"], version=engine.VERSION, stage="duel", round=1, units=units, log=[], reward=None,
                   status="active")
     engine.freeze_energy(battle)
     battle["medicines"] = deepcopy(medicine.catalog())
@@ -159,7 +159,7 @@ def finish(state, reason, winner=None):
 
 
 def submit(state, seat, orders, clock):
-    require(state["version"] in (4, engine.VERSION), "战斗规则已更新，请结束本场约战", 409)
+    require(state["version"] in (4, 5, engine.VERSION), "战斗规则已更新，请结束本场约战", 409)
     require(state["orders"][seat] is None, "本回合已经下令", 409)
     b = state["battle"]
     engine.validate(invert(b) if seat else b, orders)

@@ -7,10 +7,11 @@ from random import Random
 import progress
 import distinction
 import medicine
+import techniques
 
 RULES = json.loads(Path(__file__).with_name("rules.json").read_text("utf-8"))
 VERSION = RULES["version"]
-SUPPORTED = (1, 2, 3, 4, VERSION)
+SUPPORTED = (1, 2, 3, 4, 5, VERSION)
 
 
 class Error(Exception):
@@ -84,20 +85,28 @@ def energy_terms(policy, aid, level=1):
                 restoreMpSource=spec.get("restoreMpSource", "legacy"))
 
 
-def make_action(kind, aid, trained=None, policy=None):
+def make_action(kind, aid, trained=None, policy=None, spec=None):
     policy = RULES["energy"] if policy is None else policy
     a = ACTIONS[kind][aid]
     if policy is LEGACY_ENERGY and aid == "guard":
         a = a | dict(name="防御", desc="旧战局先手减伤65%，回复精力。")
     if aid != "skill":
         return a | energy_terms(policy, aid)
+    if spec:
+        a = dict(target="enemy", hit=96) | spec | dict(id="skill", techniqueId=spec["id"])
     trained = trained or mastery()
     level = trained["level"]
-    return a | trained | energy_terms(policy, aid, level) | dict(
-        nextXp=RULES["skillThreshold"] if level < MAX_SKILL else 0,
-        power=a["power"] + (level - 1) * 5,
+    style = a.get("style")
+    power = a["power"] + (level - 1) * (1 if style == "drain" else 5)
+    result = a | trained | energy_terms(policy, aid, level) | dict(
+        nextXp=RULES["skillThreshold"] if level < MAX_SKILL else 0, power=power,
         hit=min(100, a["hit"] + level - 1)
     )
+    if style == "ward":
+        result["desc"] = f'全队获得铁壁，受到物理与法术伤害降低{power}%，至下轮末。'
+    elif style == "drain":
+        result["desc"] = f'削去单个敌人当前气血的{power}%与精力的{a["drain"]}%。'
+    return result
 
 
 check_energy(RULES["energy"])
@@ -147,11 +156,11 @@ def ability(kind, trained=None, policy=None):
 
 def public_action(a):
     return {k: a[k] for k in ("id", "name", "desc", *MP_FIELDS, "target", "level", "xp",
-                             "nextXp", "hit", "power") if k in a}
+                             "nextXp", "hit", "power", "techniqueId") if k in a}
 
 
-def kit(kind, trained=None, policy=None, *, medicine_allowed=False):
-    return [public_action(make_action(kind, aid, trained, policy)) for aid in ACTIONS[kind]
+def kit(kind, trained=None, policy=None, *, medicine_allowed=False, spec=None):
+    return [public_action(make_action(kind, aid, trained, policy, spec)) for aid in ACTIONS[kind]
             if aid != "medicine" or medicine_allowed]
 
 
@@ -159,11 +168,12 @@ def catalog():
     result = {key: RULES[key] for key in ("stats", "formations", "stages", "maxLevel", "maxSkill")}
     for group in ("jobs", "deputies", "enemies"):
         result[group] = [
-            {k: item[k] for k in ("id", "name", "desc", "stats", "growth", "job")}
+            {k: item[k] for k in ("id", "name", "desc", "stats", "growth", "job", "gender") if k in item}
             | {"actions": kit(item["id"]), "unique": ability(item["id"]),
                "resist": JOBS[item["job"]]["resist"] if group != "enemies" else 0}
             for item in RULES[group]
         ]
+    result["techniques"] = techniques.CATALOG
     return result
 
 
@@ -182,7 +192,8 @@ def ensure(p):
         p.update(skill=mastery(), unique=mastery(), deputyData={
             k: make_deputy(k, p["level"], p["xp"], p["nextXp"]) for k in DEPUTIES
         })
-    for d in p["deputyData"].values():
+    for kind, d in p["deputyData"].items():
+        d["gender"] = DEPUTIES[kind]["gender"]
         d.setdefault("revision", 0)
         d.setdefault("history", [])
         d.setdefault("skillBook", {})
@@ -192,6 +203,7 @@ def ensure(p):
         p["nextXp"] = 0
     progress.init(p)
     medicine.inventory(p)
+    techniques.init(p)
     p.setdefault("deputies", [p["deputy"]])
     distinction.ensure(p)
     return p
@@ -222,12 +234,13 @@ def set_team(p, deputy, formation):
     p.update(deputy=selected[0], deputies=selected[:], formation=formation)
 
 
-def create(name, job, deputy, formation):
+def create(name, job, deputy, formation, gender=None):
+    require(gender is None or gender in techniques.GENDERS, "性别无效")
     require(type(job) is str and job in JOBS, "请选择职业")
     require(type(name) is str and 2 <= len(name) <= 10 and all(
         ('\u4e00' <= c <= '\u9fff') or (c.isascii() and c.isalnum()) for c in name
     ), "角色名限2至10个汉字、英文字母或数字")
-    p = dict(name=name, job=job, level=1, xp=0, nextXp=RULES["initialXp"],
+    p = dict(name=name, job=job, gender=gender, level=1, xp=0, nextXp=RULES["initialXp"],
              points=0, wins=0, losses=0, added=dict.fromkeys(STATS, 0))
     require(type(deputy) is str and deputy in DEPUTIES, "请选择副将")
     p["deputy"] = deputy
@@ -279,8 +292,10 @@ def detail(p, kind, data, policy=None):
         + data["added"][k]*STATS[k]["gain"] + formation.get(k, 0) + bonus.get(k, 0)
         for k in base
     }
+    spec = None if ally else techniques.active(p)
+    study = data["skill"] if ally else techniques.training(p)
     return dict(stats=values, base=base, growth=growth, aptitude=aptitude, growthRate=growth_rate,
-                skill=public_action(make_action(source, "skill", data["skill"], policy)),
+                skill=public_action(make_action(source, "skill", study, policy, spec)),
                 unique=unique, resist=JOBS[data["job"]]["resist"] + bonus.get("resist", 0))
 
 
@@ -289,6 +304,7 @@ def profile(p, *, policy=None):
     deputies = {k: d | detail(p, k, d, policy) for k, d in p["deputyData"].items()}
     return p | detail(p, p["job"], p, policy) | dict(deputyData=deputies, ally=deputies[p["deputy"]],
                                             progress=progress.public(p), maxDeputies=capacity(p["level"]),
+                                            techniques=techniques.public(p, policy),
                                             transferCount=len(p["progress"]["history"]))
 
 
@@ -301,6 +317,8 @@ def train(p, stat):
 
 def max_level(p):
     check_party(p)
+    for learned in p["techniques"]["mastery"].values():
+        learned.update(mastery(MAX_SKILL))
     for actor in [p] + [p["deputyData"][key] for key in p["deputies"]]:
         if actor["level"] < MAX_LEVEL:
             actor["points"] += (MAX_LEVEL - actor["level"])*RULES["pointsPerLevel"]
@@ -325,14 +343,20 @@ def unit(uid, kind, level, data=None):
 ALLY_IDS = ("ally", "ally2", "ally3")
 
 
-def squad(p, *, historical=False):
+def squad(p, *, historical=False, version=VERSION):
     view = profile(p)
     if not historical:
         check_party(p)
     units = [unit("hero", p["job"], p["level"], view)]
+    if version >= 6:
+        units[0]["gender"] = p["gender"]
+    if spec := techniques.active(p):
+        units[0]["technique"] = spec
     for uid, kind in zip(ALLY_IDS, p["deputies"]):
         d = view["deputyData"][kind]
         units.append(unit(uid, kind, d["level"], d))
+        if version >= 6:
+            units[-1]["gender"] = d["gender"]
     return units
 
 
@@ -369,10 +393,10 @@ def upgrade_battle(b, *, policy=LEGACY_ENERGY):
     return freeze_energy(b, policy, preserve_mp=True)
 
 
-def begin(p, stage, battle_id, *, historical=False, policy=None, medicines=None):
+def begin(p, stage, battle_id, *, historical=False, policy=None, medicines=None, version=VERSION, spec=None):
     require(type(stage) is str and stage in STAGES, "请选择战场")
     level = STAGES[stage]["level"]
-    units = squad(p, historical=historical)
+    units = squad(p, historical=historical, version=version)
     size = len(units)
     for i in range(size):
         enemy = unit(f"e{i+1}", "brute" if i % 2 == 0 else "mystic", level)
@@ -381,6 +405,12 @@ def begin(p, stage, battle_id, *, historical=False, policy=None, medicines=None)
         units.append(enemy)
     b = dict(id=battle_id, stage=stage, round=1, status="active",
              units=units, log=[], reward=None)
+    if version >= 6:
+        b["version"] = version
+        if spec is not None:
+            hero = units[0]
+            hero["technique"] = deepcopy(spec)
+            hero["skill"] = public_action(make_action(p["job"], "skill", techniques.training(p), policy, spec))
     if policy is not LEGACY_ENERGY:
         b["medicines"] = deepcopy(medicines if medicines is not None else medicine.catalog())
         b["supplies"] = {"us": medicine.inventory(p), "them": {}}
@@ -389,7 +419,8 @@ def begin(p, stage, battle_id, *, historical=False, policy=None, medicines=None)
 
 def battle_snapshot(p, b):
     """Only PvE needs an initial-state record. Duel rooms persist the battle itself."""
-    return deepcopy(p | dict(_energy=b["energy"], _medicines=b["medicines"]))
+    return deepcopy(p | dict(_energy=b["energy"], _medicines=b["medicines"],
+                             _technique=b["units"][0].get("technique")))
 
 
 def public_battle(b):
@@ -400,11 +431,18 @@ def public_battle(b):
     view["units"] = []
     for u in b["units"]:
         actions = kit(skill_source(u["kind"], u["job"]), u["skill"], policy,
-                      medicine_allowed="supplies" in b and (u["id"] == "hero" or
+                      spec=u.get("technique"), medicine_allowed="supplies" in b and (u["id"] == "hero" or
                           b["stage"] == "duel" and u["id"] == "e1"))
         skill = next(a for a in actions if a["id"] == "skill")
         passive = u["unique"] | energy_terms(policy, "unique")
-        view["units"].append(u | dict(actions=actions, skill=skill, unique=passive))
+        copy = u | dict(actions=actions, skill=skill, unique=passive)
+        copy.pop("technique", None)
+        if u["kind"] in DEPUTIES:
+            copy.setdefault("gender", DEPUTIES[u["kind"]]["gender"])
+        if b.get("version", 0) >= 6:
+            copy["allowedActions"] = [a["id"] for a in actions
+                                      if u["hp"] and techniques.available(u, a["id"])]
+        view["units"].append(copy)
     return view
 
 
@@ -426,6 +464,7 @@ def validate(b, orders, side="us"):
         u = living[uid]
         a = ACTIONS[u["kind"]].get(o["action"])
         require(a is not None, "招式不存在")
+        require(techniques.available(u, o["action"]), "受控期间不能选择此行动")
         if using_item:
             require("supplies" in b and (uid == "hero" if side == "us" else uid == "e1"),
                     "仅当前战局的主将可用药")
@@ -433,7 +472,7 @@ def validate(b, orders, side="us"):
             medicine.validate(b, u, living[tid], o["item"])
             continue
         a = make_action(skill_source(u["kind"], u["job"]), a["id"], u["skill"],
-                        b.get("energy", LEGACY_ENERGY))
+                        b.get("energy", LEGACY_ENERGY), u.get("technique"))
         require(a["mp"] <= u["mp"], "精力不足，请重新选择行动")
         require(tid in living, "请选择在场目标")
         foe = living[tid]["side"] != u["side"]
@@ -496,6 +535,9 @@ def tick_effects(u, fresh, log):
     """Ordinary statuses skip the installation round. Timed passives count it."""
     keep = []
     for e in u["effects"]:
+        if e.get("source") == "poison":
+            keep.append(e)
+            continue
         special = e.get("source") == "unique"
         if e["turns"] is not None and (special or (u["id"], e["name"]) not in fresh):
             e["turns"] -= 1
@@ -514,20 +556,26 @@ def strike(u, v, a, guarded, ratio, rng):
     if effect(u, "虚弱"):
         power = power * 65 // 100
     armor = v["def"] if phys else v["mag"]
+    if a.get("style") == "sacrifice":
+        armor = 0
     if phys and effect(v, "破甲"):
         armor //= 2
     base = power - armor * (55 if phys else 32) // 100
     jitter = 94 + int(13 * rng.random())
     damage = max(2, base * ratio * jitter // 10000)
+    if a.get("style") == "drain":
+        damage = max(1, v["hp"] * a["power"] // 100)
     if not phys:
         damage = max(1, damage * (100 - min(80, v.get("resist", 0))) // 100)
-    protection = sum(e.get("guardPct", 0) for e in v["effects"] if e.get("source") == "unique")
+    protection = sum(e.get("guardPct", 0) for e in v["effects"] if e.get("source") in ("unique", "ward"))
     if protection:
         damage = max(1, damage * (100 - min(80, protection)) // 100)
     if guarded:
         damage = max(1, damage * 35 // 100)
     damage = min(v["hp"], damage)
     v["hp"] -= damage
+    if techniques.control(v) == "围":
+        techniques.clear_control(v)
     return damage
 
 
@@ -571,9 +619,10 @@ def settle(p, b, won, retreat=False):
     gains = {}
     for key, actor in (("", p), ("ally", deputy)):
         for slot in ("skill", "unique"):
-            points = training if actor[slot]["level"] < MAX_SKILL else 0
+            record = techniques.training(p) if actor is p and slot == "skill" else actor[slot]
+            points = training if record["level"] < MAX_SKILL else 0
             gains[(key + slot.capitalize() if key else slot) + "Xp"] = points
-            gain_skill(actor[slot], points)
+            gain_skill(record, points)
     for uid, key in zip(ALLY_IDS[1:], p["deputies"][1:]):
         ally = p["deputyData"][key]
         amount = xp if ally["level"] < MAX_LEVEL else 0
@@ -594,8 +643,15 @@ def step(p, b, seed, orders, *, opposition=None):
     policy = b.get("energy", LEGACY_ENERGY)
 
     def log(text, actor="", target="", action="", damage=0, heal=0):
-        b["log"].append(dict(round=turn, text=text, actor=actor, target=target,
-                             action=action, damage=damage, heal=heal))
+        event = dict(round=turn, text=text, actor=actor, target=target,
+                     action=action, damage=damage, heal=heal)
+        if b.get("version", 0) >= 6:
+            if actor:
+                event["actorMp"] = units[actor]["mp"]
+                event["actorHp"] = units[actor]["hp"]
+            if target:
+                event.update(targetHp=units[target]["hp"], targetMp=units[target]["mp"])
+        b["log"].append(event)
 
     if orders is None:
         log("鸣金收兵，我军撤出战场。")
@@ -616,6 +672,7 @@ def step(p, b, seed, orders, *, opposition=None):
     else:
         validate(b, opposition, "them")
         plans.update({o["actor"]: o for o in opposition})
+    techniques.pulse(units.values(), log, cancel_duration)
     guarded = set()
     fresh = set()
     triggered = {}
@@ -669,7 +726,16 @@ def step(p, b, seed, orders, *, opposition=None):
         uid = u["id"]
         o = plans[uid]
         action = o["action"]
-        a = make_action(skill_source(u["kind"], u["job"]), action, u["skill"], policy)
+        control = techniques.control(u)
+        if control == "乱":
+            victims = [v for v in units.values() if v["hp"] and v is not u]
+            o = dict(target=rng.choice(victims)["id"])
+            action = "attack"
+            log(f'{u["name"]}心神错乱，被迫普攻。', uid, uid, "control")
+        elif control == "封" or control == "围" and action != "medicine":
+            log(f'{u["name"]}受【{control}】影响，本轮不动。', uid, uid, "guard")
+            continue
+        a = make_action(skill_source(u["kind"], u["job"]), action, u["skill"], policy, u.get("technique"))
         dest = units[o["target"]]
         if action == "medicine":
             amount, text = medicine.apply(b, u, dest, o["item"])
@@ -684,18 +750,27 @@ def step(p, b, seed, orders, *, opposition=None):
         if dest["hp"] == 0:
             dest = living(dest["side"])[0]
         tid = dest["id"]
+        if u["mp"] < a["mp"]:
+            log(f'{u["name"]}精力受损，无法施展【{a["name"]}】。', uid, uid, "guard")
+            continue
         u["mp"] = min(u["maxMp"], u["mp"] - a["mp"] + a["restoreMp"])
         prefix = f'{u["name"]}施展【{a["name"]}】'
         if action == "skill" and a["type"] != "heal" and rng.random()*100 >= a["hit"]:
             log(f'{prefix}，{dest["name"]}闪避。', uid, tid, action)
             continue
+        if techniques.utility(a, u, dest, living(u["side"]), fresh, log):
+            continue
+        if a.get("style") == "sacrifice":
+            loss = min(u["hp"] - 1, max(1, u["hp"] * (a["risk"] + a["level"] - 1) // 100))
+            u["hp"] -= loss
+            prefix += f'，自损{loss}气血'
         if a["type"] == "guard":
             guarded.add(uid)
             log(f'{u["name"]}架起防御，本回合减伤65%。', uid, uid, action)
         elif a["type"] == "heal":
             heal = min(dest["maxHp"] - dest["hp"], u["mag"] * a["power"] // 100)
             dest["hp"] += heal
-            buffs = [e for e in dest["effects"] if e.get("source") == "unique"]
+            buffs = [e for e in dest["effects"] if e.get("source") in ("unique", "control", "ward")]
             clean = "，净化了负面状态" if len(buffs) < len(dest["effects"]) else ""
             dest["effects"] = buffs
             log(f'{prefix}，{dest["name"]}恢复{heal}气血{clean}。', uid, tid, action, heal=heal)
@@ -708,6 +783,13 @@ def step(p, b, seed, orders, *, opposition=None):
                 marked = v["id"] in guarded
                 damage = strike(u, v, a, marked, ratio, rng)
                 suffix = "（防御）" if marked else ""
+                if a.get("style") == "drain":
+                    loss = min(v["mp"], max(1, v["mp"] * a["drain"] // 100))
+                    v["mp"] -= loss
+                    suffix += f'，失去{loss}精力'
+                if v["hp"] and a.get("style") == "poison":
+                    techniques.poison(v, a, damage)
+                    suffix += "，中毒"
                 if v["hp"] == 0:
                     suffix += "，力竭退场"
                 elif a.get("effect"):
@@ -729,7 +811,9 @@ def step(p, b, seed, orders, *, opposition=None):
     for v in units.values():
         tick_effects(v, fresh, log)
     if opposition is not None:
-        if not living("them") or not living("us"):
+        if not living("them") and not living("us"):
+            b["status"] = "draw"
+        elif not living("them") or not living("us"):
             b["status"] = "win" if living("us") else "lose"
         elif turn >= RULES["roundLimit"]:
             b["status"] = "draw"
@@ -749,13 +833,15 @@ def replay(snapshot, stage, battle_id, seed, turns, *, version=VERSION):
     p = ensure(deepcopy(snapshot))
     policy = p.pop("_energy", None) if version >= 5 else LEGACY_ENERGY
     medicines = p.pop("_medicines", None)
+    spec = p.pop("_technique", None)
     legacy = p.pop("_legacy", None)
     if legacy is not None:
         from legacy import v1
         _, b = v1.replay(legacy["initial"], stage, battle_id, seed, legacy["turns"])
         upgrade_battle(b, policy=policy)
     else:
-        b = begin(p, stage, battle_id, historical=True, policy=policy, medicines=medicines)
+        b = begin(p, stage, battle_id, historical=True, policy=policy, medicines=medicines,
+                  version=version, spec=spec)
     # V2 and V3 fights already froze their kits without timed modifiers.
     # Preserve the old snapshots and log for exact replay verification.
     if version in (2, 3):

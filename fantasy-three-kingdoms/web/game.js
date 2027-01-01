@@ -1,4 +1,6 @@
 'use strict';
+import {soundAtHit,soundOn,switchSound,hush} from './battle-sound.js';
+import {fxEvent,fxIdle} from './battle-fx.js';
 // 烽火将星 • 客户端只提交指令，所有结算和进度均来自服务端。
 const $ = s => document.querySelector(s);
 const root = $('#screen'), popup = $('#popup');
@@ -18,8 +20,14 @@ const signs = {
  help:'M16 3a13 13 0 1 0 .01 0 M11 12a5 5 0 1 1 7 5q-2 1-2 3 M16 24h.1'
 };
 const icon = id => `<svg aria-hidden="true" viewBox="0 0 32 32"><path d="${signs[id]}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-let tryArt=false;
-function figure(kind,body=false) {
+let tryArt=true;
+function figure(kind,body=false,gender=state.player?.gender||draft.gender) {
+  const role=['vanguard','scholar','ranger'].indexOf(kind);
+  if(role>=0&&['male','female'].includes(gender)){
+    const tx=body?role*50:[15.4,50.6,90.2][role];
+    const ty=gender==='female'?(body?100:60):0;
+    return `<i class="${body?'sprite':'face'} captain" aria-hidden="true" style="--x:${tx}%;--y:${ty}%"></i>`;
+  }
   if(tryArt&&['zhaoyun','yueying'].includes(kind))
     return `<i class="${body?'sprite':'face'} illustration ${kind} ${body?'idle':'portrait'}" aria-hidden="true"></i>`;
   const i=art.indexOf(kind);
@@ -60,7 +68,7 @@ async function api(route,payload){
 function hydrate(s){
   state=s;
   const p=s.player;
-  if(!p) draft={name:'',job:'vanguard',deputy:'guanyu',formation:'wedge'};
+  if(!p) draft={name:'',gender:'male',job:'vanguard',deputy:'guanyu',formation:'wedge'};
   else draft={deputy:p.deputy,formation:p.formation};
   view=current()||s.room?'battle':'camp';
   stage=s.battle && !s.room?s.battle.stage:'easy';
@@ -76,7 +84,7 @@ async function post(route,payload={},after){
   root.setAttribute('aria-busy','true');
   try{
     const s=await api(route,payload);
-    if(route==='turn'||route==='room/turn')await animate(s);
+    if(route==='turn'||route==='room/turn'||route==='room/claim')await animate(s);
     closeModal();hydrate(s);
     if(route==='turn'||route==='retreat')view='battle';
     if(after)after();
@@ -92,8 +100,9 @@ async function post(route,payload={},after){
 }
 function render(){
   const page=!state.account?'login':!state.player?'create':state.room?.status==='waiting'?'waiting':view;
-  root.className=page;
+  stopPlayback();root.className=page;
   root.innerHTML=({login:loginPage,create:creation,camp:campPage,setup:setupPage,battle:battlePage,waiting:waitingPage})[page]();
+  if(current()&&$('.field'))fxIdle($('.field'),state.battle.units);
 }
 function loginPage(){
   const reg=authMode==='register';
@@ -120,13 +129,15 @@ function tiles(group,id,field){
 }
 function creation(){
   const job=lookup('jobs',draft.job);
+  const exclusive=state.catalog.techniques.find(t=>t.job===draft.job&&t.gender===draft.gender);
   return top('创建主将')+`<section class="workbench"><div class="showcase">${figure(job.id,true)}<div><h1>${job.name}</h1><p>${job.desc}</p></div></div>
     <form id="create" class="panel pane sheet">
     <label>主将名<div class="inline"><input name="name" required maxlength="10" minlength="2" value="${esc(draft.name)}" placeholder="2–10 个汉字、字母或数字">${button('random',icon('dice')+'<span class="sr">随机起名</span>','icon')}</div></label>
+    <div class="gender-row"><b>性别</b><div class="switch">${['male','female'].map(k=>button('gender',sexLabel(k),draft.gender===k?'on':'',k)).join('')}</div></div>
     <h3>出身</h3>${tiles('jobs',job.id,'job')}
     <div class="numbers">${numbers(job.stats)}</div>
     <div class="kit">${skillText(job)}</div>
-    <p class="note">初始副将关羽 · 锋矢阵，可在军营随时更换</p>
+    <p class="note">入营后可在「主将招式」学习${sexLabel(draft.gender)}专属 · ${esc(exclusive?.name)}。性别确定后无法变更。</p>
     <button class="primary full">立名入营 ${icon('next')}</button></form></section>`;
 }
 function fieldReason(id){
@@ -156,10 +167,10 @@ function campPage(){
   const p=state.player,s=lookup('stages',stage),points=p.points+Object.values(p.deputyData).reduce((n,m)=>n+m.points,0);
   return top('军营')+`<section class="camp-board"><div class="panel pane profile">
     <div class="bio">${figure(p.job)}<div><h2>${name(p)} ${level(p.level)}</h2>
-      <p>${lookup('jobs',p.job).name}　${p.wins} 胜 · ${p.losses} 负</p></div></div>
+      <p>${lookup('jobs',p.job).name} · ${sexLabel(p.gender)}　${p.wins} 胜 · ${p.losses} 负</p></div></div>
     <div class="xp-line">经验 ${meter(p.xp,p.nextXp)}${p.nextXp?p.xp+' / '+p.nextXp:'已满级'}</div>
     <div class="numbers">${numbers(p.stats)}</div>
-    ${button('train','武将修习'+(points?'　+'+(points):''),(points)?'gold full':'full')}
+    <div class="inline">${button('train','武将修习'+(points?'　+'+(points):''),(points)?'gold full':'full')}${button('techniques','主将招式','full')}</div>
     <div class="pair"><div class="lineup">${p.deputies.map(id=>figure(id)).join('')}</div><div><b>${p.deputies.map(id=>name(p.deputyData[id])).join(' · ')}</b><br>${label(p.formation)} · ${p.deputies.length}/${p.maxDeputies} 席</div>${button('setup','调整阵容','')}</div>
     <div class="inline">${button('progress','转职与装备','full')}${button('bag','药囊','full')}${state.battle?button('last',icon('log')+' 战报','full'):''}</div>
     </div>
@@ -219,7 +230,7 @@ function targets(u,a){
   if(a.id==='medicine')return patients(orders[u.id].item);
   return state.battle.units.filter(t=>t.hp && (a.target==='self'?u===t:a.target==='friend'?u.side===t.side:u.side!==t.side));
 }
-function can(u,a){return u.hp>0&&u.mp>=a.mp}
+function can(u,a){return u.hp>0&&u.mp>=a.mp&&(!u.allowedActions||u.allowedActions.includes(a.id))}
 function chooseAction(u,a,prior){
   const list=targets(u,a);
   const best=a.target==='friend'?list.sort((x,y)=>x.hp/x.maxHp-y.hp/y.maxHp)[0]:list.find(t=>t.id==='e2')||list[0];
@@ -234,7 +245,7 @@ function prepare(){
   for(const u of team){
     const skill=action(u,'skill');
     const recommend=can(u,skill)&&(skill.target!=='friend'||team.some(t=>t.hp<t.maxHp*.75))?skill:action(u,'attack');
-    orders[u.id]=chooseAction(u,recommend);
+    orders[u.id]=chooseAction(u,can(u,recommend)?recommend:action(u,'guard'));
   }
 }
 function unitCard(u){
@@ -247,7 +258,7 @@ function unitCard(u){
     return `<small>${esc(e.name)}${layers}${e.source==='unique'?'·':''}${duration}</small>`;
   }).join('');
   return button('unit',`
-    <span class="piece${flip}">${figure(u.kind,true)}</span>
+    <span class="piece${flip}">${figure(u.kind,true,u.gender||'')}</span>
     <span class="hud">
       <span class="unit-name"><b>${name(u)}</b> ${level(u.level)}</span>
       <span class="health">${meter(u.hp,u.maxHp,'hp')}<small>${u.hp}/${u.maxHp}</small></span>
@@ -272,11 +283,11 @@ function controls(){
   const valid=targets(u,a);
   return `<div class="commands">
     <div class="roster">${ours().map(t=>{
-      const pick=orders[t.id];return button('actor',figure(t.kind)+`<span><b>${name(t)}</b><small>${pick.item?esc(b.medicines[pick.item].name):action(t,pick.action).name} → ${pick.target===t.id?'自身':name(unit(pick.target))}</small></span>`,(t===u?'on ':'')+'order',t.id,locked);
+      const pick=orders[t.id];return button('actor',figure(t.kind,false,t.gender||'')+`<span><b>${name(t)}</b><small>${pick.item?esc(b.medicines[pick.item].name):action(t,pick.action).name} → ${pick.target===t.id?'自身':name(unit(pick.target))}</small></span>`,(t===u?'on ':'')+'order',t.id,locked);
     }).join('')}</div>
     <div class="moves">
       <div class="actions">${u.actions.map(t=>button('action',`${icon(t.id)}<span><b>${t.name}</b><small>${costLabel(t)}</small></span>`,(a===t?'on ':'')+t.id,t.id,locked||!can(u,t))).join('')}</div>
-      <div class="action-desc">${o.item?esc(b.medicines[o.item].name)+' · 恢复 '+b.medicines[o.item].amount+(o.item==='mp'?' 精力':' 气血')+' · 余 '+b.supplies.us[o.item]+' 份':(a.id==='skill'?'试招 Lv.'+u.skill.level+' · '+u.skill.hit+'% 命中　':'')+a.desc}</div>
+      <div class="action-desc">${o.item?esc(b.medicines[o.item].name)+' · 恢复 '+b.medicines[o.item].amount+(o.item==='mp'?' 精力':' 气血')+' · 余 '+b.supplies.us[o.item]+' 份':(a.id==='skill'?(u.skill.techniqueId?'招式 Lv.':'试招 Lv.')+u.skill.level+' · '+u.skill.hit+'% 命中　':'')+a.desc}</div>
       <div class="passive"><b>被动无双 · ${u.unique.name} ${level(u.unique.level)}</b><span>${u.unique.trigger} · ${u.unique.chance}%${u.unique.durationKind==='timed'?' · '+u.unique.durationRounds+'回合':u.unique.durationKind==='permanent'?' · 常驻':''}</span></div>
     </div>
     <div class="commit">
@@ -305,43 +316,90 @@ function battlePage(){
     ${current()?controls():''}</div>`;
 }
 
+let animation;
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+let reduceFx=motion.matches;
+function stopPlayback(){if(animation||document.hidden)hush();animation?.abort()}
+function fxMode(){
+  document.documentElement.dataset.fx=motion.matches||reduceFx?'off':'on';
+  if(document.documentElement.dataset.fx==='off')stopPlayback();
+}
+fxMode();
+motion.addEventListener('change',fxMode);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPlayback()});
+window.addEventListener('pagehide',stopPlayback);
+window.addEventListener('keydown',e=>{if(e.key==='Escape')stopPlayback()});
+function numbersAtHit(event,source,dest,actor,target){
+  if(source&&actor&&Number.isInteger(event.actorMp))
+    source.querySelector('.resources span').textContent='精 '+event.actorMp+'/'+actor.maxMp;
+  if(source&&actor&&Number.isInteger(event.actorHp)){
+    actor.hp=event.actorHp;
+    source.querySelector('.hp i').style.width=100*actor.hp/actor.maxHp+'%';
+    source.querySelector('.health small').textContent=actor.hp+'/'+actor.maxHp;
+    if(!actor.hp)source.classList.add('dead');
+  }
+  if(!dest||!target)return;
+  if(Number.isInteger(event.targetMp))
+    dest.querySelector('.resources span').textContent='精 '+event.targetMp+'/'+target.maxMp;
+  if(event.item==='mp'&&event.restored||event.damage||event.heal){
+    const mp=event.item==='mp',heal=event.heal;
+    const val=document.createElement('b');
+    val.className='delta'+(mp?' recharge':heal?' healing':'');
+    val.textContent=mp?'精 +'+event.restored:heal?'+'+heal:'−'+event.damage;
+    dest.append(val);
+    setTimeout(()=>val.remove(),650);
+  }
+  if(event.damage||event.heal||Number.isInteger(event.targetHp)){
+    target.hp=event.targetHp??Math.max(0,Math.min(target.maxHp,target.hp-(event.damage||0)+(event.heal||0)));
+    dest.querySelector('.hp i').style.width=100*target.hp/target.maxHp+'%';
+    dest.querySelector('.health small').textContent=target.hp+'/'+target.maxHp;
+    if(!target.hp)dest.classList.add('dead');
+  }
+}
 async function animate(next){
-  const b=state.battle;
-  if(!b||!current()||b.id!==next.battle?.id||!$('.field'))return;
-  const delay=matchMedia('(prefers-reduced-motion: reduce)').matches?0:fast?135:405;
-  for(const event of next.battle.log.slice(b.log.length)){
-    const source=$('.unit.'+(event.actor||'none')),dest=$('.unit.'+(event.target||'none'));
-    const line=$('#line');if(!line)break;
-    line.textContent=event.text;
-    if(source&&dest){
-      const a=event.action==='unique'?unit(event.actor).unique:action(unit(event.actor),event.action);
-      const badge=document.createElement('b');badge.className='callout'+(event.action==='unique'?' ultimate':'');badge.textContent=(event.action==='unique'?'无双 · ':'')+(event.item?b.medicines[event.item].name:(a?.name||''));
-      source.append(badge);
-      const pose=source.querySelector('.illustration.idle');
-      if(delay&&['attack','skill','unique'].includes(event.action)){
-        if(pose)pose.classList.replace('idle','strike');
-        const dx=Math.max(-74,Math.min(74,(dest.getBoundingClientRect().x-source.getBoundingClientRect().x)*.29));
-        source.querySelector('.piece').animate([{translate:'0 0'},{translate:dx+'px -12px',offset:.45},{translate:'0 0'}],{duration:delay,easing:'ease-out'});
+  const b=state.battle,field=$('.field');
+  if(!b||!current()||b.id!==next.battle?.id||!field||document.hidden||document.documentElement.dataset.fx==='off')return;
+  const queue=next.battle.log.slice(b.log.length);
+  if(!queue.length)return;
+  const controller=new AbortController(),{signal}=controller;
+  animation=controller;
+  const skip=$('[data-do="speed"]');
+  skip.textContent='跳过演出';skip.dataset.do='skip';
+  root.setAttribute('aria-busy','true');
+  const display=Object.fromEntries(b.units.map(u=>[u.id,{...u}]));
+  try{
+    for(const [index,event] of queue.entries()){
+      if(signal.aborted||!field.isConnected)break;
+      const actor=display[event.actor],target=display[event.target];
+      const source=actor?field.querySelector('.unit.'+actor.id):null;
+      const dest=target?field.querySelector('.unit.'+target.id):null;
+      const a=event.action==='unique'?actor?.unique:actor&&action(actor,event.action);
+      $('#line').textContent=event.text;
+      const badge=document.createElement('b');
+      badge.className='callout'+(event.action==='unique'?' ultimate':'');
+      badge.textContent=(event.action==='unique'?'无双 · ':'')+(event.item?b.medicines[event.item].name:(a?.name||''));
+      if(badge.textContent)source?.append(badge);
+      const time=({guard:225,unique:880,uniqueStatus:310,skill:740,attack:570,medicine:535})[event.action]||240;
+      const ms=fast?Math.round(time/3):time;
+      let hit=false;
+      function impact(){
+        if(hit||signal.aborted)return;
+        hit=true;
+        soundAtHit(event);
+        numbersAtHit(event,source,dest,actor,target);
+        field.dataset.impact=String(index);
       }
-      await wait(delay*.3);
-      if(event.item==='mp'&&event.restored){
-        const val=document.createElement('b');val.className='delta recharge';
-        val.textContent='精 +'+event.restored;dest.append(val);
-        setTimeout(()=>val.remove(),650);
-      }
-      if(event.damage||event.heal){
-        const val=document.createElement('b');val.className='delta'+(event.heal?' healing':'');
-        val.textContent=event.heal?'+'+event.heal:'−'+event.damage;dest.append(val);
-        const victim=unit(event.target);
-        victim.hp=Math.max(0,Math.min(victim.maxHp,victim.hp-event.damage+event.heal));
-        dest.querySelector('.hp i').style.width=100*victim.hp/victim.maxHp+'%';
-        dest.querySelector('.health small').textContent=victim.hp+'/'+victim.maxHp;
-        if(delay)dest.querySelector('.sprite').animate([{filter:'brightness(2)'},{transform:'translateX(5px)'},{filter:'none',transform:'none'}],delay*.62);
-        if(!victim.hp)dest.classList.add('dead');
-        setTimeout(()=>val.remove(),650);
-      }
-      await wait(delay*.7);badge.remove();if(pose)pose.classList.replace('strike','idle');
-    }else await wait(delay*.4);
+      field.dataset.step=String(index);field.dataset.event=event.action;
+      await fxEvent({event,source,dest,actor,target,action:a,ms,impact,signal});
+      impact();
+      badge.remove();
+    }
+  }catch(e){
+    if(!signal.aborted)console.warn('本轮演出中止，读取服务端战况',e);
+  }finally{
+    controller.abort();
+    animation=null;
+    root.removeAttribute('aria-busy');
   }
 }
 function showReport(){
@@ -354,13 +412,35 @@ function showReport(){
 function skillText(t){
   const skill=t.skill||action(t,'skill'),u=t.unique;
   const xp=a=>a.level?' · '+(a.nextXp?'熟练 '+a.xp+'/'+a.nextXp:'已满级'):'';
-  return `<p><b>原创试招 · ${skill.name} ${level(skill.level||1)}</b>${xp(skill)}<br>精力 ${skill.mp} · 命中 ${skill.hit}% · ${skill.desc}</p>
+  return `<p><b>${skill.techniqueId?'已装备':'原创试招'} · ${skill.name} ${level(skill.level||1)}</b>${xp(skill)}<br>精力 ${skill.mp} · 命中 ${skill.hit}% · ${skill.desc}</p>
     <p><b>被动无双 · ${u.name} ${level(u.level||1)}</b>${xp(u)}<br>${u.trigger} · ${u.chance}% · 每回合至多 ${u.limit} 次<br>${u.desc}${u.durationText?'<br><span class="passive-detail">'+esc(u.durationText)+(u.sourceStatus==='unverified'?' · 试验设定，时长待核':'')+'</span>':''}</p>`;
+}
+const sexLabel=v=>v==='male'?'男':v==='female'?'女':'未选择';
+function skillBook(){
+  const p=state.player,book=p.techniques;
+  const scroll=popup.open?popup.scrollTop:0;
+  const rows=book.options.map(t=>{
+    const own=t.id==='default',label=own?'本作试招':t.gender==='any'?'暂按通用':sexLabel(t.gender)+'专属';
+    const cmd=t.learned?'equip':'learn';
+    const text=!t.allowed?'受限':t.equipped?'已装备':t.learned?'装备':'学习';
+    return `<section class="lesson${t.equipped?' worn':''}">
+      <div><b>${esc(t.name)}</b><small>${label}</small>${button(cmd,text,t.equipped?'gold':'',t.id,t.equipped||!t.allowed)}</div>
+      <small>耗精 ${t.mp} · 命中 ${t.hit}%${t.learned?' · Lv.'+t.level+'　熟练 '+t.xp:''}</small>
+      <p>${esc(t.desc)}</p>
+    </section>`;
+  });
+  dialog('主将招式',`<div class="discipline">
+    <div class="bio">${figure(p.job)}<div><b>${name(p)} · ${lookup('jobs',p.job).name} · ${sexLabel(p.gender)}</b>
+      <p>当前招式　${esc(p.skill.name)}</p></div></div>
+    ${!p.gender?'<p>旧角色可继续使用已有技能。补选性别后开放对应专属招式，仅能选择一次。</p><div class="inline">'+button('chooseGender','男','','male')+button('chooseGender','女','','female')+'</div>':''}
+    <p class="note">免费学习，出战前装备一招。转职保留已学记录。性别标识参考旧版资料，通用范围及数值为试验设定。</p>
+    ${rows.join('')}${button('close','返回军营','full')}</div>`,'techniques');
+  popup.scrollTop=scroll;
 }
 function training(){
   const p=state.player,side=growthTab!=='hero',t=side?p.deputyData[growthTab]:p;
   dialog('武将修习',`<div class="switch teammates">${button('growth','主将',side?'':'on','hero')}${Object.entries(p.deputyData).map(([id,m])=>button('growth',name(m),growthTab===id?'on':'',id)).join('')}</div>
-    <div class="growth-label">${figure(side?growthTab:p.job)}<div><b>${lookup('jobs',t.job).name} ${level(t.level)}</b>　剩余 ${t.points} 点　法抗 ${t.resist}%
+    <div class="growth-label">${figure(side?growthTab:p.job)}<div><b>${lookup('jobs',t.job).name} · ${sexLabel(t.gender)} ${level(t.level)}</b>　剩余 ${t.points} 点　法抗 ${t.resist}%
     <p>${side?(t.trueGeneral?'真副将':'普通副将')+' · 资质 '+t.aptitude+'% · 成长 '+t.growthRate+'%':'升级可加点 · 加点自动保存'}</p></div></div>
     <div class="stat-table"><div><span>属性</span><span>初值</span><span>成长</span><span>加点</span><span>实值</span><span>提升</span></div>
       ${state.catalog.stats.map(({id,name,gain})=>`<div><span>${name}</span><span>${t.base[id]}</span><span>${t.growth[id]}</span><span>${t.added[id]}</span><b>${t.stats[id]}</b>${button('stat','+'+gain,'',id,t.points<=0)}</div>`).join('')}</div>
@@ -396,7 +476,9 @@ function rooms(){
 function menu(){
   dialog('军令',`<p>账号　${esc(state.account)} · 自动存档</p>
     ${button('help',icon('help')+' 玩法说明','full')}
-    ${button('tryArt',tryArt?'换回原装':'试装 · 赵云与黄月英','full')}
+    ${button('sound',soundOn()?'关闭战斗音效':'开启战斗音效','full')}
+    ${button('motion',motion.matches?'沿用系统减少动态效果':reduceFx?'启用战斗动效':'减少战斗动效','full','',motion.matches)}
+    ${button('tryArt',tryArt?'改用旧装 · 赵云与黄月英':'试装 · 赵云与黄月英','full')}
     <a class="gallery" href="art-lab/index.html" target="_blank" rel="noopener">查看武将图鉴 ↗</a>
     ${current()?button('confirmLeave',state.room?'认输':'撤退','full'):''}
     ${button('logout','退出登录','full')}`);
@@ -405,6 +487,7 @@ function help(){
   dialog('演武要诀',`<div class="guide">
     <h3>下令与选敌</h3><p>每回合系统先为存活的队员各拟一条指令。点头像切换主副将，选招式后点战场人物或目标名，最后点执行回合。目标先倒下时自动追击。</p>
     <h3>先手与无双</h3><p>新战局按速度行动。选择不动即放弃本轮行动，正常受击，无减伤或回精。普攻零消耗，* 表示待核试验值。旧战局按原规则打完。无双按武将专属条件自动触发，金色战报会标出触发记录。优先集火黄巾术士。</p>
+    <h3>招式与控制</h3><p>在军营的主将招式中学习并装备。乱会迫使武将随机普攻，封会阻止行动，两者均不能自行用药。围时可以用药，受到直接攻击后解除。具体时长和数值采用本作试验规则。</p>
     <h3>用药</h3><p>选主将 → 用药 → 气血或精力 → 选择目标。可点自身或仍在场的队友。用药仅在生效时消耗一份。约战使用独立配给。药名、剂量、可用人物及技能效果均为试验设定。</p>
     <h3>属性与状态</h3><p>武力主物理，智谋兼顾法术攻防。破甲使防御减半，迟缓降低 9 点速度，虚弱降低 35% 输出。状态数字是剩余回合。</p>
     <h3>胜负与存档</h3><p>演武 30 回合未决或撤退均记负。每次升级得 3 点属性。关页或退出后重新登录会恢复战局。双人约战中，等候 120 秒后可申请超时代行。未下令方的存活成员按本场防御规则处理。</p></div>`);
@@ -418,6 +501,7 @@ document.addEventListener('submit',event=>{
 document.addEventListener('input',event=>{if(event.target.name==='name')draft.name=event.target.value});
 document.addEventListener('click',async e=>{
   const btn=e.target.closest('[data-do]');
+  if(btn?.dataset.do==='skip'){stopPlayback();return}
   if(!btn||busy)return;
   const {do:cmd,value:v}=btn.dataset,b=state.battle,r=state.room;
   const bid={id:r?.id||b?.id,round:b?.round||0};
@@ -426,7 +510,7 @@ document.addEventListener('click',async e=>{
     case 'retry':return enter();
     case 'auth':authMode=v;break;
     case 'random':draft.name=['江渡','云岫','裴照','顾长风','宁知远','柳青禾','韩惊鸿'][Math.floor(Math.random()*7)];$('#create input').value=draft.name;return;
-    case 'job':case 'formation':draft[cmd]=v;break;
+    case 'gender':case 'job':case 'formation':draft[cmd]=v;break;
     case 'deputy':{
       const ids=draft.deputies;draft.deputy=v;
       if(ids.includes(v))draft.deputies=ids.filter(id=>id!==v);
@@ -439,6 +523,10 @@ document.addEventListener('click',async e=>{
     case 'camp':view='camp';break;
     case 'setup':view='setup';draft={deputy:state.player.deputy,deputies:[...state.player.deputies],formation:state.player.formation};break;
     case 'saveSetup':return post('setup',{deputies:draft.deputies,formation:draft.formation});
+    case 'techniques':return skillBook();
+    case 'chooseGender':return dialog('确定角色性别',`<p>确定为「${sexLabel(v)}」后不能更改。已学技能与等级保留。</p><div class="inline">${button('techniques','取消')}${button('confirmGender','确认选择','primary',v)}</div>`);
+    case 'confirmGender':return post('gender',{gender:v},skillBook);
+    case 'learn':case 'equip':return post('technique',{op:cmd,id:v,revision:state.player.techniques.revision},skillBook);
     case 'train':growthTab='hero';return training();
     case 'growth':growthTab=v;return training();
     case 'progress':section=v;progressPage();return;
@@ -485,6 +573,8 @@ document.addEventListener('click',async e=>{
     case 'speed':fast=!fast;break;
     case 'help':return help();
     case 'menu':return menu();
+    case 'sound':try{await switchSound();menu()}catch{toast('浏览器未启用音频，仍可静音游玩。')}return;
+    case 'motion':reduceFx=!reduceFx;fxMode();closeModal();break;
     case 'tryArt':tryArt=!tryArt;closeModal();break;
     case 'logout':authMode='login';return post('logout');
     default:return;
