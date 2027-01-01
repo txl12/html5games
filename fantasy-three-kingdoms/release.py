@@ -15,7 +15,12 @@ def git(*args):
 commit=git('rev-parse','--verify',ref+'^{commit}').decode().strip()
 files={}
 runtime={}
-with ZipFile(io.BytesIO(git('archive','--format=zip',commit,'--','.'))) as archive:
+# Resolve the exact subtree before archiving. Filtering the full commit can
+# lazily fetch unrelated games in a sparse clone.
+prefix=git('rev-parse','--show-prefix').decode().strip().rstrip('/')
+top=git('rev-parse','--show-toplevel').decode().strip()
+tree=commit+':'+prefix if prefix else commit
+with ZipFile(io.BytesIO(git('-C',top,'archive','--format=zip',tree))) as archive:
     for name in archive.namelist():
         if name.endswith('/') or name in ('SHA256SUMS','RELEASE-COMMIT'): continue
         p=Path(name)
