@@ -58,7 +58,7 @@ def run(browser, url, folder):
     p.click(action('action')+'[data-value=guard]')
     p.click(action('actor')+'[data-value=hero]')
     p.click(action('target')+'[data-value=e2]')
-    assert p.locator('.actions button').count()==3
+    assert p.locator('.actions button').count()==4
     assert '被动无双' in p.locator('.passive').inner_text()
     for i in range(30):
         ready(p)

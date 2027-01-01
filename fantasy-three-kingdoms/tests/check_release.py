@@ -50,6 +50,9 @@ with TemporaryDirectory() as d:
         visit(prefix)
         for f in ('pass.webp','portraits.webp','seal.svg','sprites.webp'):
             assert sha256(visit(prefix+'assets/'+f)[0]).hexdigest()==listed['web/assets/'+f]
+        for f in ("index.html", "art.css", "art.js", "poses.css", "heroes.webp"):
+            assert sha256(visit(prefix+"art-lab/"+f)[0]).hexdigest()==listed["web/art-lab/"+f]
+        assert health["rules"]==json.loads((root/"rules.json").read_bytes())["version"]
         visit('/three-kingdoms/',code=404)
         visit(prefix+'api/state',domain='wrong.example',code=403)
         visit(prefix+'server.py',code=404)

@@ -7,8 +7,15 @@
 1. 解压整个目录，使用 Python 3.10 或更高版本。游戏本身只用标准库，浏览器无需联网下载资源。
 2. Windows 双击 `Play.cmd`，或在此目录执行 `python play.py`。浏览器会打开可用的本机端口。保留终端窗口，退出时按 Ctrl+C。也可用 `python server.py` 固定开启 [本机入口](http://127.0.0.1:8765/)。
 3. 创建新账号并记住专用口令，选择职业和主将名。一个账号对应一名主将。军营可选关羽、赵云或黄月英随行，选择锋矢、鱼鳞或雁行阵。
-4. 点击「渡口初战」和「出战」。点主将或副将头像，切换一人本回合的招式。点战场人物或目标名选敌。「执行回合」同时提交己方所有指令。开局可先攻术士，精力不足时普攻或防御。胜利后回营分配属性点。
+4. 点击「渡口初战」和「出战」。点主将或副将头像，切换一人本回合的招式。点战场人物或目标名选敌。「执行回合」同时提交己方所有指令。开局可先攻术士，精力不足时可普攻或用药。不动会跳过行动，没有减伤或回精。胜利后回营分配属性点。
 5. 双人约战时，一方在军营创建房间。另一方用同机另一浏览器或无痕窗口打开相同地址，注册第二个账号后输入房号。两个普通标签页通常共享会话。约战不发放经验。详细规则见[约战说明](docs/DUEL.md)。
+
+## v0.3.2 试玩
+
+- 军营可查「药囊」。战斗中点主将 → 用药 → 气血或精力 → 选择目标 → 点击队友或自身 → 执行回合。演武只在药品生效时扣库存，约战配给独立。
+- 右上角菜单可进入「武将图鉴」或临时切换「试装 · 赵云与黄月英」。在调整阵容中派两位之一出战，即可在战场查看新造型和攻击姿势。重新载入网页恢复原装。
+- 这是独立创作的测试版。火计、裂甲、缚灵等均为本项目原创试招。普攻零消耗，是否回精、专技消耗、药品数值与无双持续时间等仍待核对。带星号的精力数值为试验参数。新战局使用规则 5，旧局沿用开局规则。
+- 可核查[参考证据和待核问题](docs/REFERENCE-AUDIT.md)、[试装图集来源](docs/ART32.md)。
 
 ## 武将培养
 
@@ -27,7 +34,7 @@
 
 ## 文档和验证
 
-[图解与逐回合战报](docs/guide.html) · [战斗规则与平衡模拟](docs/COMBAT.md) · [接口说明](docs/API.md) · [独立验收](docs/QA.md) · [公开资料核查](docs/SOURCES.md) · [素材清单](web/assets/manifest.json)
+[早期版本图解与战报](docs/guide.html) · [战斗规则与平衡模拟](docs/COMBAT.md) · [接口说明](docs/API.md) · [独立验收](docs/QA.md) · [公开资料核查](docs/SOURCES.md) · [素材清单](web/assets/manifest.json)
 
 ```sh
 python -m unittest discover -s tests -v
@@ -38,9 +45,15 @@ python tests/balance.py
 
 ```sh
 python tests/browser_pve.py
-python tests/browser_duel.py
+python tests/browser_duel.py --full
+python tests/browser_medicine.py
+python tests/browser_passives.py
+python tests/browser_gallery.py
+python tests/browser_costume.py
 python tests/test_recovery.py --browser -v
 ```
+
+[规则 5 浏览器实测](proof/clients-v32.json)记录演武胜利、四对四约战、双人重连、无双倒计时、试装切换及独立路径检查。演武和约战使用随机种子，具体回合数可以不同。[用药实测](proof/medicine-v32.json)使用固定种子 184209。浏览器视口模拟不能替代实体手机验证。
 
 ## 无双时长与发行验证
 

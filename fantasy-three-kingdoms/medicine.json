@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "scope": "仅为本项目试验药品数据。药名、数值、主将用药、己方目标和按速度耗一个行动的规则待核。",
+  "items": {
+    "hp": {"id":"hp", "name":"回春散", "amount":80, "initial":5, "trial":2, "source":"pending"},
+    "mp": {"id":"mp", "name":"凝神饮", "amount":40, "initial":5, "trial":2, "source":"pending"}
+  }
+}

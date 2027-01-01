@@ -1,10 +1,9 @@
 {
-  "version": 4,
+  "version": 5,
   "roundLimit": 30,
   "pointsPerLevel": 3,
   "initialXp": 100,
   "xpStep": 25,
-  "maxMp": 60,
   "growth": {
     "hp": 10,
     "atk": 2,
@@ -95,7 +94,7 @@
     {
       "id": "hard",
       "name": "孤城夜袭",
-      "desc": "敌军精锐倾巢而出，善用防御。",
+      "desc": "敌军精锐倾巢而出，常会集火伤员。",
       "xp": 230,
       "level": 8,
       "focus": 80
@@ -104,23 +103,26 @@
   "baseActions": {
     "attack": {
       "name": "普攻",
-      "desc": "单体物理伤害，回18精力。",
+      "desc": "单体物理伤害，不消耗精力。",
       "target": "enemy",
       "type": "atk",
-      "power": 105,
-      "recover": 18
+      "power": 105
     },
     "guard": {
-      "name": "防御",
-      "desc": "先手减伤65%，回30精力。",
+      "name": "不动",
+      "desc": "本轮待机，不减伤、不回复精力，状态照常计时。",
       "target": "self",
-      "type": "guard",
-      "recover": 30
+      "type": "guard"
     },
     "skill": {
       "target": "enemy",
-      "mp": 24,
       "hit": 96
+    },
+    "medicine": {
+      "name": "用药",
+      "desc": "主将为己方存活武将使用一份药品。",
+      "target": "friend",
+      "type": "medicine"
     }
   },
   "jobs": [
@@ -564,5 +566,49 @@
     "references": "docs/SOURCES.md",
     "sourceStatus": "unverified",
     "notice": "本项目自主设计的试验参数。未核实原作逐将持续时间。"
+  },
+  "energy": {
+    "maxMp": 60,
+    "attack": {
+      "mp": 0,
+      "restoreMp": 18,
+      "mpSource": "user",
+      "restoreMpSource": "pending"
+    },
+    "guard": {
+      "mp": 0,
+      "restoreMp": 0,
+      "mpSource": "user",
+      "restoreMpSource": "user"
+    },
+    "skill": {
+      "mpByLevel": [
+        24,
+        24,
+        23,
+        23,
+        22,
+        22,
+        21,
+        21,
+        20,
+        20
+      ],
+      "restoreMp": 0,
+      "mpSource": "pending",
+      "restoreMpSource": "project"
+    },
+    "unique": {
+      "mp": 0,
+      "restoreMp": 0,
+      "mpSource": "project",
+      "restoreMpSource": "project"
+    },
+    "medicine": {
+      "mp": 0,
+      "restoreMp": 0,
+      "mpSource": "project",
+      "restoreMpSource": "project"
+    }
   }
 }

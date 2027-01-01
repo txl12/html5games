@@ -7,6 +7,7 @@ import time
 
 import engine
 import distinction
+import medicine
 from engine import require
 
 SCHEMA = """
@@ -51,9 +52,9 @@ def current(conn, owner):
         return None
     state = json.loads(row["body"])
     if state["version"] in (2, 3):
-        state["version"] = engine.VERSION
+        state["version"] = 4
     if state["version"] == 1:
-        state["version"] = engine.VERSION
+        state["version"] = 4
         if state["battle"]:
             engine.upgrade_battle(state["battle"])
         if any(o["action"] == "ult" for orders in state["orders"] for o in (orders or [])):
@@ -64,6 +65,9 @@ def current(conn, owner):
 def invert(battle):
     """Flip public IDs, result and sides. Never mutate the room's canonical battle."""
     b = deepcopy(battle)
+    if "them" in b.get("supplies", {}):
+        supply = b["supplies"]
+        supply["us"], supply["them"] = supply["them"], supply["us"]
     b["units"].sort(key=lambda u: u["side"] == "us")
     for u in b["units"]:
         u["id"] = SWAP[u["id"]]
@@ -116,7 +120,7 @@ def join(conn, owner, player, code):
     require(row is not None, "房间不存在或已关闭", 404)
     state = json.loads(row["body"])
     require(state["status"] == "waiting" and now() < state["deadline"], "房间已满或已过期", 409)
-    if state["version"] in (1, 2, 3):
+    if state["version"] in (1, 2, 3, 4):
         state["version"] = engine.VERSION
     require(state["version"] == engine.VERSION, "战斗规则已更新，请重建房间", 409)
     host = engine.ensure(json.loads(row["player"]))
@@ -126,6 +130,9 @@ def join(conn, owner, player, code):
         units.append(u | {"id": SWAP[u["id"]], "side": "them"})
     battle = dict(id=row["id"], stage="duel", round=1, units=units, log=[], reward=None,
                   status="active")
+    engine.freeze_energy(battle)
+    battle["medicines"] = deepcopy(medicine.catalog())
+    battle["supplies"] = {"us": medicine.trial(), "them": medicine.trial()}
     state.update(status="active", battle=battle, deadline=None)
     conn.execute("INSERT INTO duel_seats VALUES (?,?,1)", (owner, row["id"]))
     save(conn, row["id"], state)
@@ -152,7 +159,7 @@ def finish(state, reason, winner=None):
 
 
 def submit(state, seat, orders, clock):
-    require(state["version"] == engine.VERSION, "战斗规则已更新，请结束本场约战", 409)
+    require(state["version"] in (4, engine.VERSION), "战斗规则已更新，请结束本场约战", 409)
     require(state["orders"][seat] is None, "本回合已经下令", 409)
     b = state["battle"]
     engine.validate(invert(b) if seat else b, orders)
@@ -200,7 +207,8 @@ def change(conn, route, data, owner, player, room):
                if u["side"] == side and u["hp"]]
         defaults = [dict(actor=uid, target=uid, action="guard") for uid in ids]
         b["log"].append(dict(round=b["round"], actor="", target="", action="",
-                             text="下令超时，未提交一方的存活武将自动防御。", damage=0, heal=0))
+                             text=("下令超时，未提交一方的存活武将本轮不动。" if "energy" in b
+                                   else "下令超时，未提交一方的存活武将自动防御。"), damage=0, heal=0))
         submit(state, missing, defaults, clock)
     elif route == "room/turn":
         submit(state, seat, data["orders"], clock)

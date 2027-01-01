@@ -6,9 +6,11 @@ from random import Random
 
 import progress
 import distinction
+import medicine
 
 RULES = json.loads(Path(__file__).with_name("rules.json").read_text("utf-8"))
 VERSION = RULES["version"]
+SUPPORTED = (1, 2, 3, 4, VERSION)
 
 
 class Error(Exception):
@@ -35,7 +37,7 @@ JOBS, DEPUTIES, ENEMIES, FORMATIONS, STAGES, STATS = (
 )
 KINDS = JOBS | DEPUTIES | ENEMIES
 ACTIONS = {
-    kind: {aid: {"id": aid, "mp": 0, **base, **info.get(aid, {})}
+    kind: {aid: {"id": aid, **base, **info.get(aid, {})}
            for aid, base in RULES["baseActions"].items()}
     for kind, info in KINDS.items()
 }
@@ -48,19 +50,57 @@ def mastery(level=1):
     return dict(level=level, xp=0)
 
 
-def make_action(kind, aid, trained=None):
+# V2–4 had no saved energy policy. Keep those values independent of future tuning.
+LEGACY_ENERGY = {
+    "maxMp": 60,
+    "attack": {"mp": 0, "restoreMp": 18},
+    "guard": {"mp": 0, "restoreMp": 30},
+    "skill": {"mpByLevel": [24, 24, 23, 23, 22, 22, 21, 21, 20, 20], "restoreMp": 0},
+    "unique": {"mp": 0, "restoreMp": 0},
+}
+MP_FIELDS = ("mp", "restoreMp", "mpSource", "restoreMpSource")
+
+
+def check_energy(policy):
+    ceiling = policy["maxMp"]
+    require(type(ceiling) is int and ceiling > 0, "精力上限配置无效")
+    for key in ("attack", "guard", "skill", "unique", "medicine"):
+        spec = policy[key]
+        costs = spec["mpByLevel"] if key == "skill" else [spec["mp"]]
+        require(type(costs) is list and len(costs) == (MAX_SKILL if key == "skill" else 1)
+                and all(type(v) is int and 0 <= v <= ceiling for v in costs)
+                and type(spec["restoreMp"]) is int and spec["restoreMp"] >= 0,
+                "招式消耗或恢复配置无效")
+        require(key == "skill" or not costs[0], "普攻、不动、用药及无双不可扣精力")
+        require(key in ("attack", "skill") or not spec["restoreMp"], "此行动不可自带精力回复")
+        for source in ("mpSource", "restoreMpSource"):
+            require(spec[source] in ("user", "pending", "project"), "精力来源配置无效")
+
+
+def energy_terms(policy, aid, level=1):
+    spec = policy[aid]
+    cost = spec["mpByLevel"][level - 1] if aid == "skill" else spec["mp"]
+    return dict(mp=cost, restoreMp=spec["restoreMp"], mpSource=spec.get("mpSource", "legacy"),
+                restoreMpSource=spec.get("restoreMpSource", "legacy"))
+
+
+def make_action(kind, aid, trained=None, policy=None):
+    policy = RULES["energy"] if policy is None else policy
     a = ACTIONS[kind][aid]
+    if policy is LEGACY_ENERGY and aid == "guard":
+        a = a | dict(name="防御", desc="旧战局先手减伤65%，回复精力。")
     if aid != "skill":
-        return a
+        return a | energy_terms(policy, aid)
     trained = trained or mastery()
     level = trained["level"]
-    return a | trained | dict(
+    return a | trained | energy_terms(policy, aid, level) | dict(
         nextXp=RULES["skillThreshold"] if level < MAX_SKILL else 0,
         power=a["power"] + (level - 1) * 5,
-        mp=a["mp"] - (level - 1) // 2,
         hit=min(100, a["hit"] + level - 1)
     )
 
+
+check_energy(RULES["energy"])
 
 
 DURATION_KEYS = ("durationKind", "durationRounds", "startAt", "tickAt", "stacking",
@@ -93,7 +133,7 @@ def timing(rule):
     return data | dict(durationText=label)
 
 
-def ability(kind, trained=None):
+def ability(kind, trained=None, policy=None):
     base = KINDS[kind]["unique"]
     trained = trained or mastery()
     power = base["power"] + 4 * (trained["level"] - 1)
@@ -101,16 +141,18 @@ def ability(kind, trained=None):
                   heal="智谋的{}%额外治疗")[base["type"]].format(power)
     return dict(name=base["name"], trigger=base["trigger"], chance=base["chance"],
                 limit=base["limit"], desc=effect, power=power, **timing(base), **trained,
+                **energy_terms(RULES["energy"] if policy is None else policy, "unique"),
                 nextXp=RULES["skillThreshold"] if trained["level"] < MAX_SKILL else 0)
 
 
 def public_action(a):
-    return {k: a[k] for k in ("id", "name", "desc", "mp", "target", "level", "xp",
+    return {k: a[k] for k in ("id", "name", "desc", *MP_FIELDS, "target", "level", "xp",
                              "nextXp", "hit", "power") if k in a}
 
 
-def kit(kind, trained=None):
-    return [public_action(make_action(kind, aid, trained)) for aid in ACTIONS[kind]]
+def kit(kind, trained=None, policy=None, *, medicine_allowed=False):
+    return [public_action(make_action(kind, aid, trained, policy)) for aid in ACTIONS[kind]
+            if aid != "medicine" or medicine_allowed]
 
 
 def catalog():
@@ -149,6 +191,7 @@ def ensure(p):
     if p["level"] >= MAX_LEVEL:
         p["nextXp"] = 0
     progress.init(p)
+    medicine.inventory(p)
     p.setdefault("deputies", [p["deputy"]])
     distinction.ensure(p)
     return p
@@ -217,11 +260,11 @@ def skill_source(kind, job):
     return kind if KINDS[kind]["job"] == job else job
 
 
-def detail(p, kind, data):
+def detail(p, kind, data, policy=None):
     ally = kind in DEPUTIES
     source = skill_source(kind, data["job"])
     growth_table = JOBS[data["job"]]["growth"]
-    unique = ability(kind, data["unique"])
+    unique = ability(kind, data["unique"], policy)
     if source != kind:
         unique["trigger"] = "新职业专技命中"
     aptitude = data["aptitude"] if ally else 100
@@ -237,14 +280,14 @@ def detail(p, kind, data):
         for k in base
     }
     return dict(stats=values, base=base, growth=growth, aptitude=aptitude, growthRate=growth_rate,
-                skill=public_action(make_action(source, "skill", data["skill"])),
+                skill=public_action(make_action(source, "skill", data["skill"], policy)),
                 unique=unique, resist=JOBS[data["job"]]["resist"] + bonus.get("resist", 0))
 
 
-def profile(p):
+def profile(p, *, policy=None):
     ensure(p)
-    deputies = {k: d | detail(p, k, d) for k, d in p["deputyData"].items()}
-    return p | detail(p, p["job"], p) | dict(deputyData=deputies, ally=deputies[p["deputy"]],
+    deputies = {k: d | detail(p, k, d, policy) for k, d in p["deputyData"].items()}
+    return p | detail(p, p["job"], p, policy) | dict(deputyData=deputies, ally=deputies[p["deputy"]],
                                             progress=progress.public(p), maxDeputies=capacity(p["level"]),
                                             transferCount=len(p["progress"]["history"]))
 
@@ -273,7 +316,7 @@ def unit(uid, kind, level, data=None):
     return dict(id=uid, kind=kind, side="us" if data else "them",
                 name=data["name"] if data else template["name"],
                 job=data["job"] if data else template["job"], trueGeneral=bool(data and data.get("trueGeneral")),
-                level=level, **stats, maxHp=stats["hp"], maxMp=RULES["maxMp"], mp=RULES["maxMp"],
+                level=level, **stats, maxHp=stats["hp"], maxMp=RULES["energy"]["maxMp"], mp=RULES["energy"]["maxMp"],
                 skill=data["skill"] if data else public_action(make_action(kind, "skill")),
                 unique=data["unique"] if data else ability(kind),
                 resist=data["resist"] if data else 0, effects=[])
@@ -293,7 +336,28 @@ def squad(p, *, historical=False):
     return units
 
 
-def upgrade_battle(b):
+def freeze_energy(b, policy=None, *, preserve_mp=False):
+    """Bind prices once. Old rounds keep the exact V2–4 serialized structure."""
+    if policy is None:
+        policy = RULES["energy"]
+    legacy = policy is LEGACY_ENERGY
+    if not legacy:
+        check_energy(policy)
+        b["energy"] = deepcopy(policy)
+    for u in b["units"]:
+        if not preserve_mp:
+            u["mp"] = u["maxMp"] = policy["maxMp"]
+        u["skill"].update(energy_terms(policy, "skill", u["skill"]["level"]))
+        u["unique"].update(energy_terms(policy, "unique"))
+        if legacy:
+            for key in MP_FIELDS:
+                if key != "mp":
+                    u["skill"].pop(key)
+                u["unique"].pop(key)
+    return b
+
+
+def upgrade_battle(b, *, policy=LEGACY_ENERGY):
     """Preserve live v1 HP, energy and orders already executed, changing only future moves."""
     for u in b["units"]:
         if "unique" in u:
@@ -302,10 +366,10 @@ def upgrade_battle(b):
         u.pop("rage", None)
         u.update(job=KINDS[kind]["job"], trueGeneral=False, resist=0,
                  skill=public_action(make_action(kind, "skill")), unique=ability(kind))
-    return b
+    return freeze_energy(b, policy, preserve_mp=True)
 
 
-def begin(p, stage, battle_id, *, historical=False):
+def begin(p, stage, battle_id, *, historical=False, policy=None, medicines=None):
     require(type(stage) is str and stage in STAGES, "请选择战场")
     level = STAGES[stage]["level"]
     units = squad(p, historical=historical)
@@ -315,12 +379,33 @@ def begin(p, stage, battle_id, *, historical=False):
         if i > 1:
             enemy["name"] = "黄巾先锋" if i == 2 else "黄巾方士"
         units.append(enemy)
-    return dict(id=battle_id, stage=stage, round=1, status="active",
-                units=units, log=[], reward=None)
+    b = dict(id=battle_id, stage=stage, round=1, status="active",
+             units=units, log=[], reward=None)
+    if policy is not LEGACY_ENERGY:
+        b["medicines"] = deepcopy(medicines if medicines is not None else medicine.catalog())
+        b["supplies"] = {"us": medicine.inventory(p), "them": {}}
+    return freeze_energy(b, policy)
+
+
+def battle_snapshot(p, b):
+    """Only PvE needs an initial-state record. Duel rooms persist the battle itself."""
+    return deepcopy(p | dict(_energy=b["energy"], _medicines=b["medicines"]))
 
 
 def public_battle(b):
-    return b | {"units": [u | {"actions": kit(skill_source(u["kind"], u["job"]), u["skill"])} for u in b["units"]]}
+    view = b.copy()
+    policy = view.pop("energy", LEGACY_ENERGY)
+    if "supplies" in b:
+        view["supplies"] = {"us": b["supplies"]["us"].copy()}
+    view["units"] = []
+    for u in b["units"]:
+        actions = kit(skill_source(u["kind"], u["job"]), u["skill"], policy,
+                      medicine_allowed="supplies" in b and (u["id"] == "hero" or
+                          b["stage"] == "duel" and u["id"] == "e1"))
+        skill = next(a for a in actions if a["id"] == "skill")
+        passive = u["unique"] | energy_terms(policy, "unique")
+        view["units"].append(u | dict(actions=actions, skill=skill, unique=passive))
+    return view
 
 
 def effect(u, name):
@@ -332,7 +417,8 @@ def validate(b, orders, side="us"):
     pending = {uid for uid, u in living.items() if u["side"] == side}
     require(type(orders) is list and len(orders) == len(pending), "请为每位在场武将下令")
     for o in orders:
-        fields(o, "actor", "action", "target")
+        using_item = type(o) is dict and o.get("action") == "medicine"
+        fields(o, "actor", "action", "target", *(["item"] if using_item else []))
         require(all(type(v) is str for v in o.values()), "指令格式有误")
         uid, tid = o["actor"], o["target"]
         require(uid in pending, "武将已行动或不可操作")
@@ -340,19 +426,26 @@ def validate(b, orders, side="us"):
         u = living[uid]
         a = ACTIONS[u["kind"]].get(o["action"])
         require(a is not None, "招式不存在")
-        a = make_action(skill_source(u["kind"], u["job"]), a["id"], u["skill"])
-        require(a["mp"] <= u["mp"], "精力不足，请先普攻或防御")
+        if using_item:
+            require("supplies" in b and (uid == "hero" if side == "us" else uid == "e1"),
+                    "仅当前战局的主将可用药")
+            require(tid in living and living[tid]["side"] == side, "请选择己方存活武将")
+            medicine.validate(b, u, living[tid], o["item"])
+            continue
+        a = make_action(skill_source(u["kind"], u["job"]), a["id"], u["skill"],
+                        b.get("energy", LEGACY_ENERGY))
+        require(a["mp"] <= u["mp"], "精力不足，请重新选择行动")
         require(tid in living, "请选择在场目标")
         foe = living[tid]["side"] != u["side"]
         require({"friend": not foe, "enemy": foe, "self": uid == tid}[a["target"]],
                 "此招式不能指定该目标")
 
 
-def enemy_order(u, us, stage, turn, rng):
+def enemy_order(u, us, stage, turn, rng, policy):
     kind = KINDS[u["kind"]]
     cycle = kind["cycle"]
     action = cycle[(turn - 1) % len(cycle)]
-    if u["mp"] < ACTIONS[u["kind"]][action]["mp"]:
+    if u["mp"] < energy_terms(policy, action, u["skill"]["level"])["mp"]:
         action = "attack"
     if rng.random() * 100 < STAGES[stage]["focus"]:
         target = min(us, key=lambda v: v["hp"])
@@ -498,6 +591,7 @@ def step(p, b, seed, orders, *, opposition=None):
     """In-place transition. A null order set means an explicit retreat."""
     require(b["status"] == "active", "该场战斗已经结束", 409)
     turn = b["round"]
+    policy = b.get("energy", LEGACY_ENERGY)
 
     def log(text, actor="", target="", action="", damage=0, heal=0):
         b["log"].append(dict(round=turn, text=text, actor=actor, target=target,
@@ -518,7 +612,7 @@ def step(p, b, seed, orders, *, opposition=None):
     plans = {o["actor"]: o for o in orders}
     if opposition is None:
         for foe in living("them"):
-            plans[foe["id"]] = enemy_order(foe, living("us"), b["stage"], turn, rng)
+            plans[foe["id"]] = enemy_order(foe, living("us"), b["stage"], turn, rng, policy)
     else:
         validate(b, opposition, "them")
         plans.update({o["actor"]: o for o in opposition})
@@ -561,7 +655,7 @@ def step(p, b, seed, orders, *, opposition=None):
         activate_duration(u, log)
 
     def priority(u):
-        guard = plans[u["id"]]["action"] == "guard"
+        guard = policy is LEGACY_ENERGY and plans[u["id"]]["action"] == "guard"
         return guard, u["spd"] - (9 if effect(u, "迟缓") else 0)
 
     # Stable tie-break follows fixed unit order, never the submitted order of commands.
@@ -575,12 +669,22 @@ def step(p, b, seed, orders, *, opposition=None):
         uid = u["id"]
         o = plans[uid]
         action = o["action"]
-        a = make_action(skill_source(u["kind"], u["job"]), action, u["skill"])
+        a = make_action(skill_source(u["kind"], u["job"]), action, u["skill"], policy)
         dest = units[o["target"]]
+        if action == "medicine":
+            amount, text = medicine.apply(b, u, dest, o["item"])
+            if opposition is None and amount:
+                p["inventory"] = b["supplies"]["us"].copy()
+            log(text, uid, dest["id"], action, heal=amount if o["item"] == "hp" else 0)
+            b["log"][-1].update(item=o["item"], restored=amount)
+            continue
+        if action == "guard" and policy is not LEGACY_ENERGY:
+            log(f'{u["name"]}本轮不动。', uid, uid, action)
+            continue
         if dest["hp"] == 0:
             dest = living(dest["side"])[0]
         tid = dest["id"]
-        u["mp"] = min(u["maxMp"], u["mp"] - a["mp"] + a.get("recover", 0))
+        u["mp"] = min(u["maxMp"], u["mp"] - a["mp"] + a["restoreMp"])
         prefix = f'{u["name"]}施展【{a["name"]}】'
         if action == "skill" and a["type"] != "heal" and rng.random()*100 >= a["hit"]:
             log(f'{prefix}，{dest["name"]}闪避。', uid, tid, action)
@@ -643,13 +747,15 @@ def step(p, b, seed, orders, *, opposition=None):
 
 def replay(snapshot, stage, battle_id, seed, turns, *, version=VERSION):
     p = ensure(deepcopy(snapshot))
+    policy = p.pop("_energy", None) if version >= 5 else LEGACY_ENERGY
+    medicines = p.pop("_medicines", None)
     legacy = p.pop("_legacy", None)
     if legacy is not None:
         from legacy import v1
         _, b = v1.replay(legacy["initial"], stage, battle_id, seed, legacy["turns"])
-        upgrade_battle(b)
+        upgrade_battle(b, policy=policy)
     else:
-        b = begin(p, stage, battle_id, historical=True)
+        b = begin(p, stage, battle_id, historical=True, policy=policy, medicines=medicines)
     # V2 and V3 fights already froze their kits without timed modifiers.
     # Preserve the old snapshots and log for exact replay verification.
     if version in (2, 3):

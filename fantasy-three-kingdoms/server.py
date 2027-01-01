@@ -17,6 +17,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 import duel
 import distinction
 import progress
+import medicine
 import engine
 from engine import Error, fields, require
 
@@ -131,7 +132,7 @@ def replay(conn, user, bid):
     row = get_fight(conn, user["id"], bid)
     battle = json.loads(row["state"])
     require(battle["status"] != "active", "战斗结束后才能查看回放", 409)
-    require(row["version"] in (1, 2, 3, engine.VERSION), "回放需要对应版本的战斗规则", 409)
+    require(row["version"] in engine.SUPPORTED, "回放需要对应版本的战斗规则", 409)
     initial, turns = json.loads(row["snapshot"]), json.loads(row["turns"])
     if row["version"] == 1:
         from legacy import v1
@@ -142,7 +143,7 @@ def replay(conn, user, bid):
         player, result = engine.replay(initial, battle["stage"], bid, row["seed"], turns, version=row["version"])
         verified = result == battle
     return dict(version=row["version"], seed=row["seed"], initial=initial, turns=turns,
-                battle=engine.public_battle(result), player=engine.profile(player),
+                battle=engine.public_battle(result), player=engine.profile(player, policy=result.get("energy")),
                 verified=verified)
 
 
@@ -150,7 +151,7 @@ def respond(user=None, player=None, battle=None, room=None):
     return dict(account=user["account"] if user else None, room=room,
                 player=engine.profile(player) if player else None,
                 battle=engine.public_battle(battle) if battle else None,
-                catalog=engine.CATALOG | dict(progress=progress.CATALOG))
+                catalog=engine.CATALOG | dict(progress=progress.CATALOG, medicines=medicine.catalog()))
 
 
 def dispatch(conn, route, data, token, *, test_tools=True):
@@ -217,12 +218,12 @@ def _dispatch(conn, route, data, token, test_tools):
         if route in ("turn", "retreat"):
             require(active and data["id"] == bid and type(data["round"]) is int
                     and data["round"] == b["round"], "战况已变化，请刷新后下令", 409)
-            require(fight["version"] in (1, 2, 3, engine.VERSION), "请使用本场的规则版本", 409)
+            require(fight["version"] in engine.SUPPORTED, "请使用本场的规则版本", 409)
             if fight["version"] == 1:
-                # Freeze the original v1 prefix. Only the v2 suffix accepts new input.
+                # The first migration preserves the v1 prefix and uses a v4 suffix.
                 legacy = dict(initial=json.loads(fight["snapshot"]), turns=json.loads(fight["turns"]))
                 conn.execute("UPDATE battles SET version=?, snapshot=? WHERE id=? AND owner=?",
-                             (engine.VERSION, encode(p | {"_legacy": legacy}), bid, owner))
+                             (4, encode(p | {"_legacy": legacy}), bid, owner))
             orders = data.get("orders")
             require(route == "retreat" or type(orders) is list, "请为每位在场武将下令")
             engine.step(p, b, fight["seed"], orders)
@@ -255,7 +256,8 @@ def _dispatch(conn, route, data, token, test_tools):
                 conn.execute(
                     "INSERT INTO battles(id,owner,version,seed,snapshot,turns,state) "
                     "VALUES(?,?,?,?,?,'[]',?)",
-                    (bid, owner, engine.VERSION, secrets.randbits(52), encode(p), encode(b))
+                    (bid, owner, engine.VERSION, secrets.randbits(52),
+                     encode(engine.battle_snapshot(p, b)), encode(b))
                 )
             else:
                 raise Error("未知指令", 404)

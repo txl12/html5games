@@ -1,0 +1,162 @@
+{
+  "seed": 184209,
+  "rounds": [
+    {
+      "turn": 1,
+      "inventory": {
+        "hp": 5,
+        "mp": 5
+      },
+      "hero": {
+        "hp": 153,
+        "mp": 36
+      },
+      "ally": {
+        "hp": 133,
+        "mp": 36
+      }
+    },
+    {
+      "turn": 2,
+      "inventory": {
+        "hp": 5,
+        "mp": 4
+      },
+      "hero": {
+        "hp": 132,
+        "mp": 60
+      },
+      "ally": {
+        "hp": 104,
+        "mp": 36
+      },
+      "item": "mp",
+      "target": "hero",
+      "restored": 24
+    },
+    {
+      "turn": 3,
+      "inventory": {
+        "hp": 4,
+        "mp": 4
+      },
+      "hero": {
+        "hp": 98,
+        "mp": 60
+      },
+      "ally": {
+        "hp": 164,
+        "mp": 36
+      },
+      "item": "hp",
+      "target": "ally",
+      "restored": 80
+    },
+    {
+      "turn": 4,
+      "inventory": {
+        "hp": 4,
+        "mp": 4
+      },
+      "hero": {
+        "hp": 65,
+        "mp": 36
+      },
+      "ally": {
+        "hp": 140,
+        "mp": 36
+      }
+    },
+    {
+      "turn": 5,
+      "inventory": {
+        "hp": 4,
+        "mp": 4
+      },
+      "hero": {
+        "hp": 26,
+        "mp": 36
+      },
+      "ally": {
+        "hp": 124,
+        "mp": 36
+      }
+    }
+  ],
+  "controls": {
+    "mp": [
+      {
+        "size": [
+          320,
+          568
+        ],
+        "buttons": 9,
+        "problems": []
+      },
+      {
+        "size": [
+          568,
+          320
+        ],
+        "buttons": 9,
+        "problems": []
+      },
+      {
+        "size": [
+          390,
+          844
+        ],
+        "buttons": 9,
+        "problems": []
+      },
+      {
+        "size": [
+          1366,
+          820
+        ],
+        "buttons": 9,
+        "problems": []
+      }
+    ],
+    "hp": [
+      {
+        "size": [
+          320,
+          568
+        ],
+        "buttons": 9,
+        "problems": []
+      },
+      {
+        "size": [
+          568,
+          320
+        ],
+        "buttons": 9,
+        "problems": []
+      },
+      {
+        "size": [
+          390,
+          844
+        ],
+        "buttons": 9,
+        "problems": []
+      },
+      {
+        "size": [
+          1366,
+          820
+        ],
+        "buttons": 9,
+        "problems": []
+      }
+    ]
+  },
+  "errors": [],
+  "campViewOnlyAndFullTargetsDisabled": true,
+  "cancelBeforeChoosingNoCharge": true,
+  "landscapeDialogFits": true,
+  "cleanContextLoginSameBattle": true,
+  "idleAtPartialMpNoGain": true
+}

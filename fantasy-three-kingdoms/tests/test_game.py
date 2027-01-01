@@ -106,12 +106,12 @@ class EngineTests(unittest.TestCase):
             self.assertEqual((p["wins"], p["losses"], p["level"], p["xp"]), (6, 1, 6, 150))
             self.assertEqual(sum(p["added"].values()), 15)
 
-    def test_guard_speed_and_effect_expiry(self):
+    def test_wait_does_not_restore_and_effects_expire(self):
         p = new_player()
         b = engine.begin(p, "easy", "demo")
         orders = [order("ally", "guard", "ally"), order("hero", "skill", "e1")]
         engine.step(p, b, 1109, orders)
-        self.assertEqual(b["log"][0]["action"], "guard")
+        self.assertTrue(any(e["action"] == "guard" and e["actor"] == "ally" for e in b["log"]))
         hero, ally, brute, _ = b["units"]
         self.assertEqual(engine.effect(brute, "破甲")["turns"], 2)
         self.assertEqual(hero["mp"], 36)
@@ -122,7 +122,7 @@ class EngineTests(unittest.TestCase):
                 self.assertEqual(engine.effect(brute, "破甲")["turns"], expiry)
             else:
                 self.assertIsNone(engine.effect(brute, "破甲"))
-        self.assertEqual(hero["mp"], 60)
+        self.assertEqual(hero["mp"], 36)
         self.assertNotIn("rage", hero)
 
     def test_healing_cleanse_and_retarget(self):

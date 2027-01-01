@@ -85,7 +85,11 @@ def run(page, url, folder):
     assert first["battle"]["units"][1]["unique"]["durationKind"] == "permanent"
     counters = []
     for turn in range(1, 5):
-        for actor in ("hero", "ally"):
+        # Rules 5 no longer reduce damage while waiting. The original public
+        # seed now defeats Zhao Yun in round 3. Only the living may act.
+        actors = ("hero", "ally") if turn <= 3 else ("hero",)
+        assert page.locator(action("actor")).count() == len(actors)
+        for actor in actors:
             click(page, "actor", actor)
             if turn <= 2:
                 label_expected = "3回合" if actor == "hero" else "常驻"
@@ -123,7 +127,7 @@ def run(page, url, folder):
                 if w == 568:
                     screenshot("landscape")
     assert counters == [["灵障·2轮", "枪围·常驻"], ["灵障×2·2轮", "枪围·常驻"],
-                        ["灵障×2·1轮", "枪围·常驻"], []], counters
+                        ["灵障×2·1轮"], []], counters
     page.locator(action("report")).click()
     report = page.locator(".logbook").inner_text()
     assert all(t in report for t in ("灵障", "叠加", "到期", "枪围", "退场", "解除")), report

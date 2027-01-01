@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "game": "烽火将星",
+  "fileRoot": "web/art-lab",
+  "documentation": "docs/ART32.md",
+  "scope": "独立原创人物预览。静态画稿，游戏数值与被动触发由战斗服务决定。",
+  "files": [
+    {
+      "file": "heroes.webp",
+      "source": "ImageGen",
+      "promptFile": "docs/ART32.md",
+      "sourcePNGHash": "42da4654cf4c321e3f04e981e9372e11f83ad1beae89861b11fb88d569954775",
+      "width": 1536,
+      "height": 1024,
+      "alpha": true,
+      "bytes": 539494,
+      "sha256": "7a5bc854f0db75df835b67ccd74f2f30de5f32a4afa042cf146fe04d8919b796",
+      "facing": "right",
+      "framesXYWH": {
+        "zhaoyun": {
+          "idle": [
+            0,
+            0,
+            512,
+            480
+          ],
+          "strike": [
+            512,
+            0,
+            516,
+            480
+          ],
+          "portrait": [
+            1028,
+            0,
+            508,
+            480
+          ]
+        },
+        "yueying": {
+          "idle": [
+            0,
+            480,
+            476,
+            544
+          ],
+          "strike": [
+            476,
+            480,
+            588,
+            544
+          ],
+          "portrait": [
+            1024,
+            480,
+            512,
+            544
+          ]
+        }
+      },
+      "clipPercent": {
+        "yueying": {
+          "strike": [
+            [
+              0,
+              0
+            ],
+            [
+              100,
+              0
+            ],
+            [
+              100,
+              50
+            ],
+            [
+              94,
+              57
+            ],
+            [
+              94,
+              100
+            ],
+            [
+              0,
+              100
+            ]
+          ],
+          "portrait": [
+            [
+              8,
+              0
+            ],
+            [
+              100,
+              0
+            ],
+            [
+              100,
+              100
+            ],
+            [
+              0,
+              100
+            ],
+            [
+              0,
+              57
+            ],
+            [
+              8,
+              50
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "file": "art.css",
+      "bytes": 7150,
+      "sha256": "e89d5cd5e931ba7d6c20efe55dacd6c200950ad2fc40f1ae9f6e0835e5107fd3"
+    },
+    {
+      "file": "art.js",
+      "bytes": 1839,
+      "sha256": "86b05312bcd364a592ce7125a9cbdff30d9c7f4df89b8efc5780b8549da4a210"
+    },
+    {
+      "file": "index.html",
+      "bytes": 3341,
+      "sha256": "d7edf1672e0cc025d87d4269758bd2f0b8769153728d975413ff7bdcf91fcdd4"
+    },
+    {
+      "file": "poses.css",
+      "bytes": 1316,
+      "sha256": "4cae91f500d74750150af0d11e38c901eee2301bdff6e4fadc3b26f9f4a6a447"
+    }
+  ],
+  "sharedAssets": [
+    {
+      "file": "../assets/pass.webp",
+      "bytes": 592554,
+      "sha256": "a69c5e3f1f9d20fa185dad8169922a6d4d8c677aa6bacd8a7b14ad1580e84248"
+    },
+    {
+      "file": "../assets/seal.svg",
+      "bytes": 294,
+      "sha256": "6a4a763e3c29912658256584f31dc875798e49057f2e2ac06f8c844244728d07"
+    }
+  ]
+}

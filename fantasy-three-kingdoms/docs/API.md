@@ -1,4 +1,4 @@
-# 烽火将星 · 前后端约定 v3.1
+# 烽火将星 · 前后端约定 v0.3.2
 
 同源 Cookie 会话，UTF-8。GET /api/state 可匿名取得资料。其他操作统一 POST /api/ 下列路径，Content-Type application/json。成功统一返回完整 state。失败返回 HTTP 4xx 与 {"error":"中文提示"}，409 时刷新状态。只发送约定字段。
 
@@ -20,21 +20,29 @@ player.deputies 为上阵数组，player.deputy 与 player.ally 为首名副将 
 ## 战斗
 
 - start 接受 {stage}。stage 为 easy、normal 或 hard。已结束的 battle 保留至下一次开战。
-- turn 接受 {id,round,orders}。orders 包含己方全部存活成员各一条 {actor,action,target}。actor 为 hero、ally、ally2、ally3 之一，对面依次为 e1 至 e4。行动只能为 attack、guard、skill。主动技能按 target 指定 enemy、self 或 friend 类别中的存活目标，防御须指定自己。阵亡者不得下令。原目标在结算时已阵亡会自动追击同侧下一人。
+- turn 接受 {id,round,orders}。orders 包含己方全部存活成员各一条 {actor,action,target}。actor 为 hero、ally、ally2、ally3 之一，对面依次为 e1 至 e4。常规指令为 attack、guard、skill。主动技能按 target 指定 enemy、self 或 friend 类别中的存活目标。不动使用 guard 并指定自己。阵亡者不得下令。攻击和技能原目标阵亡时自动选择同侧存活者。用药使用下述专用格式。
 - retreat 接受 {id,round}。撤退计负场，无成长收益。GET /api/replay?id=战斗编号 可重演本人已结束的单人战局。双人协议见 [DUEL.md](DUEL.md)。
 
 ## 公开状态
 
-state 含 account、player、battle、room、catalog。未登录时 account、player、battle、room 均为 null。新账号建角前 player 为空。catalog 返回 jobs、deputies、enemies、stats、stages、formations、progress、testTools、maxLevel、maxSkill。
+state 含 account、player、battle、room、catalog。未登录时 account、player、battle、room 均为 null。新账号建角前 player 为空。catalog 返回 jobs、deputies、enemies、stats、stages、formations、progress、medicines、testTools、maxLevel、maxSkill。
 
 - 主将及副将均含 name、job、level、xp、nextXp、points、added、base、growth、stats、resist、skill、unique。stats 含阵型与适用的装备加成。resist 为额外法伤减免百分数。副将另含 aptitudes、growthRate、trueGeneral、distinction、history、revision。
 - battle 含 id、stage、round、status、units、log、reward。status 为 active、win、lose，约战还支持 draw。round 为待提交轮次，结束后停在最后一轮。
 - unit 含 id、kind、side、name、job、level、hp、maxHp、mp、maxMp、atk、mag、def、spd、effects、actions、skill、unique。side 为 us 或 them。行动消耗看 mp。skill 含命中率 hit、熟练度 xp、下级门槛 nextXp 和等级 level。unique 为被动无双，含中文条件 trigger、概率 chance、单轮上限 limit、level、xp、nextXp、desc。
 - log 每条含 round、text、actor、target、action、damage、heal。action 为 unique 时表示自动触发【无双】。reward 在战斗结束后返回主将与各上阵副将的经验和升级信息。
 
+## 精力与用药
+
+- 新战局规则版本为 5。以 unit.actions 为可选指令，客户端不得传入消耗、药量或库存。每条 action 的 mp 表示所需精力，restoreMp 为行动自带回复量，受 maxMp 限制。mpSource 与 restoreMpSource 分别标明来源。user 为玩家确认，pending 为待核试验参数，project 为本项目设定，legacy 为旧局规则。unit.unique 不可主动选择，触发不耗精力。
+- 普攻 attack 零耗，精力为 0 仍可用。guard 仅本轮不动，无先手、减伤、回精或其他加成。旧版 guard 仍是旧防御，按当局返回的 name、desc 和数值显示。专技消耗与普攻是否回复均待核。专技精力不足时服务端拒绝整组指令。
+- 主将有 medicine 行动时可提交 `{"actor":"hero","action":"medicine","item":"hp","target":"ally"}`。item 为 hp 或 mp，target 是己方存活单位，也可以是本人。出手时恢复药品对应资源，占一次行动。提交时资源已满、药品用尽或额外修改字段会被拒绝。结算前目标倒下或被补满则不换目标、不消耗药品。物品不会触发无双。
+- player.inventory 是演武库存，catalog.medicines 为当前药品定义。当局用 battle.medicines 和 battle.supplies.us，含 hp 和 mp 的剩余数量。约战使用双方独立的临时药包。旧战局没有 supplies，不开放用药。log.action 为 medicine 的战报增加 item 与 restored，后者为实际恢复量。仅气血药恢复写入 heal。
+- 玩家转职和加点不会重写旧战局的行动规则。新战局冻结精力上限、消耗与回复、药品定义与初始库存，结算和重新演算使用同一份规则。详见[对战存档](COMBAT.md)。
+
 ## 被动无双计时
 
-- 本次 API 只增加返回字段，战斗请求保持原约定。主将、副将、敌人的 unique 详情均可读取 durationText。逐将说明、来源和判定顺序见 [UNIQUE.md](UNIQUE.md)。
+- 主将、副将、敌人的 unique 详情均可读取 durationText。逐将说明、来源和判定顺序见 [UNIQUE.md](UNIQUE.md)。
 - durationKind 为 instant、timed、permanent 或 pending，durationRounds 依次为 0、正整数、null 或 null。effectName、guardPct、stacking 和 maxStacks 表示附加状态名、单层减伤百分数、再触发处理和层数上限。各项原作时长尚未核实，sourceStatus 为 unverified。
 - unit.effects 中 source 为 unique 的状态含 name、turns、stacks 和 guardPct。turns 为下回合开始时剩余轮数，常驻为 null。这里的 guardPct 为叠加后的总量。log.action 为 uniqueStatus 时表示持续状态变化，用 actor 定位角色。追击与治疗仍使用 unique。
-- 当前战局整数规则版本为 4。旧版 2、3 战斗的 unit.unique 可能不含 durationKind 等计时字段，按已开局的原快照显示，不用新 catalog 回填战局。
+- 旧版 2、3 战斗的 unit.unique 可能不含 durationKind 等计时字段，按已开局的原快照显示，不用新 catalog 回填战局。

@@ -126,7 +126,7 @@ def play(browser, url, folder, full=False):
         body = page.locator("#screen").inner_text()
         assert pa["name"] in body and pb["name"] in body
         assert "被动无双" in body and "怒气" not in body
-        assert page.locator(action("action")).count() == 3
+        assert page.locator(action("action")).count() == 4
         assert page.locator(action("actor")).count() == (4 if full else 2)
         if full:
             page.locator(action("speed")).click()

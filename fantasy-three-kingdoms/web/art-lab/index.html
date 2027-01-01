@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1921">
+  <title>武将图鉴 · 烽火将星</title>
+  <link rel="icon" href="../assets/seal.svg">
+  <link rel="stylesheet" href="poses.css">
+  <link rel="stylesheet" href="art.css">
+  <script src="art.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1><img width="30" height="30" alt="" src="../assets/seal.svg">烽火将星<small>武将图鉴</small></h1>
+      <div class="roster" role="group" aria-label="选择武将">
+        <button data-pick="zhaoyun" aria-pressed="true">
+          <span class="sprite illustration zhaoyun portrait" aria-hidden="true"></span>赵云
+        </button>
+        <button data-pick="yueying" aria-pressed="false">
+          <span class="sprite illustration yueying portrait" aria-hidden="true"></span>黄月英
+        </button>
+      </div>
+    </header>
+    <article data-hero="zhaoyun" aria-label="武将造型预览">
+      <section class="feature" aria-label="武将大图">
+        <div class="showcase">
+          <div class="artwork"><div class="sprite illustration zhaoyun idle" id="large" role="img" aria-label="赵云 · 战斗站姿"></div></div>
+        </div>
+        <div class="poses" role="group" aria-label="查看姿态">
+          <button data-view="idle" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 16 8m-5 2 3-6 7-1-1 7-6 3m-5-4 6 6M4 16l4 4"/></svg>
+            战斗站姿
+          </button>
+          <button data-view="strike" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3Q5 6 3 20q3-5 9-6l-1-3q4 0 10-8ZM5 10 3 9m6-4L8 2m9 15-2-2m6-4-2 1"/></svg>
+            技能出招
+          </button>
+          <button data-view="portrait" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5m-5 13h5v-5M8 21H3v-5m4 1q5-6 10 0"/><circle cx="12" cy="9" r="3"/></svg>
+            面部特写
+          </button>
+        </div>
+      </section>
+      <section class="identity" aria-live="polite" aria-atomic="true">
+        <div class="sprite illustration zhaoyun portrait" data-current aria-hidden="true"></div>
+        <div class="details">
+          <p id="place">常山</p>
+          <h2 id="hero-name">赵云</h2>
+          <p id="weapon">银甲 · 长枪</p>
+        </div>
+      </section>
+      <section class="sample" aria-label="手机满编对照">
+        <div class="sample-title">
+          <span class="sprite illustration zhaoyun portrait" data-current aria-hidden="true"></span>
+          <h3>手机战场</h3>
+          <small>满编 · 立绘 <span id="size"></span></small>
+        </div>
+        <div class="pair">
+          <figure>
+            <div class="sprite illustration zhaoyun idle" data-current aria-hidden="true"></div>
+            <figcaption>站姿</figcaption>
+          </figure>
+          <figure>
+            <div class="sprite illustration zhaoyun strike" data-current aria-hidden="true"></div>
+            <figcaption>出招</figcaption>
+          </figure>
+        </div>
+      </section>
+    </article>
+    <footer>原创角色美术预览<span>静态关键帧</span></footer>
+  </main>
+</body>
+</html>

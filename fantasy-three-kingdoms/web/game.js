@@ -4,6 +4,7 @@ const $ = s => document.querySelector(s);
 const root = $('#screen'), popup = $('#popup');
 const art = ['vanguard','scholar','ranger','guanyu','zhaoyun','yueying','brute','mystic'];
 const signs = {
+ medicine:'M11 4h10v4H11z M13 8v5C1 18 6 29 16 29S31 18 19 13V8 M12 21h8 M16 17v8',
  attack:'M5 24 23 6 29 3 26 10 9 27 M4 18 14 28 M4 28 9 23 M22 8 24 10',
  guard:'M16 3 27 7v8q-1 9-11 14Q6 24 5 15V7z M16 8v15 M10 13l6 3 6-3',
  skill:'M4 26Q5 10 16 4l-3 10 6-6 8-2-4 8-7 3 9 1Q15 28 4 26ZM3 29l12-11',
@@ -17,7 +18,10 @@ const signs = {
  help:'M16 3a13 13 0 1 0 .01 0 M11 12a5 5 0 1 1 7 5q-2 1-2 3 M16 24h.1'
 };
 const icon = id => `<svg aria-hidden="true" viewBox="0 0 32 32"><path d="${signs[id]}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+let tryArt=false;
 function figure(kind,body=false) {
+  if(tryArt&&['zhaoyun','yueying'].includes(kind))
+    return `<i class="${body?'sprite':'face'} illustration ${kind} ${body?'idle':'portrait'}" aria-hidden="true"></i>`;
   const i=art.indexOf(kind);
   return `<i class="${body?'sprite':'face'}" aria-hidden="true" style="--x:${(i%4)*100/3}%;--y:${i>3?100:0}%"></i>`;
 }
@@ -157,7 +161,7 @@ function campPage(){
     <div class="numbers">${numbers(p.stats)}</div>
     ${button('train','武将修习'+(points?'　+'+(points):''),(points)?'gold full':'full')}
     <div class="pair"><div class="lineup">${p.deputies.map(id=>figure(id)).join('')}</div><div><b>${p.deputies.map(id=>name(p.deputyData[id])).join(' · ')}</b><br>${label(p.formation)} · ${p.deputies.length}/${p.maxDeputies} 席</div>${button('setup','调整阵容','')}</div>
-    <div class="inline">${button('progress','转职与装备','full')}${state.battle?button('last',icon('log')+' 战报','full'):''}</div>
+    <div class="inline">${button('progress','转职与装备','full')}${button('bag','药囊','full')}${state.battle?button('last',icon('log')+' 战报','full'):''}</div>
     </div>
     <div class="panel pane choose"><h2>出征演武</h2>
     <div class="rows stages">${state.catalog.stages.map((t,i)=>button('stage',`<strong>${['壹','贰','叁'][i]}</strong><div><b>${t.name}</b><small>敌将 Lv.${t.level}</small></div><span>胜 · ${t.xp} 经验</span>`,stage===t.id?'on':'',t.id)).join('')}</div>
@@ -173,7 +177,46 @@ function waitingPage(){
 
 
 // 切换队员只切换操作焦点，各人保留已选指令。
+function costLabel(a){
+  const trial=a.mpSource==='pending'||a.restoreMpSource==='pending';
+  if(a.id==='medicine')return '选药品';
+  if(a.id==='guard'&&!a.restoreMp)return '跳过行动';
+  return (a.restoreMp?'零耗·回'+a.restoreMp:a.mp?'耗 '+a.mp+' 精力':'零消耗')+(trial?'*':'');
+}
+function patients(id){
+  return ours().filter(t=>t[id]<t[id==='hp'?'maxHp':'maxMp']);
+}
+function showBag(id='hp',fight=false){
+  const b=state.battle;
+  const data=fight?b.medicines:state.catalog.medicines;
+  const count=fight?b.supplies.us[id]:state.player.inventory[id];
+  const m=data[id],attr=id==='hp'?'气血':'精力';
+  const canUse=fight&&count&&patients(id).length;
+  const label=!count?'已用完':canUse?'选择目标':attr+'已满';
+  dialog(fight?(state.room?'约战药囊':'演武药囊'):'随身药囊',`
+    <div class="switch">${['hp','mp'].map(k=>button('medicineTab',k==='hp'?'气血':'精力',id===k?'on':'',k)).join('')}</div>
+    <section class="vial ${id}">
+      <svg viewBox="0 0 64 80" aria-hidden="true"><path fill="#b58550" stroke="#eac98b" d="M21 4h22v13H21z"/>
+      <path fill="currentColor" stroke="#eac98b" stroke-width="2" d="M17 12h30v7h-5v9Q72 41 55 65Q32 83 9 65Q-8 41 22 28v-9h-5Z"/>
+      <path fill="#fff6c7" opacity=".65" d="M10 51Q9 39 22 36L15 49Z"/>
+      <path stroke="#ffe6ac" fill="none" stroke-width="2" d="M18 22l28 5M18 27l28-5M32 34l13 16-13 16-13-16Z"/>
+      <text x="32" y="55" fill="#fff4d2" text-anchor="middle" font-size="15">${attr[0]}</text></svg>
+      <div><h3>${esc(m.name)}　× ${count}</h3><p>恢复 ${m.amount} 点${attr}，不超上限</p></div>
+    </section>
+    <p class="note">试验规则 · 主将消耗本轮行动，可为自身或在场队友施药。按速度出手，未生效不扣药。</p>
+    <p>${fight&&state.room?'约战配给只限本场，不扣随身药品。':'演武药品随角色保存，首次获得每种 '+m.initial+' 份。'}</p>
+    ${fight?button('useItem',label,'primary full',id,!canUse):button('close','收好药囊','full')}`,fight?'chooseItem':'bag');
+}
+function selectMedicine(id){
+  if(!current()||state.room?.submitted||state.room?.remaining===0||!action(unit(actor),'medicine'))return;
+  const list=patients(id);
+  if(!list.length||!state.battle.supplies.us[id])return;
+  const t=list.find(t=>t.id===orders[actor].target)||list[0];
+  orders[actor]={actor,action:'medicine',item:id,target:t.id};
+  closeModal();
+}
 function targets(u,a){
+  if(a.id==='medicine')return patients(orders[u.id].item);
   return state.battle.units.filter(t=>t.hp && (a.target==='self'?u===t:a.target==='friend'?u.side===t.side:u.side!==t.side));
 }
 function can(u,a){return u.hp>0&&u.mp>=a.mp}
@@ -208,7 +251,7 @@ function unitCard(u){
     <span class="hud">
       <span class="unit-name"><b>${name(u)}</b> ${level(u.level)}</span>
       <span class="health">${meter(u.hp,u.maxHp,'hp')}<small>${u.hp}/${u.maxHp}</small></span>
-      <span class="resources"><span>精 ${u.mp}</span><span>武 ${u.atk}</span><span>速 ${u.spd-(u.effects.some(e=>e.name==='迟缓')?9:0)}</span></span>
+      <span class="resources"><span>精 ${u.mp}/${u.maxMp}</span><span>武 ${u.atk}</span><span>速 ${u.spd-(u.effects.some(e=>e.name==='迟缓')?9:0)}</span></span>
       ${effects?'<span class="effects">'+effects+'</span>':''}
     </span>${selected?'<span class="mark">'+icon('target')+'目标</span>':''}
     ${u.hp?'':'<span class="fallen">败退</span>'}`,
@@ -224,21 +267,21 @@ function controls(){
   const b=state.battle,r=state.room;
   const u=unit(actor),o=orders[actor],a=action(u,o.action);
   const expired=r?.remaining===0;
-  if(r?.submitted)return '<div class="commands pending"><b>指令已交付，等待对方出招</b>'+(expired?button('claim','超时补防','primary'):button('go','等待对方','primary','',true))+'</div>';
+  if(r?.submitted)return '<div class="commands pending"><b>指令已交付，等待对方出招</b>'+(expired?button('claim','超时代行','primary'):button('go','等待对方','primary','',true))+'</div>';
   const locked=!!r?.submitted||expired;
   const valid=targets(u,a);
   return `<div class="commands">
     <div class="roster">${ours().map(t=>{
-      const pick=orders[t.id];return button('actor',figure(t.kind)+`<span><b>${name(t)}</b><small>${action(t,pick.action).name} → ${pick.target===t.id?'自身':name(unit(pick.target))}</small></span>`,(t===u?'on ':'')+'order',t.id,locked);
+      const pick=orders[t.id];return button('actor',figure(t.kind)+`<span><b>${name(t)}</b><small>${pick.item?esc(b.medicines[pick.item].name):action(t,pick.action).name} → ${pick.target===t.id?'自身':name(unit(pick.target))}</small></span>`,(t===u?'on ':'')+'order',t.id,locked);
     }).join('')}</div>
     <div class="moves">
-      <div class="actions">${u.actions.map(t=>button('action',`${icon(t.id)}<span><b>${t.name}</b><small>${t.id==='skill'?'耗 '+t.mp+' 精力':t.id==='attack'?'回 18 精力':'回 30 精力'}</small></span>`,(a===t?'on ':'')+t.id,t.id,locked||!can(u,t))).join('')}</div>
-      <div class="action-desc">${a.id==='skill'?'Lv.'+u.skill.level+' · '+u.skill.hit+'% 命中　':''}${a.desc}</div>
+      <div class="actions">${u.actions.map(t=>button('action',`${icon(t.id)}<span><b>${t.name}</b><small>${costLabel(t)}</small></span>`,(a===t?'on ':'')+t.id,t.id,locked||!can(u,t))).join('')}</div>
+      <div class="action-desc">${o.item?esc(b.medicines[o.item].name)+' · 恢复 '+b.medicines[o.item].amount+(o.item==='mp'?' 精力':' 气血')+' · 余 '+b.supplies.us[o.item]+' 份':(a.id==='skill'?'试招 Lv.'+u.skill.level+' · '+u.skill.hit+'% 命中　':'')+a.desc}</div>
       <div class="passive"><b>被动无双 · ${u.unique.name} ${level(u.unique.level)}</b><span>${u.unique.trigger} · ${u.unique.chance}%${u.unique.durationKind==='timed'?' · '+u.unique.durationRounds+'回合':u.unique.durationKind==='permanent'?' · 常驻':''}</span></div>
     </div>
     <div class="commit">
       <div class="targets">${icon('target')}${valid.map(t=>button('target',t===u?'自身':name(t),t.id===o.target?'on':'',t.id,locked)).join('')}</div>
-      ${expired?button('claim','超时补防','primary full'):button('go',r?.submitted?'等待对方':'执行回合 '+icon('next'),'primary full','',locked)}
+      ${expired?button('claim','超时代行','primary full'):button('go',r?.submitted?'等待对方':'执行回合 '+icon('next'),'primary full','',locked)}
     </div></div>`;
 }
 function resultCard(){
@@ -272,13 +315,20 @@ async function animate(next){
     line.textContent=event.text;
     if(source&&dest){
       const a=event.action==='unique'?unit(event.actor).unique:action(unit(event.actor),event.action);
-      const badge=document.createElement('b');badge.className='callout'+(event.action==='unique'?' ultimate':'');badge.textContent=(event.action==='unique'?'无双 · ':'')+(a?.name||'');
+      const badge=document.createElement('b');badge.className='callout'+(event.action==='unique'?' ultimate':'');badge.textContent=(event.action==='unique'?'无双 · ':'')+(event.item?b.medicines[event.item].name:(a?.name||''));
       source.append(badge);
-      if(delay){
+      const pose=source.querySelector('.illustration.idle');
+      if(delay&&['attack','skill','unique'].includes(event.action)){
+        if(pose)pose.classList.replace('idle','strike');
         const dx=Math.max(-74,Math.min(74,(dest.getBoundingClientRect().x-source.getBoundingClientRect().x)*.29));
         source.querySelector('.piece').animate([{translate:'0 0'},{translate:dx+'px -12px',offset:.45},{translate:'0 0'}],{duration:delay,easing:'ease-out'});
       }
       await wait(delay*.3);
+      if(event.item==='mp'&&event.restored){
+        const val=document.createElement('b');val.className='delta recharge';
+        val.textContent='精 +'+event.restored;dest.append(val);
+        setTimeout(()=>val.remove(),650);
+      }
       if(event.damage||event.heal){
         const val=document.createElement('b');val.className='delta'+(event.heal?' healing':'');
         val.textContent=event.heal?'+'+event.heal:'−'+event.damage;dest.append(val);
@@ -290,7 +340,7 @@ async function animate(next){
         if(!victim.hp)dest.classList.add('dead');
         setTimeout(()=>val.remove(),650);
       }
-      await wait(delay*.7);badge.remove();
+      await wait(delay*.7);badge.remove();if(pose)pose.classList.replace('strike','idle');
     }else await wait(delay*.4);
   }
 }
@@ -304,7 +354,7 @@ function showReport(){
 function skillText(t){
   const skill=t.skill||action(t,'skill'),u=t.unique;
   const xp=a=>a.level?' · '+(a.nextXp?'熟练 '+a.xp+'/'+a.nextXp:'已满级'):'';
-  return `<p><b>专技 · ${skill.name} ${level(skill.level||1)}</b>${xp(skill)}<br>精力 ${skill.mp} · 命中 ${skill.hit}% · ${skill.desc}</p>
+  return `<p><b>原创试招 · ${skill.name} ${level(skill.level||1)}</b>${xp(skill)}<br>精力 ${skill.mp} · 命中 ${skill.hit}% · ${skill.desc}</p>
     <p><b>被动无双 · ${u.name} ${level(u.level||1)}</b>${xp(u)}<br>${u.trigger} · ${u.chance}% · 每回合至多 ${u.limit} 次<br>${u.desc}${u.durationText?'<br><span class="passive-detail">'+esc(u.durationText)+(u.sourceStatus==='unverified'?' · 试验设定，时长待核':'')+'</span>':''}</p>`;
 }
 function training(){
@@ -346,15 +396,18 @@ function rooms(){
 function menu(){
   dialog('军令',`<p>账号　${esc(state.account)} · 自动存档</p>
     ${button('help',icon('help')+' 玩法说明','full')}
+    ${button('tryArt',tryArt?'换回原装':'试装 · 赵云与黄月英','full')}
+    <a class="gallery" href="art-lab/index.html" target="_blank" rel="noopener">查看武将图鉴 ↗</a>
     ${current()?button('confirmLeave',state.room?'认输':'撤退','full'):''}
     ${button('logout','退出登录','full')}`);
 }
 function help(){
   dialog('演武要诀',`<div class="guide">
     <h3>下令与选敌</h3><p>每回合系统先为存活的队员各拟一条指令。点头像切换主副将，选招式后点战场人物或目标名，最后点执行回合。目标先倒下时自动追击。</p>
-    <h3>先手与无双</h3><p>防御先手，减伤 65%。其余行动按速度排序。普攻和防御恢复精力。无双按武将专属条件自动触发，金色战报会标出触发记录。优先集火黄巾术士。</p>
+    <h3>先手与无双</h3><p>新战局按速度行动。选择不动即放弃本轮行动，正常受击，无减伤或回精。普攻零消耗，* 表示待核试验值。旧战局按原规则打完。无双按武将专属条件自动触发，金色战报会标出触发记录。优先集火黄巾术士。</p>
+    <h3>用药</h3><p>选主将 → 用药 → 气血或精力 → 选择目标。可点自身或仍在场的队友。用药仅在生效时消耗一份。约战使用独立配给。药名、剂量、可用人物及技能效果均为试验设定。</p>
     <h3>属性与状态</h3><p>武力主物理，智谋兼顾法术攻防。破甲使防御减半，迟缓降低 9 点速度，虚弱降低 35% 输出。状态数字是剩余回合。</p>
-    <h3>胜负与存档</h3><p>演武 30 回合未决或撤退均记负。每次升级得 3 点属性。关页或退出后重新登录会恢复战局。双人约战中，等候 120 秒后可申请超时补防。未下令方的存活成员将自动防御。</p></div>`);
+    <h3>胜负与存档</h3><p>演武 30 回合未决或撤退均记负。每次升级得 3 点属性。关页或退出后重新登录会恢复战局。双人约战中，等候 120 秒后可申请超时代行。未下令方的存活成员按本场防御规则处理。</p></div>`);
 }
 document.addEventListener('submit',event=>{
   event.preventDefault();const f=event.target,fields=Object.fromEntries(new FormData(f));
@@ -414,7 +467,11 @@ document.addEventListener('click',async e=>{
       else return toast('当前招式不能指定该目标');
       break;
     }
+    case 'bag':return showBag();
+    case 'medicineTab':return showBag(v,modal==='chooseItem');
+    case 'useItem':selectMedicine(v);break;
     case 'action':{
+      if(v==='medicine')return showBag('hp',true);
       const u=unit(actor),a=action(u,v);
       if(can(u,a))orders[actor]=chooseAction(u,a,orders[actor].target);
       break;
@@ -428,6 +485,7 @@ document.addEventListener('click',async e=>{
     case 'speed':fast=!fast;break;
     case 'help':return help();
     case 'menu':return menu();
+    case 'tryArt':tryArt=!tryArt;closeModal();break;
     case 'logout':authMode='login';return post('logout');
     default:return;
   }
