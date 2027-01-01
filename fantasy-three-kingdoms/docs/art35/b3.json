@@ -1,0 +1,80 @@
+{
+  "width": 1536,
+  "height": 1024,
+  "heroes": {
+    "xiangyu": {
+      "idle": [
+        7,
+        0,
+        414,
+        490
+      ],
+      "strike": [
+        487,
+        47,
+        537,
+        441
+      ],
+      "portrait": [
+        1053,
+        9,
+        483,
+        485
+      ],
+      "anchors": [
+        52.45,
+        8.78,
+        77.14,
+        1.22,
+        "#a21b1d",
+        "#ffb96d"
+      ]
+    },
+    "liubang": {
+      "idle": [
+        21,
+        501,
+        322,
+        522
+      ],
+      "strike": [
+        440,
+        553,
+        617,
+        463
+      ],
+      "portrait": [
+        1058,
+        509,
+        476,
+        513
+      ],
+      "anchors": [
+        51.15,
+        7.09,
+        73.95,
+        77.39,
+        "#951f1e",
+        "#ffe0a0"
+      ]
+    }
+  },
+  "alphaSlope": 1.12832,
+  "alphaIntercept": -0.09735,
+  "alphaRange": [
+    0,
+    254
+  ],
+  "batch": "b3",
+  "pngSHA256": "309fa8b66037bdeef2f513a9b1dd422c9727f7494fb406612addfe4567f30560",
+  "pngBytes": 2828588,
+  "source": "b3/source.png",
+  "alpha": true,
+  "file": "atlas/b3.webp",
+  "sha256": "8cbcb3787d37e5449d6d19d270c01ad7262cc32c4f13b3add77a2efd5cf7296f",
+  "bytes": 418466,
+  "prompt": "docs/art35/b3.txt",
+  "version": "0.3.5",
+  "tool": "ImageGen",
+  "promptSHA256": "9ed657ee92730b1c465a6c59d2d3dd7abcc57a9609b41019c29d02e1406d5153"
+}

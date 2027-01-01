@@ -1,0 +1,80 @@
+{
+  "width": 1536,
+  "height": 1024,
+  "heroes": {
+    "zhouyu": {
+      "idle": [
+        48,
+        4,
+        298,
+        495
+      ],
+      "strike": [
+        416,
+        28,
+        654,
+        462
+      ],
+      "portrait": [
+        1076,
+        4,
+        448,
+        472
+      ],
+      "anchors": [
+        53.84,
+        6.46,
+        77.47,
+        26.87,
+        "#ae241f",
+        "#ffd174"
+      ]
+    },
+    "diaochan": {
+      "idle": [
+        29,
+        501,
+        291,
+        512
+      ],
+      "strike": [
+        434,
+        523,
+        612,
+        493
+      ],
+      "portrait": [
+        1075,
+        492,
+        447,
+        520
+      ],
+      "anchors": [
+        52.64,
+        8.4,
+        73.34,
+        14.45,
+        "#bd66a9",
+        "#ffe8fe"
+      ]
+    }
+  },
+  "alphaSlope": 5.42553,
+  "alphaIntercept": -4.12766,
+  "alphaRange": [
+    8,
+    252
+  ],
+  "batch": "b1",
+  "pngSHA256": "b9624f4f16d51558c3ea9cb3b15419a8ccb140dede5046fb007fb9d7312b940b",
+  "pngBytes": 2957646,
+  "source": "b1/source.png",
+  "alpha": true,
+  "file": "atlas/b1.webp",
+  "sha256": "08f33e89b70ad6e86c9bb86c302c5c8d72d2697ff554c7c0e1d589f30fbff5a3",
+  "bytes": 600858,
+  "prompt": "docs/art35/b1.txt",
+  "version": "0.3.5",
+  "tool": "ImageGen",
+  "promptSHA256": "d8f83f33dac8a9f0e88a7f7ab76c10d979058abfdad691e0ffd8bfc2302a6cdd"
+}

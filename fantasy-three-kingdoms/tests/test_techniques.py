@@ -199,6 +199,12 @@ class TechniqueHTTP(unittest.TestCase):
         self.a.call("progress", dict(op="transfer", key="scholar", revision=0))
         state = self.a.call("allyRebirth", dict(deputy="guanyu", job="scholar", revision=0))
         expected["machao"] = "male"
+        from pathlib import Path
+        import json
+        folder = Path(__file__).resolve().parents[1]/"docs/art35"
+        for row in json.loads((folder/"lineup.json").read_text("utf8")):
+            if (folder/(row["batch"]+".json")).is_file():
+                expected[row["id"]] = row["gender"]
         self.assertEqual({x["id"]: x["gender"] for x in state["catalog"]["deputies"]}, expected)
         self.assertEqual({k: v["gender"] for k, v in state["player"]["deputyData"].items()}, expected)
         self.assertEqual(state["player"]["ally"]["gender"], "male")

@@ -26,7 +26,7 @@ with ZipFile(io.BytesIO(git('-C',top,'archive','--format=zip',tree))) as archive
         p=Path(name)
         assert not p.is_absolute() and '..' not in p.parts
         if p.parts[0] == '.agents':
-            if p.parts[:3] != ('.agents','skills','fantasy-three-kingdoms') or p.suffix != '.md':
+            if p.parts[1:3] not in (('skills','fantasy-three-kingdoms'),('skills','three-kingdoms-art')) or p.suffix != '.md':
                 raise ValueError(f'Unexpected skill file: {name}')
         else:
             assert p.parts[0] in ('legacy','deploy','web','tests','docs','proof') or len(p.parts)==1

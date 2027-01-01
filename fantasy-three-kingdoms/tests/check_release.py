@@ -54,6 +54,9 @@ with TemporaryDirectory() as d:
             assert sha256(visit(prefix+'assets/'+f)[0]).hexdigest()==listed['web/assets/'+f]
         for f in ("index.html", "art.css", "art.js", "poses.css", "heroes.webp", "machao.webp"):
             assert sha256(visit(prefix+"art-lab/"+f)[0]).hexdigest()==listed["web/art-lab/"+f]
+        for name in listed:
+            if name.startswith("web/art-lab/") and name.endswith((".js",".css",".webp")):
+                assert sha256(visit(prefix+name[4:])[0]).hexdigest()==listed[name]
         assert health["rules"]==json.loads((root/"rules.json").read_bytes())["version"]
         visit('/three-kingdoms/',code=404)
         visit(prefix+'api/state',domain='wrong.example',code=403)

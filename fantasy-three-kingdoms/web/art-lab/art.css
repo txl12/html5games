@@ -242,3 +242,30 @@ footer span::before { content: ""; width: 4px; height: 4px; background: #d3b57a;
   .roster .sprite { width: 29px; }
   .poses svg { display: none; }
 }
+
+/* The picker scrolls independently; the three pose controls stay in reach. */
+header { padding:16px 0; gap:12px; flex-wrap:wrap }
+header .roster { width:100%; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(136px,31%),1fr)); gap:4px; max-height:108px; overflow-y:auto; scrollbar-color:#c09a59 transparent }
+header .roster button { min-width:0; padding:3px 0; font-size:clamp(13px,3.7vw,16px); gap:4px; white-space:nowrap }
+@media (max-width:380px){header .roster button {font-size:12px}}
+
+#show-all{border-color:#a7925e;color:#ffe1a8;padding:5px 14px;font-size:14px}
+main.expanded{width:min(94%,1380px)}
+.expanded header{min-height:78px}
+.expanded .roster,.expanded article,.expanded footer{display:none}
+#group-view nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin-bottom:16px}
+#group-view nav small{margin-right:auto;color:#c0cabf}
+#group-view nav button{padding:4px 16px;border:1px solid #826638;border-radius:3px}
+#group-view nav .current{background:#efd3a0;color:#312215}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1vw,18px);margin-bottom:26px}
+.cards>*{display:grid;justify-items:center;justify-content:stretch;gap:1px;isolation:isolate;position:relative;margin:0;padding:10px 4px 14px;border:1px solid #b397676d;border-radius:5px;overflow:hidden;color:#ffedce;text-align:center;background:linear-gradient(#0b161e55,#102124 96%),url("../assets/pass.webp") 50% 75%/auto 190%}
+.cards>*:before{position:absolute;content:"";inset:0;background:radial-gradient(ellipse at 50% 38%,var(--accent),transparent 65%),linear-gradient(#09141b99 0%,#0b161f33 50%,#0b1a22 85%);z-index:-1}
+.cards i{aspect-ratio:1;width:100%;filter:drop-shadow(2px 3px 3px #0007)}
+.cards .old{background:url("../assets/sprites.webp") 100% 0/400% 200% no-repeat}
+.cards .old.portrait{background-image:url("../assets/portraits.webp")}
+.cards b{font:700 clamp(20px,1.8vw,26px) var(--serif);letter-spacing:.12em}
+.cards button:hover{border-color:#ffdc9d}
+.cards small{font:14px/1.6 "Noto Sans CJK SC",sans-serif;color:#dac49b;letter-spacing:.06em}
+@media(max-width:900px){.cards{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:700px){.cards{grid-template-columns:repeat(3,1fr)}#group-view nav small{width:100%;text-align:center}}
+@media(max-width:500px){.cards{grid-template-columns:repeat(2,1fr)}#show-all{padding:3px 6px}header{gap:5px}h1{font-size:18px;gap:5px}h1 small{display:none}}

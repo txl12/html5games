@@ -74,7 +74,7 @@ class RosterHTTP(unittest.TestCase):
                 before = a.call("state")
                 player = before["player"]
                 self.assertEqual((player["level"], player["maxDeputies"]), (level, limit))
-                # There are only three distinct templates. Check which rejection fired at 40.
+                # Capacity takes precedence over duplicate detection at 40.
                 extra = (TEAM + TEAM[:1])[:limit + 1]
                 message = a.call("setup", lineup(extra), 400)["error"]
                 self.assertIn(f"最多携带{limit}名", message)

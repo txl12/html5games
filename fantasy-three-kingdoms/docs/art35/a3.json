@@ -1,0 +1,82 @@
+{
+  "width": 1536,
+  "height": 1024,
+  "heroes": {
+    "dianwei": {
+      "idle": [
+        0,
+        0,
+        438,
+        483
+      ],
+      "strike": [
+        438,
+        0,
+        656,
+        483
+      ],
+      "portrait": [
+        1094,
+        0,
+        442,
+        480
+      ],
+      "anchors": [
+        48.1,
+        3.3,
+        90.4,
+        73.2,
+        "#1e625f",
+        "#ffe3a8"
+      ]
+    },
+    "simayi": {
+      "idle": [
+        0,
+        483,
+        348,
+        541
+      ],
+      "strike": [
+        348,
+        483,
+        746,
+        541
+      ],
+      "portrait": [
+        1094,
+        480,
+        442,
+        544
+      ],
+      "anchors": [
+        51.7,
+        7.9,
+        75.7,
+        23.3,
+        "#582988",
+        "#e3abff"
+      ],
+      "clips": {
+        "portrait": "polygon(10% 0,100% 0,100% 100%,0 100%,0 55%,10% 49%)",
+        "strike": "polygon(0 0,100% 0,100% 51%,98% 55%,98% 100%,0 100%)"
+      }
+    }
+  },
+  "alphaRange": [
+    0,
+    254
+  ],
+  "batch": "a3",
+  "pngSHA256": "57cba0493d2984c1ceecadcd5f8d0b87e846564628f410bb95714ec025861c70",
+  "pngBytes": 2927002,
+  "source": "a3/source.png",
+  "alpha": true,
+  "file": "atlas/a3.webp",
+  "sha256": "4350ff8e7cbe1ad9839de4fcbeba4e468865821320108c0ebbdd3a3c7b1f849a",
+  "bytes": 368386,
+  "prompt": "docs/art35/a3.txt",
+  "version": "0.3.5",
+  "tool": "ImageGen",
+  "promptSHA256": "6b0852129c008ab2f543585da6e482379d4179ebbb440edac8c69e098c3e8dde"
+}

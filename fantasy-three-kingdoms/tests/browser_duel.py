@@ -76,7 +76,7 @@ def capture(page, folder, name):
         page.screenshot(path=folder / (name + ".png"), animations="disabled", full_page=True)
 
 
-def full_team(page):
+def full_team(page, team=("guanyu","zhaoyun","yueying")):
     for iteration in range(2):
         page.locator(action("train")).click()
         page.locator(action("max")).click()
@@ -85,14 +85,14 @@ def full_team(page):
         page.locator('#popup[open] ' + action("close")).first.click()
         if iteration == 0:
             page.locator(action("setup")).click()
-            for kind in ("zhaoyun", "yueying"):
+            for kind in (("guanyu",) if "guanyu" not in team else ()) + tuple(k for k in team if k!="guanyu"):
                 page.locator(action("deputy") + f'[data-value="{kind}"]').click()
             arranged = request(page, "setup", action("saveSetup"))
-            assert arranged["player"]["deputies"] == ["guanyu", "zhaoyun", "yueying"]
+            assert arranged["player"]["deputies"] == list(team)
     assert all(d["level"] == 60 for k,d in data["player"]["deputyData"].items() if k in data["player"]["deputies"])
 
 
-def play(browser, url, folder, full=False):
+def play(browser, url, folder, full=False, showcase=False):
     desktop = browser.new_context(viewport={"width": 1366, "height": 820})
     mobile = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True,
                                  has_touch=True, device_scale_factor=1)
@@ -105,7 +105,10 @@ def play(browser, url, folder, full=False):
                 if r.status >= 400 and "/api/" not in r.url else None)
     pa = register(a, url, "host", "vanguard", "长风", errors)
     pb = register(b, url, "guest", "scholar", "流萤", errors)
-    if full:
+    if showcase:
+        full_team(a, ("guanyu", "lvbu", "xiangyu"))
+        full_team(b, ("diaochan", "liubang", "huangzhong"))
+    elif full:
         full_team(a)
         full_team(b)
     a.locator(action("rooms")).click()
@@ -189,6 +192,7 @@ def play(browser, url, folder, full=False):
         page.locator(action("rooms")).wait_for()
     assert not errors, errors
     result = dict(browser=browser.version, unitsPerSide=4 if full else 2, desktop=[1366, 820], mobile=[390, 844],
+                  deputies=[u["kind"] for u in battle["units"] if u["kind"] in server.engine.DEPUTIES],
                   guestResult=battle["status"], headings=headings, turns=timeline,
                   resumedPending=True, unchangedProfiles=True, passiveEvents=len(passives),
                   javascriptErrors=errors,
@@ -207,6 +211,7 @@ def main():
     cli.add_argument("--proof", type=Path, help="Optional screenshots and test result directory")
     cli.add_argument("--chromium", type=Path, help="Path to the installed Chromium executable")
     cli.add_argument("--full", action="store_true", help="Use the max-level test option to play 4v4")
+    cli.add_argument("--showcase", action="store_true", help="Play 4v4 with all five priority deputies")
     args = cli.parse_args()
     cached = ROOT / ".cache" / "browser" / "chromium"
     executable = args.chromium or (cached if cached.is_file() else shutil.which("chromium"))
@@ -214,7 +219,7 @@ def main():
         browser = pw.chromium.launch(executable_path=str(executable) if executable else None,
                                      headless=True)
         try:
-            result = play(browser, url, args.proof, args.full)
+            result = play(browser, url, args.proof, args.full or args.showcase, args.showcase)
             print(json.dumps(result, ensure_ascii=False, indent=2))
         finally:
             browser.close()

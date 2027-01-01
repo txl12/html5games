@@ -117,18 +117,18 @@
     },
     {
       "file": "art.css",
-      "bytes": 7677,
-      "sha256": "6b9de8d6233239f501a352941971123b9ac977289573a603d2eef0ec7136c49f"
+      "bytes": 10134,
+      "sha256": "6a8601c09e12c4a09878dcab1cfc7d874611bc37fb3f201959f1638401227a53"
     },
     {
       "file": "art.js",
-      "bytes": 2134,
-      "sha256": "82a191047d158c0281ea12abdc52af98b4fb07811bfe7a59055701cfd22110dd"
+      "bytes": 4535,
+      "sha256": "eddf0cefb3901e16a3a17001a14a7e11d0fbd50073425afdbcabca03ecf841fe"
     },
     {
       "file": "index.html",
-      "bytes": 3918,
-      "sha256": "49e03ce0bd3223c67f00e0e60b24bc4c1cc1d69838eb04a6be5d7cb22666a206"
+      "bytes": 4417,
+      "sha256": "33c37bc6973a3172e8816b328187760f12d213a702c5e376406b3588322ce92e"
     },
     {
       "file": "poses.css",

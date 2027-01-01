@@ -1,0 +1,966 @@
+{
+  "version": "0.3.5",
+  "agent": "gpt-6.3-astra",
+  "selection": "inherited",
+  "generationTool": "ImageGen",
+  "imageModel": null,
+  "scope": "独立项目原创立绘，按文字生成。不含其他游戏素材。仅供本项目私人试玩，未承诺独占或第三方转授权。",
+  "prior": {
+    "guanyu": "web/assets/manifest.json",
+    "zhaoyun": "web/art-lab/manifest.json",
+    "yueying": "web/art-lab/manifest.json",
+    "machao": "web/art-lab/manifest.json"
+  },
+  "heroes": {
+    "diaochan": {
+      "name": "仙貂蝉",
+      "origin": "文人",
+      "weapon": "星月团扇",
+      "note": "品阶待核 · 玩家线索指向神将 · 出战试招 四面楚歌",
+      "anchors": [
+        52.64,
+        8.4,
+        73.34,
+        14.45,
+        "#bd66a9",
+        "#ffe8fe"
+      ],
+      "sigil": "lotus",
+      "skill": "seal",
+      "move": "四面楚歌",
+      "batch": "b1"
+    },
+    "lvbu": {
+      "name": "魔吕布",
+      "origin": "武士",
+      "weapon": "玄焰画戟",
+      "note": "品阶待核 · 出战试招 舍命一击",
+      "anchors": [
+        41.4,
+        14.4,
+        96.4,
+        4.5,
+        "#c02324",
+        "#ffa368"
+      ],
+      "sigil": "horns",
+      "skill": "sacrifice",
+      "move": "舍命一击",
+      "batch": "a1"
+    },
+    "xiangyu": {
+      "name": "项羽",
+      "origin": "武士",
+      "weapon": "霸王破阵",
+      "note": "品阶待核 · 玩家线索指向神将 · 出战试招 力劈华山",
+      "anchors": [
+        52.45,
+        8.78,
+        77.14,
+        1.22,
+        "#a21b1d",
+        "#ffb96d"
+      ],
+      "sigil": "peak",
+      "skill": "cleave",
+      "move": "力劈华山",
+      "batch": "b3"
+    },
+    "liubang": {
+      "name": "刘邦",
+      "origin": "武士",
+      "weapon": "赤帝鸣锋",
+      "note": "品阶待核 · 玩家线索指向神将 · 出战试招 气冲斗牛",
+      "anchors": [
+        51.15,
+        7.09,
+        73.95,
+        77.39,
+        "#951f1e",
+        "#ffe0a0"
+      ],
+      "sigil": "banner",
+      "skill": "qi",
+      "move": "气冲斗牛",
+      "batch": "b3"
+    },
+    "huangzhong": {
+      "name": "土黄忠",
+      "origin": "武士",
+      "weapon": "岩弓飞矢",
+      "note": "品阶待核 · 出战试招 凌波微步",
+      "anchors": [
+        50.6,
+        6.8,
+        85.6,
+        21.1,
+        "#9e4e2c",
+        "#ffbe67"
+      ],
+      "sigil": "arrow",
+      "skill": "step",
+      "move": "凌波微步",
+      "batch": "a4"
+    },
+    "zhugeliang": {
+      "name": "诸葛亮",
+      "origin": "异人",
+      "weapon": "翠羽风阵",
+      "note": "品阶待核 · 出战试招 呼风唤雨",
+      "anchors": [
+        51.4,
+        11.1,
+        75.2,
+        14.2,
+        "#22837c",
+        "#adffdd"
+      ],
+      "sigil": "feather",
+      "skill": "rain",
+      "move": "呼风唤雨",
+      "batch": "a1"
+    },
+    "zhouyu": {
+      "name": "周瑜",
+      "origin": "异人",
+      "weapon": "赤扇流火",
+      "note": "品阶待核 · 玩家线索指向国士 · 出战试招 妖火燎原",
+      "anchors": [
+        53.84,
+        6.46,
+        77.47,
+        26.87,
+        "#ae241f",
+        "#ffd174"
+      ],
+      "sigil": "fan",
+      "skill": "blaze",
+      "move": "妖火燎原",
+      "batch": "b1"
+    },
+    "caocao": {
+      "name": "曹操",
+      "origin": "文人",
+      "weapon": "魏武临风",
+      "note": "品阶待核 · 安卓旧日志记为国士 · 出战试招 趁火打劫",
+      "anchors": [
+        43.04,
+        7.17,
+        91.77,
+        90.72,
+        "#363883",
+        "#b6b8ff"
+      ],
+      "sigil": "eclipse",
+      "skill": "confuse",
+      "move": "趁火打劫",
+      "batch": "b2"
+    },
+    "sunshangxiang": {
+      "name": "孙尚香",
+      "origin": "武士",
+      "weapon": "弦月惊涛",
+      "note": "品阶待核 · 出战试招 排山倒海",
+      "anchors": [
+        47.86,
+        6.42,
+        67.12,
+        10.12,
+        "#ba3829",
+        "#ffe38f"
+      ],
+      "sigil": "wave",
+      "skill": "surge",
+      "move": "排山倒海",
+      "batch": "b2"
+    },
+    "zhangfei": {
+      "name": "张飞",
+      "origin": "武士",
+      "weapon": "长坂惊雷",
+      "note": "品阶待核 · 出战试招 气冲斗牛",
+      "anchors": [
+        34.8,
+        12.2,
+        95.3,
+        4.3,
+        "#d74b21",
+        "#ffbc5a"
+      ],
+      "sigil": "roar",
+      "skill": "qi",
+      "move": "气冲斗牛",
+      "batch": "a2"
+    },
+    "guanping": {
+      "name": "关平",
+      "origin": "武士",
+      "weapon": "青锋列盾",
+      "note": "品阶待核 · 出战试招 固若金汤",
+      "anchors": [
+        41.3,
+        7.8,
+        92.3,
+        5.7,
+        "#237844",
+        "#99efa6"
+      ],
+      "sigil": "scale",
+      "skill": "bastion",
+      "move": "固若金汤",
+      "batch": "a2"
+    },
+    "simayi": {
+      "name": "司马懿",
+      "origin": "异人",
+      "weapon": "玄霆夜策",
+      "note": "品阶待核 · 安卓旧日志记为国士 · 出战试招 五雷轰顶",
+      "anchors": [
+        51.7,
+        7.9,
+        75.7,
+        23.3,
+        "#582988",
+        "#e3abff"
+      ],
+      "sigil": "fork",
+      "skill": "thunder",
+      "move": "五雷轰顶",
+      "batch": "a3"
+    },
+    "dianwei": {
+      "name": "典韦",
+      "origin": "武士",
+      "weapon": "双刃裂空",
+      "note": "品阶待核 · 出战试招 舍命一击",
+      "anchors": [
+        48.1,
+        3.3,
+        90.4,
+        73.2,
+        "#1e625f",
+        "#ffe3a8"
+      ],
+      "sigil": "cross",
+      "skill": "sacrifice",
+      "move": "舍命一击",
+      "batch": "a3"
+    },
+    "yujifei": {
+      "name": "虞姬",
+      "origin": "文人",
+      "weapon": "楚歌回环",
+      "note": "品阶待核 · 玩家线索指向神将 · 出战试招 画地为牢",
+      "anchors": [
+        48.9,
+        7.5,
+        14.7,
+        65.4,
+        "#be2262",
+        "#ffd7e3"
+      ],
+      "sigil": "ribbon",
+      "skill": "snare",
+      "move": "画地为牢",
+      "batch": "a4"
+    },
+    "sunquan": {
+      "name": "孙权",
+      "origin": "异人",
+      "weapon": "江东潮生",
+      "note": "品阶待核 · 出战试招 毁天灭地",
+      "anchors": [
+        38.19,
+        7.17,
+        92.83,
+        1.27,
+        "#144d5b",
+        "#ffdf83"
+      ],
+      "sigil": "tide",
+      "skill": "ruin",
+      "move": "毁天灭地",
+      "batch": "b4"
+    },
+    "lvzhi": {
+      "name": "吕雉",
+      "origin": "异人",
+      "weapon": "紫宸暗香",
+      "note": "品阶待核 · 玩家线索指向神将 · 出战试招 巫蛊极毒",
+      "anchors": [
+        41.54,
+        6.92,
+        83.46,
+        11.92,
+        "#85172a",
+        "#ffd267"
+      ],
+      "sigil": "thorn",
+      "skill": "poison",
+      "move": "巫蛊极毒",
+      "batch": "b4"
+    }
+  },
+  "sheets": {
+    "b1": {
+      "width": 1536,
+      "height": 1024,
+      "heroes": {
+        "zhouyu": {
+          "idle": [
+            48,
+            4,
+            298,
+            495
+          ],
+          "strike": [
+            416,
+            28,
+            654,
+            462
+          ],
+          "portrait": [
+            1076,
+            4,
+            448,
+            472
+          ],
+          "anchors": [
+            53.84,
+            6.46,
+            77.47,
+            26.87,
+            "#ae241f",
+            "#ffd174"
+          ]
+        },
+        "diaochan": {
+          "idle": [
+            29,
+            501,
+            291,
+            512
+          ],
+          "strike": [
+            434,
+            523,
+            612,
+            493
+          ],
+          "portrait": [
+            1075,
+            492,
+            447,
+            520
+          ],
+          "anchors": [
+            52.64,
+            8.4,
+            73.34,
+            14.45,
+            "#bd66a9",
+            "#ffe8fe"
+          ]
+        }
+      },
+      "alphaSlope": 5.42553,
+      "alphaIntercept": -4.12766,
+      "alphaRange": [
+        8,
+        252
+      ],
+      "batch": "b1",
+      "pngSHA256": "b9624f4f16d51558c3ea9cb3b15419a8ccb140dede5046fb007fb9d7312b940b",
+      "pngBytes": 2957646,
+      "source": "b1/source.png",
+      "alpha": true,
+      "file": "atlas/b1.webp",
+      "sha256": "08f33e89b70ad6e86c9bb86c302c5c8d72d2697ff554c7c0e1d589f30fbff5a3",
+      "bytes": 600858,
+      "prompt": "docs/art35/b1.txt",
+      "version": "0.3.5",
+      "tool": "ImageGen",
+      "promptSHA256": "d8f83f33dac8a9f0e88a7f7ab76c10d979058abfdad691e0ffd8bfc2302a6cdd"
+    },
+    "a1": {
+      "width": 1536,
+      "height": 1024,
+      "heroes": {
+        "lvbu": {
+          "idle": [
+            0,
+            0,
+            502,
+            487
+          ],
+          "strike": [
+            426,
+            0,
+            662,
+            487
+          ],
+          "portrait": [
+            1089,
+            0,
+            447,
+            487
+          ],
+          "anchors": [
+            41.4,
+            14.4,
+            96.4,
+            4.5,
+            "#c02324",
+            "#ffa368"
+          ],
+          "clips": {
+            "idle": "polygon(0 0,100% 0,100% 22%,91% 37%,85% 40%,85% 100%,0 100%)",
+            "strike": "polygon(12% 0,100% 0,100% 100%,0 100%,0 40%,5% 37%,12% 22%)"
+          }
+        },
+        "zhugeliang": {
+          "idle": [
+            0,
+            487,
+            345,
+            537
+          ],
+          "strike": [
+            345,
+            487,
+            747,
+            537
+          ],
+          "portrait": [
+            1092,
+            487,
+            444,
+            537
+          ],
+          "anchors": [
+            51.4,
+            11.1,
+            75.2,
+            14.2,
+            "#22837c",
+            "#adffdd"
+          ],
+          "clips": {
+            "portrait": "polygon(5% 0,100% 0,100% 100%,0 100%,0 60%,5% 50%)"
+          }
+        }
+      },
+      "alphaRange": [
+        0,
+        254
+      ],
+      "batch": "a1",
+      "pngSHA256": "d412ecd7748c6d5b188ff8419364cecf5a6eb897beeef8846584ccaebc9e74e7",
+      "pngBytes": 2824043,
+      "source": "a1/source.png",
+      "alpha": true,
+      "file": "atlas/a1.webp",
+      "sha256": "3a2e8df2b6a9f45ae60f24382d47b544172b1f5529702c0083806c064027f961",
+      "bytes": 380592,
+      "prompt": "docs/art35/a1.txt",
+      "version": "0.3.5",
+      "tool": "ImageGen",
+      "promptSHA256": "30e18358845b615d5073277bdbbdeb15f0e8f375681b2e5c3d9ebdce80b6bd99"
+    },
+    "b3": {
+      "width": 1536,
+      "height": 1024,
+      "heroes": {
+        "xiangyu": {
+          "idle": [
+            7,
+            0,
+            414,
+            490
+          ],
+          "strike": [
+            487,
+            47,
+            537,
+            441
+          ],
+          "portrait": [
+            1053,
+            9,
+            483,
+            485
+          ],
+          "anchors": [
+            52.45,
+            8.78,
+            77.14,
+            1.22,
+            "#a21b1d",
+            "#ffb96d"
+          ]
+        },
+        "liubang": {
+          "idle": [
+            21,
+            501,
+            322,
+            522
+          ],
+          "strike": [
+            440,
+            553,
+            617,
+            463
+          ],
+          "portrait": [
+            1058,
+            509,
+            476,
+            513
+          ],
+          "anchors": [
+            51.15,
+            7.09,
+            73.95,
+            77.39,
+            "#951f1e",
+            "#ffe0a0"
+          ]
+        }
+      },
+      "alphaSlope": 1.12832,
+      "alphaIntercept": -0.09735,
+      "alphaRange": [
+        0,
+        254
+      ],
+      "batch": "b3",
+      "pngSHA256": "309fa8b66037bdeef2f513a9b1dd422c9727f7494fb406612addfe4567f30560",
+      "pngBytes": 2828588,
+      "source": "b3/source.png",
+      "alpha": true,
+      "file": "atlas/b3.webp",
+      "sha256": "8cbcb3787d37e5449d6d19d270c01ad7262cc32c4f13b3add77a2efd5cf7296f",
+      "bytes": 418466,
+      "prompt": "docs/art35/b3.txt",
+      "version": "0.3.5",
+      "tool": "ImageGen",
+      "promptSHA256": "9ed657ee92730b1c465a6c59d2d3dd7abcc57a9609b41019c29d02e1406d5153"
+    },
+    "a4": {
+      "width": 1536,
+      "height": 1024,
+      "heroes": {
+        "huangzhong": {
+          "idle": [
+            0,
+            0,
+            434,
+            484
+          ],
+          "strike": [
+            434,
+            0,
+            605,
+            478
+          ],
+          "portrait": [
+            1039,
+            0,
+            497,
+            478
+          ],
+          "anchors": [
+            50.6,
+            6.8,
+            85.6,
+            21.1,
+            "#9e4e2c",
+            "#ffbe67"
+          ]
+        },
+        "yujifei": {
+          "idle": [
+            0,
+            484,
+            413,
+            540
+          ],
+          "strike": [
+            413,
+            478,
+            676,
+            546
+          ],
+          "portrait": [
+            1012,
+            478,
+            524,
+            546
+          ],
+          "anchors": [
+            48.9,
+            7.5,
+            14.7,
+            65.4,
+            "#be2262",
+            "#ffd7e3"
+          ],
+          "clips": {
+            "strike": "polygon(0 0,100% 0,100% 43%,89% 60%,89% 100%,0 100%)",
+            "portrait": "polygon(15% 0,100% 0,100% 100%,0 100%,0 60%,15% 43%)"
+          }
+        }
+      },
+      "alphaRange": [
+        0,
+        254
+      ],
+      "batch": "a4",
+      "pngSHA256": "7383812148be82510958f0768da4ce963f1e5e06bbcaab15d428267130512bb3",
+      "pngBytes": 3091754,
+      "source": "a4/source.png",
+      "alpha": true,
+      "file": "atlas/a4.webp",
+      "sha256": "6d85461c4c8149a5c4cfe4423127bbb23dab29de7c8dbbcd93ad84417eb9c980",
+      "bytes": 424068,
+      "prompt": "docs/art35/a4.txt",
+      "version": "0.3.5",
+      "tool": "ImageGen",
+      "promptSHA256": "ac659fadde0d1224d407310c85e949a61e74e4ce77f89c35c39da0551ed29c60"
+    },
+    "b2": {
+      "width": 1536,
+      "height": 1024,
+      "heroes": {
+        "caocao": {
+          "idle": [
+            10,
+            2,
+            416,
+            474
+          ],
+          "strike": [
+            432,
+            18,
+            675,
+            439
+          ],
+          "portrait": [
+            1071,
+            1,
+            455,
+            463
+          ],
+          "anchors": [
+            43.04,
+            7.17,
+            91.77,
+            90.72,
+            "#363883",
+            "#b6b8ff"
+          ],
+          "clips": {
+            "strike": "polygon(0 0,100% 0,100% 47%,94% 50%,94% 100%,0 100%)",
+            "portrait": "polygon(8.5% 0,100% 0,100% 100%,0 100%,0 52%,8.5% 48%)"
+          }
+        },
+        "sunshangxiang": {
+          "idle": [
+            40,
+            505,
+            304,
+            514
+          ],
+          "strike": [
+            463,
+            475,
+            507,
+            544
+          ],
+          "portrait": [
+            1055,
+            478,
+            481,
+            526
+          ],
+          "anchors": [
+            47.86,
+            6.42,
+            67.12,
+            10.12,
+            "#ba3829",
+            "#ffe38f"
+          ]
+        }
+      },
+      "alphaSlope": 1.18605,
+      "alphaIntercept": -0.14419,
+      "alphaRange": [
+        0,
+        254
+      ],
+      "batch": "b2",
+      "pngSHA256": "9d44b75194009bea8a29fe62df1167c8b7e18f8e313fa72ef8937fe2fa7d474a",
+      "pngBytes": 2765441,
+      "source": "b2/source.png",
+      "alpha": true,
+      "file": "atlas/b2.webp",
+      "sha256": "d1b44c168c5e6d5cb4fafe84daa573f869524cd0c449f04c7064f6e974daca07",
+      "bytes": 497932,
+      "prompt": "docs/art35/b2.txt",
+      "version": "0.3.5",
+      "tool": "ImageGen",
+      "promptSHA256": "26ff8c64f8560eadf818507c4832d32a3f1d822a58f7122af3784ebe476ca5e1"
+    },
+    "a2": {
+      "width": 1536,
+      "height": 1024,
+      "heroes": {
+        "zhangfei": {
+          "idle": [
+            0,
+            0,
+            514,
+            508
+          ],
+          "strike": [
+            427,
+            0,
+            657,
+            508
+          ],
+          "portrait": [
+            1084,
+            0,
+            452,
+            496
+          ],
+          "anchors": [
+            34.8,
+            12.2,
+            95.3,
+            4.3,
+            "#d74b21",
+            "#ffbc5a"
+          ],
+          "clips": {
+            "idle": "polygon(0 0,100% 0,100% 21%,83% 44%,83% 100%,0 100%)",
+            "strike": "polygon(13.4% 0,100% 0,100% 100%,0 100%,0 44%,13.4% 21%)"
+          }
+        },
+        "guanping": {
+          "idle": [
+            0,
+            508,
+            481,
+            516
+          ],
+          "strike": [
+            442,
+            508,
+            643,
+            516
+          ],
+          "portrait": [
+            1085,
+            496,
+            451,
+            528
+          ],
+          "anchors": [
+            41.3,
+            7.8,
+            92.3,
+            5.7,
+            "#237844",
+            "#99efa6"
+          ],
+          "clips": {
+            "idle": "polygon(0 0,100% 0,100% 19%,92% 29%,92% 100%,0 100%)",
+            "strike": "polygon(6.2% 0,100% 0,100% 100%,0 100%,0 29%,6.2% 19%)"
+          }
+        }
+      },
+      "alphaRange": [
+        0,
+        254
+      ],
+      "batch": "a2",
+      "pngSHA256": "f4c6fadda9cd51047eece93c2214a805fec29eec56dcd034fbfb3b33d2b928b3",
+      "pngBytes": 2952929,
+      "source": "a2/source.png",
+      "alpha": true,
+      "file": "atlas/a2.webp",
+      "sha256": "04103da3e25602b1c6c74c8c7431caa721ffc2d34ef235ff45a9dfbd6697338e",
+      "bytes": 378494,
+      "prompt": "docs/art35/a2.txt",
+      "version": "0.3.5",
+      "tool": "ImageGen",
+      "promptSHA256": "e7dbe2f2dbc678a79fe094bab202b301200e300fa2dde2436a94c6090a08b74e"
+    },
+    "a3": {
+      "width": 1536,
+      "height": 1024,
+      "heroes": {
+        "dianwei": {
+          "idle": [
+            0,
+            0,
+            438,
+            483
+          ],
+          "strike": [
+            438,
+            0,
+            656,
+            483
+          ],
+          "portrait": [
+            1094,
+            0,
+            442,
+            480
+          ],
+          "anchors": [
+            48.1,
+            3.3,
+            90.4,
+            73.2,
+            "#1e625f",
+            "#ffe3a8"
+          ]
+        },
+        "simayi": {
+          "idle": [
+            0,
+            483,
+            348,
+            541
+          ],
+          "strike": [
+            348,
+            483,
+            746,
+            541
+          ],
+          "portrait": [
+            1094,
+            480,
+            442,
+            544
+          ],
+          "anchors": [
+            51.7,
+            7.9,
+            75.7,
+            23.3,
+            "#582988",
+            "#e3abff"
+          ],
+          "clips": {
+            "portrait": "polygon(10% 0,100% 0,100% 100%,0 100%,0 55%,10% 49%)",
+            "strike": "polygon(0 0,100% 0,100% 51%,98% 55%,98% 100%,0 100%)"
+          }
+        }
+      },
+      "alphaRange": [
+        0,
+        254
+      ],
+      "batch": "a3",
+      "pngSHA256": "57cba0493d2984c1ceecadcd5f8d0b87e846564628f410bb95714ec025861c70",
+      "pngBytes": 2927002,
+      "source": "a3/source.png",
+      "alpha": true,
+      "file": "atlas/a3.webp",
+      "sha256": "4350ff8e7cbe1ad9839de4fcbeba4e468865821320108c0ebbdd3a3c7b1f849a",
+      "bytes": 368386,
+      "prompt": "docs/art35/a3.txt",
+      "version": "0.3.5",
+      "tool": "ImageGen",
+      "promptSHA256": "6b0852129c008ab2f543585da6e482379d4179ebbb440edac8c69e098c3e8dde"
+    },
+    "b4": {
+      "width": 1536,
+      "height": 1024,
+      "heroes": {
+        "sunquan": {
+          "idle": [
+            6,
+            0,
+            426,
+            474
+          ],
+          "strike": [
+            438,
+            59,
+            621,
+            417
+          ],
+          "portrait": [
+            1080,
+            0,
+            445,
+            474
+          ],
+          "anchors": [
+            38.19,
+            7.17,
+            92.83,
+            1.27,
+            "#144d5b",
+            "#ffdf83"
+          ]
+        },
+        "lvzhi": {
+          "idle": [
+            1,
+            493,
+            380,
+            520
+          ],
+          "strike": [
+            395,
+            516,
+            658,
+            492
+          ],
+          "portrait": [
+            1080,
+            483,
+            455,
+            531
+          ],
+          "anchors": [
+            41.54,
+            6.92,
+            83.46,
+            11.92,
+            "#85172a",
+            "#ffd267"
+          ]
+        }
+      },
+      "alphaSlope": 1.18605,
+      "alphaIntercept": -0.15349,
+      "alphaRange": [
+        0,
+        254
+      ],
+      "batch": "b4",
+      "pngSHA256": "fb1776074db3adc3134efcc1082a7021301ed4024d138ed0e1a598c7cd0c7d24",
+      "pngBytes": 2921109,
+      "source": "b4/source.png",
+      "alpha": true,
+      "file": "atlas/b4.webp",
+      "sha256": "3253d20cda3ae3ee8fbd5abef65ae6abbd011cba59f3e387fb3989a0a9f895c6",
+      "bytes": 495008,
+      "prompt": "docs/art35/b4.txt",
+      "version": "0.3.5",
+      "tool": "ImageGen",
+      "promptSHA256": "b0aff1842d0f9e7002b334aa1683ccc8417bae9321e788dcc5891f42722d831b"
+    }
+  },
+  "pending": []
+}

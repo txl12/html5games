@@ -1,0 +1,802 @@
+{
+  "version": "0.3.5",
+  "baseline": "4d18adb",
+  "auditDate": "2027-01-01",
+  "scope": "烽火将星 20 个项目形态。现行官方品阶、无双完整条件和角色数值均待核。只供核对，不能直接写为游戏规则。",
+  "priorities": [
+    "diaochan",
+    "lvbu",
+    "xiangyu",
+    "liubang",
+    "huangzhong"
+  ],
+  "legend": {
+    "player": "玩家线索",
+    "historical": "安卓旧日志",
+    "unknown": "待核"
+  },
+  "sourceTypes": {
+    "A": "官网或商店开发者日志",
+    "B": "署名 GM、来源 CP 的历史渠道资料",
+    "C": "第三方历史日志转载",
+    "D": "玩家文或玩家整理表的搜索索引正文，原页未独立核实"
+  },
+  "counts": {
+    "roster": 20,
+    "prior": 4,
+    "requested": 16,
+    "officialCurrent": 0,
+    "historical": 3,
+    "player": 8,
+    "unknown": 9
+  },
+  "heroes": [
+    {
+      "id": "diaochan",
+      "name": "仙貂蝉",
+      "batch": "b1",
+      "row": 2,
+      "priority": 1,
+      "currentTier": null,
+      "gradeEvidence": "player",
+      "historicalTier": null,
+      "playerCandidate": "神将",
+      "sources": [
+        "A1",
+        "C4",
+        "C5",
+        "D4",
+        "D5"
+      ],
+      "fact": "官方 iOS 2.7.5 与安卓转载点名仙貂蝉无双。神将说法来自 D4。",
+      "caveat": "与普通、国士貂蝉分开。背光强度不足以证明无双触发、治疗量或时长。"
+    },
+    {
+      "id": "lvbu",
+      "name": "魔吕布",
+      "batch": "a1",
+      "row": 1,
+      "priority": 2,
+      "currentTier": null,
+      "gradeEvidence": "unknown",
+      "historicalTier": null,
+      "playerCandidate": null,
+      "sources": [
+        "A1",
+        "C1",
+        "C3",
+        "C5",
+        "D2"
+      ],
+      "fact": "官方 iOS 2.7.4 和安卓转载提到魔吕布震慑。D2 把他与项羽比攻击，未直接标品阶。",
+      "caveat": "C1 与 C5 的国士吕布不套用。震慑触发、对象和持续待核。"
+    },
+    {
+      "id": "xiangyu",
+      "name": "项羽",
+      "batch": "b3",
+      "row": 1,
+      "priority": 3,
+      "currentTier": null,
+      "gradeEvidence": "player",
+      "historicalTier": null,
+      "playerCandidate": "神将",
+      "sources": [
+        "D1",
+        "D2"
+      ],
+      "fact": "玩家旧表列为神将，搭配文称物理穿透。",
+      "caveat": "D1 具体效果空缺。穿透作用对象、计算和时点待核。"
+    },
+    {
+      "id": "liubang",
+      "name": "刘邦",
+      "batch": "b3",
+      "row": 2,
+      "priority": 4,
+      "currentTier": null,
+      "gradeEvidence": "player",
+      "historicalTier": null,
+      "playerCandidate": "神将",
+      "sources": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "fact": "旧表与搭配文把他列为神将，提到被动物理抗性。",
+      "caveat": "常驻条件、等级曲线及叠加待核。"
+    },
+    {
+      "id": "huangzhong",
+      "name": "土黄忠",
+      "batch": "a4",
+      "row": 1,
+      "priority": 5,
+      "currentTier": null,
+      "gradeEvidence": "unknown",
+      "historicalTier": null,
+      "playerCandidate": null,
+      "sources": [
+        "C1",
+        "C2"
+      ],
+      "fact": "安卓 2.6.9 的远攻动作条目标明土黄忠变身。",
+      "caveat": "无同条品阶。不能据元素前缀判为神将，也不能套用普通黄忠。"
+    },
+    {
+      "id": "zhugeliang",
+      "name": "诸葛亮",
+      "batch": "a1",
+      "row": 2,
+      "priority": null,
+      "currentTier": null,
+      "gradeEvidence": "unknown",
+      "historicalTier": null,
+      "playerCandidate": null,
+      "sources": [
+        "A1",
+        "D2"
+      ],
+      "fact": "iOS 2.8.1 出现神诸葛，玩家文提到神诸葛亮。",
+      "caveat": "项目无前缀形态与两种称法的对应关系待核。"
+    },
+    {
+      "id": "zhouyu",
+      "name": "周瑜",
+      "batch": "b1",
+      "row": 1,
+      "priority": null,
+      "currentTier": null,
+      "gradeEvidence": "player",
+      "historicalTier": null,
+      "playerCandidate": "国士",
+      "sources": [
+        "D2",
+        "D3"
+      ],
+      "fact": "两篇同频道玩家文均在国士养成段落列周瑜。",
+      "caveat": "缺版本化国士表。不能由玩家评价推导无敌或免伤规则。"
+    },
+    {
+      "id": "caocao",
+      "name": "曹操",
+      "batch": "b2",
+      "row": 1,
+      "priority": null,
+      "currentTier": null,
+      "gradeEvidence": "historical",
+      "historicalTier": "国士",
+      "playerCandidate": null,
+      "sources": [
+        "C1",
+        "C2",
+        "D2",
+        "D4"
+      ],
+      "fact": "安卓 2.6.9 转载的国士配音名单列曹操。",
+      "caveat": "D2 将各类坦克并举，不能推成神将。D4 的进阶设想不采信。"
+    },
+    {
+      "id": "sunshangxiang",
+      "name": "孙尚香",
+      "batch": "b2",
+      "row": 2,
+      "priority": null,
+      "currentTier": null,
+      "gradeEvidence": "unknown",
+      "historicalTier": null,
+      "playerCandidate": null,
+      "sources": [
+        "C1",
+        "C2"
+      ],
+      "fact": "与土黄忠等同列远攻动作调整。",
+      "caveat": "该条只涉及动作。招募来源、品阶和无双待核。"
+    },
+    {
+      "id": "zhangfei",
+      "name": "张飞",
+      "batch": "a2",
+      "row": 1,
+      "priority": null,
+      "currentTier": null,
+      "gradeEvidence": "unknown",
+      "historicalTier": null,
+      "playerCandidate": null,
+      "sources": [
+        "A1",
+        "C3"
+      ],
+      "fact": "iOS 2.7.3 记火张飞变身，安卓 2.7.2 转载提及火张飞狮吼。",
+      "caveat": "不把火张飞的效果或名称转给普通张飞。"
+    },
+    {
+      "id": "guanping",
+      "name": "关平",
+      "batch": "a2",
+      "row": 2,
+      "priority": null,
+      "currentTier": null,
+      "gradeEvidence": "unknown",
+      "historicalTier": null,
+      "playerCandidate": null,
+      "sources": [],
+      "fact": "本次查阅的官方与旧版日志未核到该形态和品阶的对应项。",
+      "caveat": "采用独立设计，需补可定位版本的同名副将图鉴。"
+    },
+    {
+      "id": "simayi",
+      "name": "司马懿",
+      "batch": "a3",
+      "row": 2,
+      "priority": null,
+      "currentTier": null,
+      "gradeEvidence": "historical",
+      "historicalTier": "国士",
+      "playerCandidate": null,
+      "sources": [
+        "C1",
+        "C2"
+      ],
+      "fact": "安卓 2.6.9 国士配音名单列司马懿。",
+      "caveat": "当前招募池和无双机制待核。"
+    },
+    {
+      "id": "dianwei",
+      "name": "典韦",
+      "batch": "a3",
+      "row": 1,
+      "priority": null,
+      "currentTier": null,
+      "gradeEvidence": "unknown",
+      "historicalTier": null,
+      "playerCandidate": null,
+      "sources": [],
+      "fact": "未核到带版本的典韦品阶记录。",
+      "caveat": "不采纳混合其他玩法的阵容排行。需同版副将条目。"
+    },
+    {
+      "id": "yujifei",
+      "name": "虞姬",
+      "batch": "a4",
+      "row": 2,
+      "priority": null,
+      "currentTier": null,
+      "gradeEvidence": "player",
+      "historicalTier": null,
+      "playerCandidate": "神将",
+      "sources": [
+        "D1",
+        "D3",
+        "D5"
+      ],
+      "fact": "玩家旧表和女神将讨论都提到虞姬。",
+      "caveat": "虞姬与于吉分开。于吉法吸说明不能用于虞姬。"
+    },
+    {
+      "id": "sunquan",
+      "name": "孙权",
+      "batch": "b4",
+      "row": 1,
+      "priority": null,
+      "currentTier": null,
+      "gradeEvidence": "unknown",
+      "historicalTier": null,
+      "playerCandidate": null,
+      "sources": [],
+      "fact": "泛称历史人物登场的宣传材料缺少同版可招募形态及分级。",
+      "caveat": "需同版副将图鉴。与主城型页游资料分开。"
+    },
+    {
+      "id": "lvzhi",
+      "name": "吕雉",
+      "batch": "b4",
+      "row": 2,
+      "priority": null,
+      "currentTier": null,
+      "gradeEvidence": "player",
+      "historicalTier": null,
+      "playerCandidate": "神将",
+      "sources": [
+        "C1",
+        "C2",
+        "D1",
+        "D3"
+      ],
+      "fact": "安卓远攻动作条目列吕雉，品阶来自玩家旧表和女神将讨论。",
+      "caveat": "不能从 D3 的职业建议推定限定职业。"
+    },
+    {
+      "id": "guanyu",
+      "name": "关羽",
+      "batch": "base",
+      "row": null,
+      "priority": null,
+      "currentTier": null,
+      "gradeEvidence": "unknown",
+      "historicalTier": null,
+      "playerCandidate": null,
+      "sources": [
+        "A1",
+        "C2",
+        "D1"
+      ],
+      "fact": "iOS 2.7.0 用木关羽，安卓旧转载简写关羽，D1 另列关圣帝君。",
+      "caveat": "三种称呼的形态关系待核。"
+    },
+    {
+      "id": "zhaoyun",
+      "name": "赵云",
+      "batch": "base",
+      "row": null,
+      "priority": null,
+      "currentTier": null,
+      "gradeEvidence": "historical",
+      "historicalTier": "国士",
+      "playerCandidate": null,
+      "sources": [
+        "A1",
+        "C1",
+        "C2",
+        "D3"
+      ],
+      "fact": "安卓 2.6.9 的国士配音名单列赵云，iOS 2.6.6 只说明战斗造型。",
+      "caveat": "独立于玩家所述进阶赵云。复活和无双轮数待核。"
+    },
+    {
+      "id": "yueying",
+      "name": "黄月英",
+      "batch": "base",
+      "row": null,
+      "priority": null,
+      "currentTier": null,
+      "gradeEvidence": "player",
+      "historicalTier": null,
+      "playerCandidate": "国士",
+      "sources": [
+        "D3"
+      ],
+      "fact": "在玩家文的国士养成建议里列出。",
+      "caveat": "缺版本化品阶表，反震条件和持续待核。"
+    },
+    {
+      "id": "machao",
+      "name": "金马超",
+      "batch": "base",
+      "row": null,
+      "priority": null,
+      "currentTier": null,
+      "gradeEvidence": "player",
+      "historicalTier": null,
+      "playerCandidate": "神将",
+      "sources": [
+        "C1",
+        "C2",
+        "D2",
+        "D4"
+      ],
+      "fact": "玩家举金马超为进阶神将例子。",
+      "caveat": "安卓 2.6.9 记载的国士马超另列。不能由普通马超连击外推该形态。"
+    }
+  ],
+  "ios": [
+    {
+      "version": "2.6.6",
+      "date": "2023-12-20",
+      "summary": "赵云等人的战斗造型。"
+    },
+    {
+      "version": "2.6.9",
+      "date": "2024-07-10",
+      "summary": "配音与招募令动画。没有安卓转载列出的八位国士姓名。"
+    },
+    {
+      "version": "2.7.0",
+      "date": "2024-10-09",
+      "summary": "木关羽动作与部分国士动作分别提及。"
+    },
+    {
+      "version": "2.7.1",
+      "date": "2025-01-08",
+      "summary": "第一批神将和全部国士的造型，未逐人列名。"
+    },
+    {
+      "version": "2.7.2",
+      "date": "2025-01-10",
+      "summary": "修复新手引导，未列品阶。"
+    },
+    {
+      "version": "2.7.3",
+      "date": "2025-04-11",
+      "summary": "火张飞无双变身。"
+    },
+    {
+      "version": "2.7.4",
+      "date": "2025-07-14",
+      "summary": "魔吕布无双震慑和副将分级。没有具体品阶映射。"
+    },
+    {
+      "version": "2.7.5",
+      "date": "2025-09-28",
+      "summary": "仙貂蝉无双。"
+    },
+    {
+      "version": "2.8.1",
+      "date": "2026-03-12",
+      "summary": "神诸葛无双造型动画。"
+    }
+  ],
+  "sources": [
+    {
+      "id": "A0",
+      "title": "官网",
+      "url": "https://17hf.cn/",
+      "date": null,
+      "version": null,
+      "summary": "汉风入口，读取到跳转页，未取得可核验的副将名册。",
+      "access": "redirect"
+    },
+    {
+      "id": "A1",
+      "title": "中国区 App Store 开发者版本历史",
+      "url": "https://apps.apple.com/cn/app/%E6%B1%89%E9%A3%8E%E5%B9%BB%E6%83%B3%E4%B8%89%E5%9B%BDol/id736461041",
+      "date": null,
+      "version": "iOS，见版本表",
+      "summary": "可核对版本与形态。没有把同条说明中提及的所有人归为同一品阶。",
+      "access": "page"
+    },
+    {
+      "id": "B1",
+      "title": "九游 GM 署名、来源 CP 的副将旧攻略",
+      "url": "https://www.9game.cn/hfhxsg2/6572890.html",
+      "date": "2022-02-23",
+      "version": "汉风幻想三国2，构建号待核",
+      "summary": "明列大乔和小乔为将才示例。两人未计入此次二十人。",
+      "access": "page"
+    },
+    {
+      "id": "C1",
+      "title": "手机下载转载",
+      "url": "https://www.shoujixiazai.com/game/4024.html",
+      "date": "2024-08-07",
+      "version": "Android 2.6.9",
+      "summary": "八位国士方言配音条目和远攻动作条目分列。新神将配音只载人数。",
+      "access": "page"
+    },
+    {
+      "id": "C2",
+      "title": "高手游转载",
+      "url": "https://www.gaoshouyou.com/down/155876.html",
+      "date": "2024-12-26",
+      "version": "Android 2.7.0 页内 2.6.9",
+      "summary": "与 C1 同一日志，不算独立来源。2.7.0 简称关羽，与 A1 木关羽的精度不同。",
+      "access": "page"
+    },
+    {
+      "id": "C3",
+      "title": "当游网旧版日志",
+      "url": "https://www.3h3.com/az/372738.html",
+      "date": "2025-07-19",
+      "version": "Android 2.7.2、2.7.3",
+      "summary": "两条分别涉及火张飞狮吼、魔吕布震慑。平台版本需分开记录。",
+      "access": "page"
+    },
+    {
+      "id": "C4",
+      "title": "高手游转载",
+      "url": "https://www.gaoshouyou.com/down/298409.html",
+      "date": "2025-09-24",
+      "version": "Android 2.7.5",
+      "summary": "出现仙貂蝉无双，没有品阶和持续轮数。",
+      "access": "page"
+    },
+    {
+      "id": "C5",
+      "title": "跑跑车页面内的旧版日志",
+      "url": "https://www.paopaoche.net/android/1010089.html",
+      "date": "2025-11-20",
+      "version": "Android 2.7.6 条目",
+      "summary": "该页另标软件 2.7.2。仅作低强度旁证，日志分列国士吕布、仙貂蝉背光和马超连击。",
+      "access": "page"
+    },
+    {
+      "id": "D1",
+      "title": "玩家整理的神将无双旧表",
+      "url": "https://dywwhxbaj.com/article/view6274.html?id=20441",
+      "date": "2022-11-26",
+      "version": null,
+      "summary": "列吕雉、刘邦、项羽、虞姬。收录姓名不等于有完整技能数据，关圣帝君另列。",
+      "access": "indexed_text"
+    },
+    {
+      "id": "D2",
+      "title": "玩家文《副将搭配和培养推荐①》",
+      "url": "https://pd.qq.com/g/pd41637245/post/B_78a84167e7d004001441152194918916580X60",
+      "date": "2024-11-23",
+      "version": null,
+      "summary": "谈及项羽、刘邦、神诸葛亮、金马超和周瑜。比较攻击时提到魔吕布。关于曹操的分组与后文表述不一致。",
+      "access": "indexed_text"
+    },
+    {
+      "id": "D3",
+      "title": "玩家文《值得养的副将（武士）》",
+      "url": "https://pd.qq.com/g/pd41637245/post/B_7f185d67cdc702001441152194918916580X60",
+      "date": "2024-12-14",
+      "version": null,
+      "summary": "在国士建议里提到周瑜、黄月英，另谈女神将吕雉、虞姬及貂蝉的变体。",
+      "access": "indexed_text"
+    },
+    {
+      "id": "D4",
+      "title": "玩家文《神将之神·曹操》",
+      "url": "https://pd.qq.com/g/pd41637245/post/B_88f11f68d63207001441152194918916580X60",
+      "date": "2025-05-11",
+      "version": null,
+      "summary": "举仙貂蝉、金马超为进阶例子。神曹操为作者设想，排除。",
+      "access": "indexed_text"
+    },
+    {
+      "id": "D5",
+      "title": "玩家文《四世转异人职业①》",
+      "url": "https://pd.qq.com/g/pd41637245/post/B_c9e56b67cc750b001441152194918916580X60",
+      "date": "2024-12-25",
+      "version": null,
+      "summary": "将仙貂蝉与国士貂蝉分列，另列虞姬。这个阵容建议不能证明同队限制。",
+      "access": "indexed_text"
+    }
+  ],
+  "scopeNotes": [
+    "九游副将旧文中的大乔、小乔未列入本批。",
+    "旧日志日期按平台区分。同文转载合并，版本号缺失保留 null。",
+    "登录受限、搜索索引缺失、同名页游、私服、玩家构想和混合玩法宣传不作为游戏实装依据。",
+    "同一数据库同模板的评真不从品阶推导。"
+  ],
+  "production": {
+    "checkedUTC": "2027-01-01T14:44:27+00:00",
+    "base": [
+      "guanyu",
+      "zhaoyun",
+      "yueying",
+      "machao"
+    ],
+    "agent": "gpt-6.3-astra",
+    "selection": "inherited",
+    "tool": "ImageGen",
+    "sheets": {
+      "a1": {
+        "ids": [
+          "lvbu",
+          "zhugeliang"
+        ],
+        "stage": "imported",
+        "completePNG": true,
+        "imported": true,
+        "size": [
+          1536,
+          1024
+        ],
+        "pngSHA256": "d412ecd7748c6d5b188ff8419364cecf5a6eb897beeef8846584ccaebc9e74e7",
+        "frameChecks": 6,
+        "webpBytes": 380592,
+        "webpSHA256": "3a2e8df2b6a9f45ae60f24382d47b544172b1f5529702c0083806c064027f961",
+        "alphaCorrection": false,
+        "metadataCurrent": true
+      },
+      "a2": {
+        "ids": [
+          "zhangfei",
+          "guanping"
+        ],
+        "stage": "imported",
+        "completePNG": true,
+        "imported": true,
+        "size": [
+          1536,
+          1024
+        ],
+        "pngSHA256": "f4c6fadda9cd51047eece93c2214a805fec29eec56dcd034fbfb3b33d2b928b3",
+        "frameChecks": 6,
+        "webpBytes": 378494,
+        "webpSHA256": "04103da3e25602b1c6c74c8c7431caa721ffc2d34ef235ff45a9dfbd6697338e",
+        "alphaCorrection": false,
+        "metadataCurrent": true
+      },
+      "a3": {
+        "ids": [
+          "dianwei",
+          "simayi"
+        ],
+        "stage": "frames",
+        "completePNG": true,
+        "imported": false,
+        "size": [
+          1536,
+          1024
+        ],
+        "pngSHA256": "57cba0493d2984c1ceecadcd5f8d0b87e846564628f410bb95714ec025861c70",
+        "frameChecks": 6,
+        "webpBytes": 368386,
+        "webpSHA256": "4350ff8e7cbe1ad9839de4fcbeba4e468865821320108c0ebbdd3a3c7b1f849a",
+        "alphaCorrection": false
+      },
+      "a4": {
+        "ids": [
+          "huangzhong",
+          "yujifei"
+        ],
+        "stage": "imported",
+        "completePNG": true,
+        "imported": true,
+        "size": [
+          1536,
+          1024
+        ],
+        "pngSHA256": "7383812148be82510958f0768da4ce963f1e5e06bbcaab15d428267130512bb3",
+        "frameChecks": 6,
+        "webpBytes": 424068,
+        "webpSHA256": "6d85461c4c8149a5c4cfe4423127bbb23dab29de7c8dbbcd93ad84417eb9c980",
+        "alphaCorrection": false,
+        "metadataCurrent": true
+      },
+      "b1": {
+        "ids": [
+          "zhouyu",
+          "diaochan"
+        ],
+        "stage": "imported",
+        "completePNG": true,
+        "imported": true,
+        "size": [
+          1536,
+          1024
+        ],
+        "pngSHA256": "b9624f4f16d51558c3ea9cb3b15419a8ccb140dede5046fb007fb9d7312b940b",
+        "frameChecks": 6,
+        "webpBytes": 600858,
+        "webpSHA256": "08f33e89b70ad6e86c9bb86c302c5c8d72d2697ff554c7c0e1d589f30fbff5a3",
+        "alphaCorrection": true,
+        "metadataCurrent": true
+      },
+      "b2": {
+        "ids": [
+          "caocao",
+          "sunshangxiang"
+        ],
+        "stage": "imported",
+        "completePNG": true,
+        "imported": true,
+        "size": [
+          1536,
+          1024
+        ],
+        "pngSHA256": "9d44b75194009bea8a29fe62df1167c8b7e18f8e313fa72ef8937fe2fa7d474a",
+        "frameChecks": 6,
+        "webpBytes": 497932,
+        "webpSHA256": "d1b44c168c5e6d5cb4fafe84daa573f869524cd0c449f04c7064f6e974daca07",
+        "alphaCorrection": true,
+        "metadataCurrent": true
+      },
+      "b3": {
+        "ids": [
+          "xiangyu",
+          "liubang"
+        ],
+        "stage": "imported",
+        "completePNG": true,
+        "imported": true,
+        "size": [
+          1536,
+          1024
+        ],
+        "pngSHA256": "309fa8b66037bdeef2f513a9b1dd422c9727f7494fb406612addfe4567f30560",
+        "frameChecks": 6,
+        "webpBytes": 418466,
+        "webpSHA256": "8cbcb3787d37e5449d6d19d270c01ad7262cc32c4f13b3add77a2efd5cf7296f",
+        "alphaCorrection": true,
+        "metadataCurrent": true
+      },
+      "b4": {
+        "ids": [
+          "sunquan",
+          "lvzhi"
+        ],
+        "stage": "imported",
+        "completePNG": true,
+        "imported": true,
+        "size": [
+          1536,
+          1024
+        ],
+        "pngSHA256": "fb1776074db3adc3134efcc1082a7021301ed4024d138ed0e1a598c7cd0c7d24",
+        "frameChecks": 6,
+        "webpBytes": 495008,
+        "webpSHA256": "3253d20cda3ae3ee8fbd5abef65ae6abbd011cba59f3e387fb3989a0a9f895c6",
+        "alphaCorrection": true,
+        "metadataCurrent": true
+      }
+    },
+    "modelRequirement": "gpt-6.3-astra",
+    "sessionReasoningRequested": "Ultra",
+    "modelEvidence": "工程 roster.json 声明的继承模型。未取得每次调用的底层执行回执。",
+    "imageModel": null,
+    "confirmedQuotaStop": null,
+    "localCompletedPNGIds": [
+      "diaochan",
+      "lvbu",
+      "xiangyu",
+      "liubang",
+      "huangzhong",
+      "zhugeliang",
+      "zhouyu",
+      "caocao",
+      "sunshangxiang",
+      "zhangfei",
+      "guanping",
+      "simayi",
+      "dianwei",
+      "yujifei",
+      "sunquan",
+      "lvzhi"
+    ],
+    "structuralCheckIds": [
+      "diaochan",
+      "lvbu",
+      "xiangyu",
+      "liubang",
+      "huangzhong",
+      "zhugeliang",
+      "zhouyu",
+      "caocao",
+      "sunshangxiang",
+      "zhangfei",
+      "guanping",
+      "simayi",
+      "dianwei",
+      "yujifei",
+      "sunquan",
+      "lvzhi"
+    ],
+    "artReviewIds": [
+      "diaochan",
+      "lvbu",
+      "xiangyu",
+      "liubang",
+      "huangzhong",
+      "zhugeliang",
+      "zhouyu",
+      "caocao",
+      "sunshangxiang",
+      "zhangfei",
+      "guanping",
+      "simayi",
+      "dianwei",
+      "yujifei",
+      "sunquan",
+      "lvzhi"
+    ],
+    "reviewedBodyPoses": 32,
+    "reviewedPortraits": 16,
+    "importedIds": [
+      "diaochan",
+      "lvbu",
+      "xiangyu",
+      "liubang",
+      "huangzhong",
+      "zhugeliang",
+      "zhouyu",
+      "caocao",
+      "sunshangxiang",
+      "zhangfei",
+      "guanping",
+      "yujifei",
+      "sunquan",
+      "lvzhi"
+    ],
+    "pendingSourceCheck": [],
+    "pendingImport": [
+      "simayi",
+      "dianwei"
+    ],
+    "scope": "仅对新增 16 人在时间戳所示时点计数。原稿完整需 PNG 校验并可解码，导入需清单和规则均有对应角色且哈希一致。未验证实战。缺文件不等于未生成或已达到额度。"
+  }
+}

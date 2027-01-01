@@ -1,0 +1,82 @@
+{
+  "width": 1536,
+  "height": 1024,
+  "heroes": {
+    "huangzhong": {
+      "idle": [
+        0,
+        0,
+        434,
+        484
+      ],
+      "strike": [
+        434,
+        0,
+        605,
+        478
+      ],
+      "portrait": [
+        1039,
+        0,
+        497,
+        478
+      ],
+      "anchors": [
+        50.6,
+        6.8,
+        85.6,
+        21.1,
+        "#9e4e2c",
+        "#ffbe67"
+      ]
+    },
+    "yujifei": {
+      "idle": [
+        0,
+        484,
+        413,
+        540
+      ],
+      "strike": [
+        413,
+        478,
+        676,
+        546
+      ],
+      "portrait": [
+        1012,
+        478,
+        524,
+        546
+      ],
+      "anchors": [
+        48.9,
+        7.5,
+        14.7,
+        65.4,
+        "#be2262",
+        "#ffd7e3"
+      ],
+      "clips": {
+        "strike": "polygon(0 0,100% 0,100% 43%,89% 60%,89% 100%,0 100%)",
+        "portrait": "polygon(15% 0,100% 0,100% 100%,0 100%,0 60%,15% 43%)"
+      }
+    }
+  },
+  "alphaRange": [
+    0,
+    254
+  ],
+  "batch": "a4",
+  "pngSHA256": "7383812148be82510958f0768da4ce963f1e5e06bbcaab15d428267130512bb3",
+  "pngBytes": 3091754,
+  "source": "a4/source.png",
+  "alpha": true,
+  "file": "atlas/a4.webp",
+  "sha256": "6d85461c4c8149a5c4cfe4423127bbb23dab29de7c8dbbcd93ad84417eb9c980",
+  "bytes": 424068,
+  "prompt": "docs/art35/a4.txt",
+  "version": "0.3.5",
+  "tool": "ImageGen",
+  "promptSHA256": "ac659fadde0d1224d407310c85e949a61e74e4ce77f89c35c39da0551ed29c60"
+}

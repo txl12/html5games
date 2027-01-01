@@ -1,0 +1,88 @@
+{
+  "browser": "143.0.7499.0",
+  "unitsPerSide": 4,
+  "desktop": [
+    1366,
+    820
+  ],
+  "mobile": [
+    390,
+    844
+  ],
+  "deputies": [
+    "diaochan",
+    "liubang",
+    "huangzhong",
+    "guanyu",
+    "lvbu",
+    "xiangyu"
+  ],
+  "guestResult": "lose",
+  "headings": [
+    "旗开得胜",
+    "惜败沙场"
+  ],
+  "turns": [
+    {
+      "round": 1,
+      "events": 14,
+      "hp": [
+        513,
+        0,
+        813,
+        827,
+        420,
+        627,
+        472,
+        625
+      ]
+    },
+    {
+      "round": 2,
+      "events": 14,
+      "hp": [
+        0,
+        0,
+        545,
+        827,
+        181,
+        109,
+        196,
+        390
+      ]
+    },
+    {
+      "round": 3,
+      "events": 9,
+      "hp": [
+        0,
+        0,
+        0,
+        229,
+        181,
+        3,
+        159,
+        390
+      ]
+    },
+    {
+      "round": 4,
+      "events": 5,
+      "hp": [
+        0,
+        0,
+        0,
+        0,
+        181,
+        0,
+        159,
+        390
+      ]
+    }
+  ],
+  "resumedPending": true,
+  "unchangedProfiles": true,
+  "passiveEvents": 6,
+  "javascriptErrors": [],
+  "missingFiles": []
+}

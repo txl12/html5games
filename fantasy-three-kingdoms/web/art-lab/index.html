@@ -8,7 +8,8 @@
   <link rel="icon" href="../assets/seal.svg">
   <link rel="stylesheet" href="poses.css">
   <link rel="stylesheet" href="art.css">
-  <script src="art.js" defer></script>
+  <link rel="stylesheet" href="roster.css">
+  <script type="module" src="art.js"></script>
 </head>
 <body>
   <svg aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none">
@@ -23,6 +24,7 @@
   <main>
     <header>
       <h1><img width="30" height="30" alt="" src="../assets/seal.svg">烽火将星<small>武将图鉴</small></h1>
+      <button id="show-all" aria-controls="group-view" aria-expanded="false">群英谱</button>
       <div class="roster" role="group" aria-label="选择武将">
         <button data-pick="zhaoyun" aria-pressed="true">
           <span class="sprite illustration zhaoyun portrait" aria-hidden="true"></span>赵云
@@ -35,6 +37,13 @@
         </button>
       </div>
     </header>
+    <div id="group-view" hidden>
+      <nav aria-label="群英谱姿态">
+        <small>原创试装 · 试验配招 · 关羽沿用单一战斗姿态</small>
+        <button data-pose="idle">待机</button><button data-pose="strike">出招</button><button data-pose="portrait">头像</button>
+      </nav>
+      <div class="cards"></div>
+    </div>
     <article data-hero="zhaoyun" aria-label="武将造型预览">
       <section class="feature" aria-label="武将大图">
         <div class="showcase">

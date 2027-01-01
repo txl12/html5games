@@ -30,12 +30,25 @@ def commands(b):
         target = foe["id"]
         action = "attack"
         if u["mp"] >= u["skill"]["mp"]:
-            if u["skill"]["target"] == "friend":
+            if u["skill"]["target"] == "self":
+                action, target = "skill", u["id"]
+            elif u["skill"]["target"] == "friend":
                 hurt = min(us, key=lambda v: v["hp"] - v["maxHp"])
                 if hurt["maxHp"] - hurt["hp"] >= 50:
                     action, target = "skill", hurt["id"]
             else:
                 action = "skill"
+        # Avoid refreshing pending ruin and hitting the ally's snared target.
+        # Keep the same victory, progression and deterministic replay requirements.
+        technique = u["skill"].get("techniqueId")
+        if technique == "ruin" and engine.effect(u,"蓄势"):
+            action = "attack"
+        if action == "skill" and technique in ("snare","confuse"):
+            other = next((v for v in b["units"] if v["side"]=="them" and v["hp"] and v is not foe),None)
+            if other:
+                target = other["id"]
+            else:
+                action = "attack"
         result.append(order(u["id"], action, target))
     return dict(id=b["id"], round=b["round"], orders=result)
 

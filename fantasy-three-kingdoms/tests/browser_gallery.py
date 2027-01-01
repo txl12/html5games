@@ -12,6 +12,9 @@ HEROES = {
     'yueying': ('黄月英', 'heroes.webp', '静态画稿'),
     'machao': ('金马超', 'machao.webp', '神将候选'),
 }
+roster = json.loads((ROOT/'web/art-lab/roster.json').read_text(encoding='utf8'))
+for key, r in roster['heroes'].items():
+    HEROES[key] = r['name'], r['batch']+'.webp', '品阶待核'
 SIZES = [(390, 844), (1366, 820), (320, 568), (820, 1180), (600, 820), (844, 390)]
 
 
@@ -30,7 +33,14 @@ def exercise(page, url, width):
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.on('response', lambda r: urls.update({r.url.split('/')[-1]: r.status}))
     page.goto(url + 'art-lab/index.html', wait_until='networkidle')
-    for name in ('index.html', 'art.css', 'poses.css', 'art.js', 'heroes.webp', 'machao.webp', 'pass.webp'):
+    # Slow devices can have an idle network before CSS images are scheduled.
+    resources = ['index.html','art.css','poses.css','art.js','filters.js','roster.js','roster.css',
+                 'heroes.webp','machao.webp','pass.webp'] + [k+'.webp' for k in roster['sheets']]
+    page.wait_for_function("""names => {
+      const paths = new Set(performance.getEntriesByType('resource').map(e=>new URL(e.name).pathname.split('/').at(-1)));
+      return names.every(name=>paths.has(name));
+    }""", arg=resources[1:])
+    for name in resources:
         assert urls.get(name) == 200, urls
     assert page.locator('#machao-alpha feFuncA').count() == 1
     assert page.locator('[data-pick]').count() == len(HEROES)
@@ -59,7 +69,7 @@ def exercise(page, url, width):
               })""", atlas)
             size = page.locator('.pair .sprite').first.bounding_box()['width']
             assert abs(size - min(.22 * width, 85.8)) < .1, size
-            if (width in (390, 1366) and (pose != 'portrait' or width == 390)) or (
+            if (kind in ('machao','zhaoyun','yueying','diaochan','lvbu') and width in (390, 1366) and (pose != 'portrait' or width == 390)) or (
                     pose == 'strike' and kind in ('yueying', 'machao')):
                 page.screenshot(path=PROOF / f'{width}-{kind}-{pose}.png', full_page=True)
     assert not errors, errors

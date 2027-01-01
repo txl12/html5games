@@ -1,0 +1,86 @@
+{
+  "width": 1536,
+  "height": 1024,
+  "heroes": {
+    "zhangfei": {
+      "idle": [
+        0,
+        0,
+        514,
+        508
+      ],
+      "strike": [
+        427,
+        0,
+        657,
+        508
+      ],
+      "portrait": [
+        1084,
+        0,
+        452,
+        496
+      ],
+      "anchors": [
+        34.8,
+        12.2,
+        95.3,
+        4.3,
+        "#d74b21",
+        "#ffbc5a"
+      ],
+      "clips": {
+        "idle": "polygon(0 0,100% 0,100% 21%,83% 44%,83% 100%,0 100%)",
+        "strike": "polygon(13.4% 0,100% 0,100% 100%,0 100%,0 44%,13.4% 21%)"
+      }
+    },
+    "guanping": {
+      "idle": [
+        0,
+        508,
+        481,
+        516
+      ],
+      "strike": [
+        442,
+        508,
+        643,
+        516
+      ],
+      "portrait": [
+        1085,
+        496,
+        451,
+        528
+      ],
+      "anchors": [
+        41.3,
+        7.8,
+        92.3,
+        5.7,
+        "#237844",
+        "#99efa6"
+      ],
+      "clips": {
+        "idle": "polygon(0 0,100% 0,100% 19%,92% 29%,92% 100%,0 100%)",
+        "strike": "polygon(6.2% 0,100% 0,100% 100%,0 100%,0 29%,6.2% 19%)"
+      }
+    }
+  },
+  "alphaRange": [
+    0,
+    254
+  ],
+  "batch": "a2",
+  "pngSHA256": "f4c6fadda9cd51047eece93c2214a805fec29eec56dcd034fbfb3b33d2b928b3",
+  "pngBytes": 2952929,
+  "source": "a2/source.png",
+  "alpha": true,
+  "file": "atlas/a2.webp",
+  "sha256": "04103da3e25602b1c6c74c8c7431caa721ffc2d34ef235ff45a9dfbd6697338e",
+  "bytes": 378494,
+  "prompt": "docs/art35/a2.txt",
+  "version": "0.3.5",
+  "tool": "ImageGen",
+  "promptSHA256": "e7dbe2f2dbc678a79fe094bab202b301200e300fa2dde2436a94c6090a08b74e"
+}

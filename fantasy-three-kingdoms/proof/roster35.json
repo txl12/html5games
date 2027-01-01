@@ -1,0 +1,369 @@
+[
+  {
+    "id": "diaochan",
+    "batch": "b1",
+    "name": "仙貂蝉",
+    "skill": "四面楚歌",
+    "event": "仙貂蝉施展【四面楚歌】，黄巾术士陷入【封】至下回合末。",
+    "changes": {
+      "poses": [
+        "sprite illustration diaochan strike"
+      ],
+      "marks": [
+        [
+          "lotus",
+          "seal"
+        ]
+      ]
+    },
+    "restoredRound": 2,
+    "matchAfterLogin": true,
+    "resourcesMatch": true,
+    "movieFrames": 143
+  },
+  {
+    "id": "lvbu",
+    "batch": "a1",
+    "name": "魔吕布",
+    "skill": "舍命一击",
+    "event": "魔吕布施展【舍命一击】，自损13气血，黄巾术士受到66伤害。",
+    "changes": {
+      "poses": [
+        "sprite illustration lvbu strike"
+      ],
+      "marks": [
+        [
+          "horns",
+          "sacrifice"
+        ]
+      ]
+    },
+    "restoredRound": 2,
+    "matchAfterLogin": true,
+    "resourcesMatch": true,
+    "movieFrames": 176
+  },
+  {
+    "id": "xiangyu",
+    "batch": "b3",
+    "name": "项羽",
+    "skill": "力劈华山",
+    "event": "项羽施展【力劈华山】，黄巾术士受到27伤害，失去7精力。",
+    "changes": {
+      "poses": [
+        "sprite illustration xiangyu strike"
+      ],
+      "marks": [
+        [
+          "peak",
+          "cleave"
+        ]
+      ]
+    },
+    "restoredRound": 2,
+    "matchAfterLogin": true,
+    "resourcesMatch": true,
+    "movieFrames": 188
+  },
+  {
+    "id": "liubang",
+    "batch": "b3",
+    "name": "刘邦",
+    "skill": "气冲斗牛",
+    "event": "刘邦施展【气冲斗牛】，青岚获得【斗志】至下轮末。",
+    "changes": {
+      "poses": [
+        "sprite illustration liubang strike"
+      ],
+      "marks": [
+        [
+          "banner",
+          "qi"
+        ]
+      ]
+    },
+    "restoredRound": 2,
+    "matchAfterLogin": true,
+    "resourcesMatch": true,
+    "movieFrames": 155
+  },
+  {
+    "id": "huangzhong",
+    "batch": "a4",
+    "name": "土黄忠",
+    "skill": "凌波微步",
+    "event": "土黄忠施展【凌波微步】，青岚获得【凌波】至下轮末。",
+    "changes": {
+      "poses": [
+        "sprite illustration huangzhong strike"
+      ],
+      "marks": [
+        [
+          "arrow",
+          "step"
+        ]
+      ]
+    },
+    "restoredRound": 2,
+    "matchAfterLogin": true,
+    "resourcesMatch": true,
+    "movieFrames": 168
+  },
+  {
+    "id": "zhugeliang",
+    "batch": "a1",
+    "name": "诸葛亮",
+    "skill": "呼风唤雨",
+    "event": "诸葛亮施展【呼风唤雨】，黄巾术士受到28伤害。",
+    "changes": {
+      "poses": [
+        "sprite illustration zhugeliang strike",
+        "sprite illustration zhugeliang strike"
+      ],
+      "marks": [
+        [
+          "feather",
+          "rain"
+        ],
+        [
+          "feather",
+          "rain"
+        ]
+      ]
+    },
+    "restoredRound": 2,
+    "matchAfterLogin": true,
+    "resourcesMatch": true,
+    "movieFrames": 0
+  },
+  {
+    "id": "zhouyu",
+    "batch": "b1",
+    "name": "周瑜",
+    "skill": "妖火燎原",
+    "event": "周瑜施展【妖火燎原】，黄巾术士受到34伤害。",
+    "changes": {
+      "poses": [
+        "sprite illustration zhouyu strike",
+        "sprite illustration zhouyu strike"
+      ],
+      "marks": [
+        [
+          "fan",
+          "blaze"
+        ],
+        [
+          "fan",
+          "blaze"
+        ]
+      ]
+    },
+    "restoredRound": 2,
+    "matchAfterLogin": true,
+    "resourcesMatch": true,
+    "movieFrames": 0
+  },
+  {
+    "id": "caocao",
+    "batch": "b2",
+    "name": "曹操",
+    "skill": "趁火打劫",
+    "event": "曹操施展【趁火打劫】，黄巾术士陷入【乱】至下回合末。",
+    "changes": {
+      "poses": [
+        "sprite illustration caocao strike"
+      ],
+      "marks": [
+        [
+          "eclipse",
+          "confuse"
+        ]
+      ]
+    },
+    "restoredRound": 2,
+    "matchAfterLogin": true,
+    "resourcesMatch": true,
+    "movieFrames": 0
+  },
+  {
+    "id": "sunshangxiang",
+    "batch": "b2",
+    "name": "孙尚香",
+    "skill": "排山倒海",
+    "event": "孙尚香施展【排山倒海】，黄巾术士受到36伤害，失去16精力。",
+    "changes": {
+      "poses": [
+        "sprite illustration sunshangxiang strike"
+      ],
+      "marks": [
+        [
+          "wave",
+          "surge"
+        ]
+      ]
+    },
+    "restoredRound": 2,
+    "matchAfterLogin": true,
+    "resourcesMatch": true,
+    "movieFrames": 0
+  },
+  {
+    "id": "zhangfei",
+    "batch": "a2",
+    "name": "张飞",
+    "skill": "气冲斗牛",
+    "event": "张飞施展【气冲斗牛】，青岚获得【斗志】至下轮末。",
+    "changes": {
+      "poses": [
+        "sprite illustration zhangfei strike"
+      ],
+      "marks": [
+        [
+          "roar",
+          "qi"
+        ]
+      ]
+    },
+    "restoredRound": 2,
+    "matchAfterLogin": true,
+    "resourcesMatch": true,
+    "movieFrames": 0
+  },
+  {
+    "id": "guanping",
+    "batch": "a2",
+    "name": "关平",
+    "skill": "固若金汤",
+    "event": "关平施展【固若金汤】，青岚获得铁壁，减伤20%至下回合末。",
+    "changes": {
+      "poses": [
+        "sprite illustration guanping strike",
+        "sprite illustration guanping strike"
+      ],
+      "marks": [
+        [
+          "scale",
+          "bastion"
+        ],
+        [
+          "scale",
+          "bastion"
+        ]
+      ]
+    },
+    "restoredRound": 2,
+    "matchAfterLogin": true,
+    "resourcesMatch": true,
+    "movieFrames": 0
+  },
+  {
+    "id": "simayi",
+    "batch": "a3",
+    "name": "司马懿",
+    "skill": "五雷轰顶",
+    "event": "司马懿施展【五雷轰顶】，黄巾术士受到62伤害。",
+    "changes": {
+      "poses": [
+        "sprite illustration simayi strike"
+      ],
+      "marks": [
+        [
+          "fork",
+          "thunder"
+        ]
+      ]
+    },
+    "restoredRound": 2,
+    "matchAfterLogin": true,
+    "resourcesMatch": true,
+    "movieFrames": 0
+  },
+  {
+    "id": "dianwei",
+    "batch": "a3",
+    "name": "典韦",
+    "skill": "舍命一击",
+    "event": "典韦施展【舍命一击】，自损8气血，黄巾术士受到63伤害。",
+    "changes": {
+      "poses": [
+        "sprite illustration dianwei strike"
+      ],
+      "marks": [
+        [
+          "cross",
+          "sacrifice"
+        ]
+      ]
+    },
+    "restoredRound": 2,
+    "matchAfterLogin": true,
+    "resourcesMatch": true,
+    "movieFrames": 0
+  },
+  {
+    "id": "yujifei",
+    "batch": "a4",
+    "name": "虞姬",
+    "skill": "画地为牢",
+    "event": "虞姬施展【画地为牢】，黄巾术士陷入【围】至下回合末。",
+    "changes": {
+      "poses": [
+        "sprite illustration yujifei strike"
+      ],
+      "marks": [
+        [
+          "ribbon",
+          "snare"
+        ]
+      ]
+    },
+    "restoredRound": 2,
+    "matchAfterLogin": true,
+    "resourcesMatch": true,
+    "movieFrames": 0
+  },
+  {
+    "id": "sunquan",
+    "batch": "b4",
+    "name": "孙权",
+    "skill": "毁天灭地",
+    "event": "孙权施展【毁天灭地】，锁定黄巾术士，3轮后爆发。",
+    "changes": {
+      "poses": [
+        "sprite illustration sunquan strike"
+      ],
+      "marks": [
+        [
+          "tide",
+          "ruin"
+        ]
+      ]
+    },
+    "restoredRound": 2,
+    "matchAfterLogin": true,
+    "resourcesMatch": true,
+    "movieFrames": 0
+  },
+  {
+    "id": "lvzhi",
+    "batch": "b4",
+    "name": "吕雉",
+    "skill": "巫蛊极毒",
+    "event": "吕雉施展【巫蛊极毒】，黄巾术士受到28伤害，中毒。",
+    "changes": {
+      "poses": [
+        "sprite illustration lvzhi strike"
+      ],
+      "marks": [
+        [
+          "thorn",
+          "poison"
+        ]
+      ]
+    },
+    "restoredRound": 2,
+    "matchAfterLogin": true,
+    "resourcesMatch": true,
+    "movieFrames": 0
+  }
+]

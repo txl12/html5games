@@ -1,4 +1,6 @@
 'use strict';
+import {roster as heroArt} from './art-lab/roster.js';
+import './art-lab/filters.js';
 import {soundAtHit,soundOn,switchSound,hush} from './battle-sound.js';
 import {fxEvent,fxIdle,fxPreview,fxStudies} from './battle-fx.js';
 // 烽火将星 • 客户端只提交指令，所有结算和进度均来自服务端。
@@ -28,7 +30,7 @@ function figure(kind,body=false,gender=state.player?.gender||draft.gender) {
     const ty=gender==='female'?(body?100:60):0;
     return `<i class="${body?'sprite':'face'} captain" aria-hidden="true" style="--x:${tx}%;--y:${ty}%"></i>`;
   }
-  if(kind==='machao'||tryArt&&['zhaoyun','yueying'].includes(kind))
+  if(Object.hasOwn(heroArt,kind)||kind==='machao'||tryArt&&['zhaoyun','yueying'].includes(kind))
     return `<i class="${body?'sprite':'face'} illustration ${kind} ${body?'idle':'portrait'}" aria-hidden="true"></i>`;
   const i=art.indexOf(kind);
   return `<i class="${body?'sprite':'face'}" aria-hidden="true" style="--x:${(i%4)*100/3}%;--y:${i>3?100:0}%"></i>`;
@@ -108,8 +110,10 @@ async function post(route,payload={},after){
 }
 function render(){
   const page=!state.account?'login':!state.player?'create':state.room?.status==='waiting'?'waiting':view;
+  const offset=page==='setup' && root.querySelector('.roster-picks')?.scrollTop;
   stopPlayback();root.className=page;
   root.innerHTML=({login:loginPage,create:creation,camp:campPage,setup:setupPage,battle:battlePage,waiting:waitingPage})[page]();
+  if(offset && $('.roster-picks'))$('.roster-picks').scrollTop=offset;
   if(current()&&$('.field'))fxIdle($('.field'),state.battle.units);
 }
 function loginPage(){
@@ -156,7 +160,10 @@ function fieldReason(id){
 }
 function setupPage(){
   const p=state.player,dep={...lookup('deputies',draft.deputy),...p.deputyData[draft.deputy]};
-  const picks=state.catalog.deputies.map(t=>{
+  const tabs=[['all','全部'],['field','阵中'],...state.catalog.jobs.map(j=>[j.id,j.name])];
+  const filter=draft.filter||'all';
+  const candidates=state.catalog.deputies.filter(t=>filter==='all'||(filter==='field'?draft.deputies.includes(t.id):p.deputyData[t.id].job===filter));
+  const picks=candidates.map(t=>{
     const m=p.deputyData[t.id],index=draft.deputies.indexOf(t.id);
     return button('deputy',figure(t.id)+`<b>${m.trueGeneral?'真·':''}${t.name}</b><small>${level(m.level)} ${index<0?'候补':'第 '+(index+1)+' 席'}</small>`,index>=0?'on':'',t.id)
   }).join('');
@@ -165,7 +172,8 @@ function setupPage(){
     <div><h1>${dep.name}</h1><small class="tier-source">${esc(dep.tierNote||'品阶待核')}</small><p>${lookup('jobs',dep.job).name} · ${dep.desc}</p></div></div>
     <div class="panel pane sheet"><h3>随行副将　${draft.deputies.length} / ${p.maxDeputies} 席</h3>
     <p class="roster-tip">点选上阵，再点撤下。30 级开放第二席，40 级开放第三席。</p>
-    <div class="tiles roster-picks">${picks}</div>
+    <div class="switch filters">${tabs.map(([k,n])=>button('rosterFilter',n+(k==='all'?' '+state.catalog.deputies.length:''),filter===k?'on':'',k)).join('')}</div>
+    <div class="tiles roster-picks">${picks||'<small class="empty-team">尚未选择副将，请切回全部选将。</small>'}</div>
     <p class="tip-error">${reason||fieldReason(dep.id)||''}</p>
     <div class="kit">${skillText(dep)}</div>
     <h3>全军阵型</h3><div class="rows">${state.catalog.formations.map(f=>button('formation',`<b>${f.name}</b> ${f.desc}`,draft.formation===f.id?'on':'',f.id)).join('')}</div>
@@ -253,6 +261,12 @@ function prepare(){
   for(const u of team){
     const skill=action(u,'skill');
     const recommend=can(u,skill)&&!u.effects.some(e=>e.source==='charge')&&(skill.target!=='friend'||['step','qi'].includes(skill.techniqueId)||team.some(t=>t.hp<t.maxHp*.75))?skill:action(u,'attack');
+    // Avoid breaking our own snare with the default focus attack.
+    if (recommend===skill && ['snare','confuse'].includes(skill.techniqueId)) {
+      const other=targets(u,skill).find(t=>t.id!=='e2' && !Object.values(orders).some(o=>o.target===t.id));
+      if (other) { orders[u.id]=chooseAction(u,skill,other.id); continue; }
+      if (can(u,action(u,'attack'))) { orders[u.id]=chooseAction(u,action(u,'attack')); continue; }
+    }
     orders[u.id]=chooseAction(u,can(u,recommend)?recommend:action(u,'guard'));
   }
 }
@@ -496,6 +510,8 @@ function training(){
     <div class="inline">${state.catalog.jobs.filter(j=>j.id!==t.job).map(j=>button('rebirth','转为'+j.name,'',j.id,t.level<state.catalog.maxLevel)).join('')}</div></details>`:''}
     ${state.catalog.testTools?button('max','试炼 · 一键满级','gold full'):''}
     ${button('close','返回军营','full')}`,'training');
+  const tabs=popup.querySelector('.teammates'), active=tabs.querySelector('.on');
+  if(active)tabs.scrollTop=active.offsetTop-tabs.offsetTop-tabs.clientHeight/2+active.clientHeight/2;
 }
 function progressPage(){
   const p=state.player,g=p.progress;
@@ -556,6 +572,7 @@ document.addEventListener('click',async e=>{
     case 'auth':authMode=v;break;
     case 'random':draft.name=['江渡','云岫','裴照','顾长风','宁知远','柳青禾','韩惊鸿'][Math.floor(Math.random()*7)];$('#create input').value=draft.name;return;
     case 'gender':case 'job':case 'formation':draft[cmd]=v;break;
+    case 'rosterFilter':draft.filter=v;$('.roster-picks').scrollTop=0;break;
     case 'deputy':{
       const ids=draft.deputies;draft.deputy=v;
       if(ids.includes(v))draft.deputies=ids.filter(id=>id!==v);

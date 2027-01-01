@@ -1,4 +1,5 @@
 // Pure presentation. Server events retain sole authority over health, costs and effects.
+import {roster} from './art-lab/roster.js';
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 const quiet = () => document.documentElement.dataset.fx === 'off' || reduced.matches;
 const bounded = t => Math.min(1, Math.max(0, t));
@@ -43,7 +44,7 @@ export function fxIdle(field, units) {
     if (captain) key += captain.style.getPropertyValue('--y') === '100%' ? '_f' : '_m';
     if (piece.querySelector('.illustration.zhaoyun')) key = 'silver';
     if (piece.querySelector('.illustration.yueying')) key = 'bronze';
-    const [x,y,tipX,tipY,cloth,edge] = anchors[key] || anchors.vanguard;
+    const [x,y,tipX,tipY,cloth,edge] = roster[key]?.anchors || anchors[key] || anchors.vanguard;
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('class', 'fx-breath' + (node.classList.contains('foe') ? ' fx-west' : ''));
     svg.setAttribute('aria-hidden','true');
@@ -101,7 +102,7 @@ function styleFor(e, actor, action) {
     lancer ? '#ffb04d' : spear ? '#57dbff' : ordinary ? '#ffdf99' : bind ? '#b48eff' :
     magic ? '#ff7129' : actor?.kind === 'guanyu' ? '#59f3be' : '#ff9848');
   const active = ordinary || skill || unique;
-  return {tint,active,unique,status,ordinary,restore,mp,miss,expires,magic,bind,spear,bolt,lancer,
+  return {signature:active && roster[actor?.kind], tint,active,unique,status,ordinary,restore,mp,miss,expires,magic,bind,spear,bolt,lancer,
     id, control, ward, release, tick, draw:active || status || tick || control || (medicine && e.restored > 0)};
 }
 
@@ -505,6 +506,64 @@ export async function fxPreview({id,source,dest,ms=1300,signal}) {
   }
 }
 
+// Character-specific wind-up. The technique renderer owns impact at its server target.
+function signature(c, actor, from, radius, dir, p, q, opacity) {
+  if(q>=.46)return;
+  const [, , , , hue, rim]=actor.anchors;
+  const alpha=opacity*(1-q/.46), u=ease(p);
+  c.save();
+  c.translate(from.x,from.y);
+  c.scale(dir*radius,radius);
+  c.globalCompositeOperation='lighter';
+  c.lineCap='round';
+  const stroke=(points,w=.038,a=1)=>beam(c,points,rim,w,a*alpha);
+  const sparks=(n,each)=>{for(let i=0;i<(low()?Math.min(4,n):n);i++)each(i,i*tau/n)};
+  const arc=(x,y,r,a,b)=>stroke(curve(12,t=>[x+r*Math.cos(a+(b-a)*t),y+r*Math.sin(a+(b-a)*t)]));
+  switch(actor.sigil) {
+    case 'lotus':
+      sparks(7,(i,a)=>paint(c,.6,-.25,a+u*.77,.47*u,()=>{
+        ink(c,[[0,0],[.3,-.19],[1.2,0],[.3,.19]],hue,0,.45*alpha,true);
+        stroke([[0,0],[.5,.17],[1.2,0],[.5,-.17],[0,0]],.025,.85);
+      })); break;
+    case 'horns':
+      for(const sign of [-1,1])stroke(curve(14,t=>[-.15+sign*(.3+.62*t*t),-.31-u*t*(1.4-.27*t)]),.078);
+      stroke([[-1,.62],[1.4*u,-.94]],.06);break;
+    case 'peak':
+      stroke([[-1,.71],[-.62,.71-.9*u],[-.43,.3],[0,.45-1.88*u],[.42,.31],[.73,.71-1.1*u],[1,.71]],.065);break;
+    case 'banner':
+      for(let i=0;i<3;i++)stroke(curve(12,t=>[-.87+2*u*t,-.6+.35*i+.22*Math.sin(7*t+5*p)]),.04+i*.016);break;
+    case 'arrow':
+      for(let i=-1;i<2;i++)paint(c,-.5+1.35*u,-.6+i*.34,-.3,1,()=>{
+        stroke([[-1.3,0],[.4,0]]);stroke([[.14,-.11],[.4,0],[.14,.11]],.055);
+      }); break;
+    case 'feather':
+      sparks(6,(i,a)=>paint(c,...radial(a-u,1.2-u*.45),a-u+.9,.56,()=>{
+        stroke([[0,0],[.33,-.09],[.87,0],[.28,.14],[0,0]],.03);
+      }));break;
+    case 'fan':
+      sparks(9,i=>stroke([[.35,-.31],[.35+1.02*Math.cos(-1.7+.27*i*u),-.31+1.02*Math.sin(-1.7+.27*i*u)]],.045));break;
+    case 'eclipse':
+      arc(0,-.47,.8,-1,4.71*u);arc(-.25,-.59,.71,2,2-5*u);break;
+    case 'wave':
+      for(let i=0;i<3;i++)arc(.7*u-i*.19,.11,.7+i*.15,-1.46,-1.46+2.7*u);break;
+    case 'roar':
+      for(let i=0;i<3;i++)arc(.26,-.21,.12+.92*((p+i/3)%1),-.87,.87);break;
+    case 'scale':
+      sparks(6,(i,a)=>paint(c,...radial(a,.65*u),a,.45,()=>stroke([[0,-.66],[.5,-.48],[.9,0],[.5,.48],[0,.66]],.07)));break;
+    case 'fork':
+      for(const d of [-1,1])stroke([[.1,-1.51],[.59*d,-.92],[.32*d,-.78],[d*(.49+.65*u),.19]],.049);break;
+    case 'cross':
+      for(const d of [-1,1])stroke([[-.96,d*.93],[u*1.7-.6,d*(.93-u*1.9)]],.081);break;
+    case 'ribbon':
+      stroke(curve(28,t=>[1.29*Math.sin(t*tau*u),-.29+.46*Math.sin(t*tau*u*2)]),.048);break;
+    case 'tide':
+      for(let i=1;i<=3;i++)orbit(c,0,.67-.16*i*u,1.4*u*i/3,.35*u*i/3,rim,alpha,-.15);break;
+    case 'thorn':
+      sparks(8,(i,a)=>paint(c,0,0,a-p,.92*u,()=>stroke([[.65,0],[1.38,-.2],[.92,.03]],.039)));break;
+  }
+  c.restore();
+}
+
 // Render one ephemeral canvas per event. Geometry follows the actual .piece centres
 // rather than hard-coded slot indices, including portrait ranks and PvP mirrors.
 function scene(field, a, b, fx, move, contact) {
@@ -522,6 +581,7 @@ function scene(field, a, b, fx, move, contact) {
   canvas.width = Math.max(1,Math.floor(bounds.width*scale));
   canvas.height = Math.max(1,Math.floor(bounds.height*scale));
   canvas.className = 'fx-trace';
+  if(fx.signature) canvas.dataset.sigil=fx.signature.sigil;
   if(move){
     canvas.dataset.technique=fx.id;
     canvas.dataset.contact=contact;
@@ -568,6 +628,7 @@ function scene(field, a, b, fx, move, contact) {
       }
     }
     c.clearRect(0,0,bounds.width+2,bounds.height+2);
+    if(fx.signature) signature(c,fx.signature,from,radius,dir,p,q,alpha);
     if(fx.lancer && fx.active && t>=contact*.44 && t<.81){
       // The attack pose's lance ends at (98.28, 48.41) in 100-unit sprite space.
       const sign=a.closest('.foe') ? -1 : 1;

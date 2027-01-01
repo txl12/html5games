@@ -500,3 +500,14 @@ html[data-fx=off] .unit *,html[data-fx=off] button{animation:none!important;tran
 .studies button{padding:4px 1px;font-size:clamp(12px,3.2vw,16px)}
 
 .battle-head h2::before,.battle-head h2::after{display:none}
+
+.setup .workbench > * {min-width:0}
+.roster-picks {max-height:clamp(200px,31dvh,330px);overflow-y:auto;scrollbar-color:#c1975b transparent;padding:3px 3px 5px}
+.roster-picks button {min-width:0}
+.roster-picks button b {font-size:clamp(11px,3vw,14px);white-space:nowrap}
+.empty-team {grid-column:1/-1;padding:18px 6px}
+.switch.filters {margin:8px 0}
+.switch.filters button {white-space:nowrap;font-size:13px;padding:8px 0}
+.switch.teammates {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;max-height:136px;overflow:auto;position:relative;scrollbar-color:#c1975b transparent}
+.switch.teammates button {min-height:42px;white-space:nowrap;font-size:clamp(11px,3vw,14px)}
+@media(max-width:360px){.tiles.roster-picks,.switch.teammates{grid-template-columns:repeat(3,minmax(0,1fr))}}

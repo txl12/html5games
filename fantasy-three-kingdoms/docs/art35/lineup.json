@@ -1,0 +1,258 @@
+[
+  {
+    "id": "diaochan",
+    "name": "仙貂蝉",
+    "batch": "b1",
+    "gender": "female",
+    "skill": "seal",
+    "weapon": "星月团扇",
+    "sigil": "lotus",
+    "stats": {
+      "hp": 138,
+      "atk": 17,
+      "mag": 35,
+      "def": 14,
+      "spd": 31
+    }
+  },
+  {
+    "id": "lvbu",
+    "name": "魔吕布",
+    "batch": "a1",
+    "gender": "male",
+    "skill": "sacrifice",
+    "weapon": "玄焰画戟",
+    "sigil": "horns",
+    "stats": {
+      "hp": 182,
+      "atk": 37,
+      "mag": 13,
+      "def": 13,
+      "spd": 21
+    }
+  },
+  {
+    "id": "xiangyu",
+    "name": "项羽",
+    "batch": "b3",
+    "gender": "male",
+    "skill": "cleave",
+    "weapon": "霸王破阵",
+    "sigil": "peak",
+    "stats": {
+      "hp": 188,
+      "atk": 36,
+      "mag": 14,
+      "def": 16,
+      "spd": 18
+    }
+  },
+  {
+    "id": "liubang",
+    "name": "刘邦",
+    "batch": "b3",
+    "gender": "male",
+    "skill": "qi",
+    "weapon": "赤帝鸣锋",
+    "sigil": "banner",
+    "stats": {
+      "hp": 169,
+      "atk": 30,
+      "mag": 20,
+      "def": 16,
+      "spd": 26
+    }
+  },
+  {
+    "id": "huangzhong",
+    "name": "土黄忠",
+    "batch": "a4",
+    "gender": "male",
+    "skill": "step",
+    "weapon": "岩弓飞矢",
+    "sigil": "arrow",
+    "stats": {
+      "hp": 161,
+      "atk": 32,
+      "mag": 16,
+      "def": 15,
+      "spd": 30
+    }
+  },
+  {
+    "id": "zhugeliang",
+    "name": "诸葛亮",
+    "batch": "a1",
+    "gender": "male",
+    "skill": "rain",
+    "weapon": "翠羽风阵",
+    "sigil": "feather",
+    "stats": {
+      "hp": 146,
+      "atk": 16,
+      "mag": 36,
+      "def": 13,
+      "spd": 24
+    }
+  },
+  {
+    "id": "zhouyu",
+    "name": "周瑜",
+    "batch": "b1",
+    "gender": "male",
+    "skill": "blaze",
+    "weapon": "赤扇流火",
+    "sigil": "fan",
+    "stats": {
+      "hp": 149,
+      "atk": 17,
+      "mag": 34,
+      "def": 12,
+      "spd": 28
+    }
+  },
+  {
+    "id": "caocao",
+    "name": "曹操",
+    "batch": "b2",
+    "gender": "male",
+    "skill": "confuse",
+    "weapon": "魏武临风",
+    "sigil": "eclipse",
+    "stats": {
+      "hp": 161,
+      "atk": 21,
+      "mag": 31,
+      "def": 14,
+      "spd": 24
+    }
+  },
+  {
+    "id": "sunshangxiang",
+    "name": "孙尚香",
+    "batch": "b2",
+    "gender": "female",
+    "skill": "surge",
+    "weapon": "弦月惊涛",
+    "sigil": "wave",
+    "stats": {
+      "hp": 164,
+      "atk": 33,
+      "mag": 19,
+      "def": 14,
+      "spd": 28
+    }
+  },
+  {
+    "id": "zhangfei",
+    "name": "张飞",
+    "batch": "a2",
+    "gender": "male",
+    "skill": "qi",
+    "weapon": "长坂惊雷",
+    "sigil": "roar",
+    "stats": {
+      "hp": 186,
+      "atk": 35,
+      "mag": 13,
+      "def": 17,
+      "spd": 17
+    }
+  },
+  {
+    "id": "guanping",
+    "name": "关平",
+    "batch": "a2",
+    "gender": "male",
+    "skill": "bastion",
+    "weapon": "青锋列盾",
+    "sigil": "scale",
+    "stats": {
+      "hp": 179,
+      "atk": 31,
+      "mag": 15,
+      "def": 19,
+      "spd": 20
+    }
+  },
+  {
+    "id": "simayi",
+    "name": "司马懿",
+    "batch": "a3",
+    "gender": "male",
+    "skill": "thunder",
+    "weapon": "玄霆夜策",
+    "sigil": "fork",
+    "stats": {
+      "hp": 143,
+      "atk": 16,
+      "mag": 37,
+      "def": 13,
+      "spd": 27
+    }
+  },
+  {
+    "id": "dianwei",
+    "name": "典韦",
+    "batch": "a3",
+    "gender": "male",
+    "skill": "sacrifice",
+    "weapon": "双刃裂空",
+    "sigil": "cross",
+    "stats": {
+      "hp": 193,
+      "atk": 34,
+      "mag": 12,
+      "def": 18,
+      "spd": 16
+    }
+  },
+  {
+    "id": "yujifei",
+    "name": "虞姬",
+    "batch": "a4",
+    "gender": "female",
+    "skill": "snare",
+    "weapon": "楚歌回环",
+    "sigil": "ribbon",
+    "stats": {
+      "hp": 142,
+      "atk": 18,
+      "mag": 32,
+      "def": 14,
+      "spd": 30
+    }
+  },
+  {
+    "id": "sunquan",
+    "name": "孙权",
+    "batch": "b4",
+    "gender": "male",
+    "skill": "ruin",
+    "weapon": "江东潮生",
+    "sigil": "tide",
+    "stats": {
+      "hp": 154,
+      "atk": 19,
+      "mag": 34,
+      "def": 15,
+      "spd": 23
+    }
+  },
+  {
+    "id": "lvzhi",
+    "name": "吕雉",
+    "batch": "b4",
+    "gender": "female",
+    "skill": "poison",
+    "weapon": "紫宸暗香",
+    "sigil": "thorn",
+    "stats": {
+      "hp": 151,
+      "atk": 18,
+      "mag": 35,
+      "def": 14,
+      "spd": 25
+    }
+  }
+]
