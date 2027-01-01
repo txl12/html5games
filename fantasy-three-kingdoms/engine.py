@@ -11,7 +11,7 @@ import techniques
 
 RULES = json.loads(Path(__file__).with_name("rules.json").read_text("utf-8"))
 VERSION = RULES["version"]
-SUPPORTED = (1, 2, 3, 4, 5, VERSION)
+SUPPORTED = (1, 2, 3, 4, 5, 6, VERSION)
 
 
 class Error(Exception):
@@ -102,7 +102,11 @@ def make_action(kind, aid, trained=None, policy=None, spec=None):
         nextXp=RULES["skillThreshold"] if level < MAX_SKILL else 0, power=power,
         hit=min(100, a["hit"] + level - 1)
     )
-    if style == "ward":
+    if style == "might":
+        result["desc"] = f'鼓舞一名友军，物攻提升{power}%，物理专技命中增加{a["aim"]}个百分点，持续至下轮末。'
+    elif style == "haste":
+        result["desc"] = f'为一名友军加速{power}点。下轮按新速度行动，轮末解除。'
+    elif style == "ward":
         result["desc"] = f'全队获得铁壁，受到物理与法术伤害降低{power}%，至下轮末。'
     elif style == "drain":
         result["desc"] = f'削去单个敌人当前气血的{power}%与精力的{a["drain"]}%。'
@@ -168,7 +172,7 @@ def catalog():
     result = {key: RULES[key] for key in ("stats", "formations", "stages", "maxLevel", "maxSkill")}
     for group in ("jobs", "deputies", "enemies"):
         result[group] = [
-            {k: item[k] for k in ("id", "name", "desc", "stats", "growth", "job", "gender") if k in item}
+            {k: item[k] for k in ("id", "name", "desc", "stats", "growth", "job", "gender", "tierNote", "tierEvidence") if k in item}
             | {"actions": kit(item["id"]), "unique": ability(item["id"]),
                "resist": JOBS[item["job"]]["resist"] if group != "enemies" else 0}
             for item in RULES[group]
@@ -192,6 +196,9 @@ def ensure(p):
         p.update(skill=mastery(), unique=mastery(), deputyData={
             k: make_deputy(k, p["level"], p["xp"], p["nextXp"]) for k in DEPUTIES
         })
+    # Existing captains keep every acquired deputy and get new templates at level one.
+    for kind in DEPUTIES.keys() - p["deputyData"].keys():
+        p["deputyData"][kind] = make_deputy(kind, 1, 0, RULES["initialXp"])
     for kind, d in p["deputyData"].items():
         d["gender"] = DEPUTIES[kind]["gender"]
         d.setdefault("revision", 0)
@@ -535,7 +542,7 @@ def tick_effects(u, fresh, log):
     """Ordinary statuses skip the installation round. Timed passives count it."""
     keep = []
     for e in u["effects"]:
-        if e.get("source") == "poison":
+        if e.get("source") in ("poison","charge"):
             keep.append(e)
             continue
         special = e.get("source") == "unique"
@@ -551,6 +558,8 @@ def tick_effects(u, fresh, log):
 def strike(u, v, a, guarded, ratio, rng):
     phys = a["type"] == "atk"
     power = a["power"] * u[a["type"]] // 100
+    if phys and (might := effect(u, "斗志")):
+        power = power * (100 + might["value"]) // 100
     if a.get("bonus") and effect(v, a["bonus"]):
         power = power * 125 // 100
     if effect(u, "虚弱"):
@@ -636,7 +645,21 @@ def settle(p, b, won, retreat=False):
                        allyXp=ally_xp, allyLevels=ally_levels, **gains)
 
 
-def step(p, b, seed, orders, *, opposition=None):
+def defaults(b, strategy, side="us"):
+    """Only a legal free basic attack or wait. Never spend a consumable or skill."""
+    target = next(u["id"] for u in b["units"] if u["hp"] and u["side"] != side)
+    orders = []
+    for u in b["units"]:
+        if u["side"] != side or not u["hp"]:
+            continue
+        attack = strategy == "attack" and techniques.available(u, "attack")
+        orders.append(dict(actor=u["id"], action="attack" if attack else "guard",
+                           target=target if attack else u["id"]))
+    validate(b, orders, side)
+    return orders
+
+
+def step(p, b, seed, orders, *, opposition=None, automatic=False):
     """In-place transition. A null order set means an explicit retreat."""
     require(b["status"] == "active", "该场战斗已经结束", 409)
     turn = b["round"]
@@ -651,8 +674,13 @@ def step(p, b, seed, orders, *, opposition=None):
                 event["actorHp"] = units[actor]["hp"]
             if target:
                 event.update(targetHp=units[target]["hp"], targetMp=units[target]["mp"])
+        if b.get("version", 0) >= 7 and action == "skill":
+            event.update(techniqueId=units[actor]["skill"].get("techniqueId"), miss=False)
         b["log"].append(event)
 
+    if automatic:
+        label = "双方" if opposition is not None and len(automatic) == 2 else "未下令方"
+        log(f"下令超时，服务器已为{label}自动出招。", action="timeout")
     if orders is None:
         log("鸣金收兵，我军撤出战场。")
         settle(p, b, False, retreat=True)
@@ -711,9 +739,34 @@ def step(p, b, seed, orders, *, opposition=None):
                 v["effects"].clear()
         activate_duration(u, log)
 
+    # Countdown is on the caster, so KO also cancels the pending spell.
+    for u in units.values():
+        charge = effect(u, "蓄势")
+        if not charge or not u["hp"]:
+            continue
+        charge["turns"] -= 1
+        if charge["turns"]:
+            continue
+        u["effects"].remove(charge)
+        side = "them" if u["side"] == "us" else "us"
+        foes = living(side)
+        if not foes or not living(u["side"]):
+            continue
+        main = units[charge["mark"]]
+        if not main["hp"]:
+            main = foes[0]
+        for v in [main] + [v for v in foes if v is not main]:
+            ratio = 100 if v is main else charge["splash"]
+            damage = strike(u, v, dict(type="mag",power=charge["power"]), False, ratio, rng)
+            log(f'{u["name"]}的【毁天灭地】爆发，{v["name"]}损失{damage}气血。', u["id"], v["id"], "skill", damage)
+            b["log"][-1]["phase"]="burst"
+            if not v["hp"]:
+                cancel_duration(v, "death", log)
+                v["effects"].clear()
+
     def priority(u):
         guard = policy is LEGACY_ENERGY and plans[u["id"]]["action"] == "guard"
-        return guard, u["spd"] - (9 if effect(u, "迟缓") else 0)
+        return guard, u["spd"] + (effect(u,"凌波") or {}).get("value",0) - (9 if effect(u, "迟缓") else 0)
 
     # Stable tie-break follows fixed unit order, never the submitted order of commands.
     queue = [u for u in units.values() if u["hp"] > 0]
@@ -754,11 +807,17 @@ def step(p, b, seed, orders, *, opposition=None):
             log(f'{u["name"]}精力受损，无法施展【{a["name"]}】。', uid, uid, "guard")
             continue
         u["mp"] = min(u["maxMp"], u["mp"] - a["mp"] + a["restoreMp"])
+        if action == "skill" and a["type"] == "atk" and (boost := effect(u,"斗志")):
+            a["hit"] = min(100, a["hit"] + boost["aim"])
         prefix = f'{u["name"]}施展【{a["name"]}】'
         if action == "skill" and a["type"] != "heal" and rng.random()*100 >= a["hit"]:
             log(f'{prefix}，{dest["name"]}闪避。', uid, tid, action)
+            if b.get("version", 0) >= 7:
+                b["log"][-1]["miss"] = True
             continue
         if techniques.utility(a, u, dest, living(u["side"]), fresh, log):
+            if a.get("style") == "charge":
+                b["log"][-1]["phase"] = "charge"
             continue
         if a.get("style") == "sacrifice":
             loss = min(u["hp"] - 1, max(1, u["hp"] * (a["risk"] + a["level"] - 1) // 100))
@@ -770,7 +829,7 @@ def step(p, b, seed, orders, *, opposition=None):
         elif a["type"] == "heal":
             heal = min(dest["maxHp"] - dest["hp"], u["mag"] * a["power"] // 100)
             dest["hp"] += heal
-            buffs = [e for e in dest["effects"] if e.get("source") in ("unique", "control", "ward")]
+            buffs = [e for e in dest["effects"] if e.get("source") in ("unique", "control", "ward", "charge", "might", "haste")]
             clean = "，净化了负面状态" if len(buffs) < len(dest["effects"]) else ""
             dest["effects"] = buffs
             log(f'{prefix}，{dest["name"]}恢复{heal}气血{clean}。', uid, tid, action, heal=heal)
@@ -849,5 +908,6 @@ def replay(snapshot, stage, battle_id, seed, turns, *, version=VERSION):
             for key in (*DURATION_KEYS, "durationText"):
                 u["unique"].pop(key, None)
     for orders in turns:
-        step(p, b, seed, orders)
+        auto = isinstance(orders, dict) and "auto" in orders
+        step(p, b, seed, orders["auto"] if auto else orders, automatic=auto)
     return p, b

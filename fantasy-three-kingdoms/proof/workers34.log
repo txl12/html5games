@@ -1,0 +1,6 @@
+test_processes_share_a_single_commit (test_process_clock.WorkerRace.test_processes_share_a_single_commit) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 6.721s
+
+OK

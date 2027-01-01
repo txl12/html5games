@@ -63,7 +63,7 @@ def training(p):
 def metadata(spec):
     fixed = spec["gender"] != "any"
     return {key: spec[key] for key in ("id", "job", "gender", "name", "desc")} | dict(
-        source="B3", sourceGender=spec["gender"] if fixed else None, access="exclusive" if fixed else "shared",
+        source=spec.get("source","B3"), sourceGender=spec["gender"] if fixed else None, access="exclusive" if fixed else "shared",
         accessSource="B3" if fixed else "project", valuesSource="pending")
 
 
@@ -109,7 +109,18 @@ def utility(a, u, dest, party, fresh, log):
     style = a.get("style")
     head = f'{u["name"]}施展【{a["name"]}】'
     actor, target = u["id"], dest["id"]
-    if style == "ward":
+    if style in ("might", "haste"):
+        label = "斗志" if style=="might" else "凌波"
+        dest["effects"] = [e for e in dest["effects"] if e.get("source") != style]
+        dest["effects"].append(dict(source=style, name=label, turns=1, value=a["power"], aim=a.get("aim",0)))
+        fresh.add((target, label))
+        log(f'{head}，{dest["name"]}获得【{label}】至下轮末。', actor, target, "skill")
+    elif style == "charge":
+        u["effects"] = [e for e in u["effects"] if e.get("source") != "charge"]
+        u["effects"].append(dict(source="charge", name="蓄势", turns=a["delay"], mark=target,
+                                 power=a["power"], splash=a["splash"]))
+        log(f'{head}，锁定{dest["name"]}，{a["delay"]}轮后爆发。', actor, target, "skill")
+    elif style == "ward":
         for ally in party:
             ally["effects"] = [e for e in ally["effects"] if e.get("source") != "ward"]
             ally["effects"].append(dict(source="ward", name="铁壁", turns=1, guardPct=a["power"]))

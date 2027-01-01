@@ -1,6 +1,6 @@
 'use strict';
 import {soundAtHit,soundOn,switchSound,hush} from './battle-sound.js';
-import {fxEvent,fxIdle} from './battle-fx.js';
+import {fxEvent,fxIdle,fxPreview,fxStudies} from './battle-fx.js';
 // 烽火将星 • 客户端只提交指令，所有结算和进度均来自服务端。
 const $ = s => document.querySelector(s);
 const root = $('#screen'), popup = $('#popup');
@@ -28,7 +28,7 @@ function figure(kind,body=false,gender=state.player?.gender||draft.gender) {
     const ty=gender==='female'?(body?100:60):0;
     return `<i class="${body?'sprite':'face'} captain" aria-hidden="true" style="--x:${tx}%;--y:${ty}%"></i>`;
   }
-  if(tryArt&&['zhaoyun','yueying'].includes(kind))
+  if(kind==='machao'||tryArt&&['zhaoyun','yueying'].includes(kind))
     return `<i class="${body?'sprite':'face'} illustration ${kind} ${body?'idle':'portrait'}" aria-hidden="true"></i>`;
   const i=art.indexOf(kind);
   return `<i class="${body?'sprite':'face'}" aria-hidden="true" style="--x:${(i%4)*100/3}%;--y:${i>3?100:0}%"></i>`;
@@ -52,17 +52,22 @@ function toast(msg){
   $('#notice').textContent=msg; $('#notice').classList.add('visible');
   clearTimeout(timer); timer=setTimeout(()=>$('#notice').classList.remove('visible'),3500);
 }
-function closeModal(){popup.close();modal=''}
+function closeModal(){stopStudy();popup.close();modal=''}
 function dialog(title,content,id='info'){
-  modal=id;
+  stopStudy();modal=id;
   popup.innerHTML=`<div class="dialog-head"><h2>${title}</h2>${button('close',icon('close')+'<span class="sr">关闭</span>','icon')}</div>${content}`;
   if(!popup.open)popup.showModal();
 }
-popup.addEventListener('cancel',()=>{modal=''});
+popup.addEventListener('cancel',()=>{stopStudy();modal=''});
 async function api(route,payload){
+  const started=performance.now();
   const res=await fetch('api/'+route,payload===undefined?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
   const json=await res.json();
   if(!res.ok) throw Object.assign(new Error(json.error),{status:res.status});
+  if(json.timer){
+    const serverTime=Number(res.headers.get('X-Server-Time'))||Date.now();
+    json.timer.ends=(performance.now()+started)/2+json.timer.deadline-serverTime;
+  }
   return json;
 }
 function hydrate(s){
@@ -92,7 +97,10 @@ async function post(route,payload={},after){
   }catch(e){
     if(e.status===409||e.status===401||!e.status){
       try{const fresh=await api('state');
-        if(!state.account&&!fresh.account){}else{closeModal();hydrate(fresh);render()}
+        if(state.account||fresh.account){
+          const same=current()&&state.battle?.id===fresh.battle?.id;
+          closeModal();hydrate(fresh);if(same)view='battle';render();
+        }
       }catch{toast('连接中断，请刷新后查看已保存的进度。');return}
     }
     toast(e.status?e.message:'响应中断，已重新读取存档。请核对战况。');
@@ -154,10 +162,10 @@ function setupPage(){
   }).join('');
   const reason=draft.deputies.map(fieldReason).find(Boolean);
   return top('整军布阵',true)+`<section class="workbench"><div class="showcase">${figure(dep.id,true)}
-    <div><h1>${dep.name}</h1><p>${lookup('jobs',dep.job).name} · ${dep.desc}</p></div></div>
+    <div><h1>${dep.name}</h1><small class="tier-source">${esc(dep.tierNote||'品阶待核')}</small><p>${lookup('jobs',dep.job).name} · ${dep.desc}</p></div></div>
     <div class="panel pane sheet"><h3>随行副将　${draft.deputies.length} / ${p.maxDeputies} 席</h3>
     <p class="roster-tip">点选上阵，再点撤下。30 级开放第二席，40 级开放第三席。</p>
-    <div class="tiles">${picks}</div>
+    <div class="tiles roster-picks">${picks}</div>
     <p class="tip-error">${reason||fieldReason(dep.id)||''}</p>
     <div class="kit">${skillText(dep)}</div>
     <h3>全军阵型</h3><div class="rows">${state.catalog.formations.map(f=>button('formation',`<b>${f.name}</b> ${f.desc}`,draft.formation===f.id?'on':'',f.id)).join('')}</div>
@@ -244,7 +252,7 @@ function prepare(){
   const team=ours();actor=team[0].id;
   for(const u of team){
     const skill=action(u,'skill');
-    const recommend=can(u,skill)&&(skill.target!=='friend'||team.some(t=>t.hp<t.maxHp*.75))?skill:action(u,'attack');
+    const recommend=can(u,skill)&&!u.effects.some(e=>e.source==='charge')&&(skill.target!=='friend'||['step','qi'].includes(skill.techniqueId)||team.some(t=>t.hp<t.maxHp*.75))?skill:action(u,'attack');
     orders[u.id]=chooseAction(u,can(u,recommend)?recommend:action(u,'guard'));
   }
 }
@@ -262,7 +270,7 @@ function unitCard(u){
     <span class="hud">
       <span class="unit-name"><b>${name(u)}</b> ${level(u.level)}</span>
       <span class="health">${meter(u.hp,u.maxHp,'hp')}<small>${u.hp}/${u.maxHp}</small></span>
-      <span class="resources"><span>精 ${u.mp}/${u.maxMp}</span><span>武 ${u.atk}</span><span>速 ${u.spd-(u.effects.some(e=>e.name==='迟缓')?9:0)}</span></span>
+      <span class="resources"><span>精 ${u.mp}/${u.maxMp}</span><span>武 ${Math.floor(u.atk*(100+(u.effects.find(e=>e.source==='might')?.value||0))/100)}</span><span>速 ${u.spd+(u.effects.find(e=>e.source==='haste')?.value||0)-(u.effects.some(e=>e.name==='迟缓')?9:0)}</span></span>
       ${effects?'<span class="effects">'+effects+'</span>':''}
     </span>${selected?'<span class="mark">'+icon('target')+'目标</span>':''}
     ${u.hp?'':'<span class="fallen">败退</span>'}`,
@@ -288,7 +296,7 @@ function controls(){
     <div class="moves">
       <div class="actions">${u.actions.map(t=>button('action',`${icon(t.id)}<span><b>${t.name}</b><small>${costLabel(t)}</small></span>`,(a===t?'on ':'')+t.id,t.id,locked||!can(u,t))).join('')}</div>
       <div class="action-desc">${o.item?esc(b.medicines[o.item].name)+' · 恢复 '+b.medicines[o.item].amount+(o.item==='mp'?' 精力':' 气血')+' · 余 '+b.supplies.us[o.item]+' 份':(a.id==='skill'?(u.skill.techniqueId?'招式 Lv.':'试招 Lv.')+u.skill.level+' · '+u.skill.hit+'% 命中　':'')+a.desc}</div>
-      <div class="passive"><b>被动无双 · ${u.unique.name} ${level(u.unique.level)}</b><span>${u.unique.trigger} · ${u.unique.chance}%${u.unique.durationKind==='timed'?' · '+u.unique.durationRounds+'回合':u.unique.durationKind==='permanent'?' · 常驻':''}</span></div>
+      ${!u.unique.limit?'<div class="passive"><b>被动无双 · 待核</b><span>试战暂不触发</span></div>':`<div class="passive"><b>被动无双 · ${u.unique.name} ${level(u.unique.level)}</b><span>${u.unique.trigger} · ${u.unique.chance}%${u.unique.durationKind==='timed'?' · '+u.unique.durationRounds+'回合':u.unique.durationKind==='permanent'?' · 常驻':''}</span></div>`}
     </div>
     <div class="commit">
       <div class="targets">${icon('target')}${valid.map(t=>button('target',t===u?'自身':name(t),t.id===o.target?'on':'',t.id,locked)).join('')}</div>
@@ -309,7 +317,7 @@ function battlePage(){
   const hint=r?clockText(r):last?esc(last.text):'先用专技集火术士。点头像调整主副将招式，再选目标。';
   return `<div class="arena ${b.units.length>4?'crowded':''}">
     <header class="battle-head"><div><b>${stageName}</b> <small>${label(state.player.formation)}</small></div>
-    <h2>第 ${b.round} 回合</h2>
+    <h2>第 ${b.round} 回合${state.timer&&current()?'<time id="round-time">'+secondsLeft()+' 秒 · 超时自动</time>':''}</h2>
     <div>${button('report',icon('log')+'<span>战报</span>','flat')}${button('menu',icon('menu')+'<span class="sr">菜单</span>','flat')}</div></header>
     <div class="field">${b.units.map(unitCard).join('')}${current()?'':resultCard()}</div>
     <div class="ticker"><div id="line" aria-live="polite">${hint}</div>${button('speed',fast?'快进 ×3':'常速 ×1','flat')}</div>
@@ -318,10 +326,10 @@ function battlePage(){
 
 let animation;
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
-let reduceFx=motion.matches;
+let reduceFx=motion.matches,lowFx=(navigator.hardwareConcurrency||8)<=4;
 function stopPlayback(){if(animation||document.hidden)hush();animation?.abort()}
 function fxMode(){
-  document.documentElement.dataset.fx=motion.matches||reduceFx?'off':'on';
+  document.documentElement.dataset.fx=motion.matches||reduceFx?'off':lowFx?'low':'on';
   if(document.documentElement.dataset.fx==='off')stopPlayback();
 }
 fxMode();
@@ -412,10 +420,46 @@ function showReport(){
 function skillText(t){
   const skill=t.skill||action(t,'skill'),u=t.unique;
   const xp=a=>a.level?' · '+(a.nextXp?'熟练 '+a.xp+'/'+a.nextXp:'已满级'):'';
-  return `<p><b>${skill.techniqueId?'已装备':'原创试招'} · ${skill.name} ${level(skill.level||1)}</b>${xp(skill)}<br>精力 ${skill.mp} · 命中 ${skill.hit}% · ${skill.desc}</p>
-    <p><b>被动无双 · ${u.name} ${level(u.level||1)}</b>${xp(u)}<br>${u.trigger} · ${u.chance}% · 每回合至多 ${u.limit} 次<br>${u.desc}${u.durationText?'<br><span class="passive-detail">'+esc(u.durationText)+(u.sourceStatus==='unverified'?' · 试验设定，时长待核':'')+'</span>':''}</p>`;
+  const start=`<p><b>${skill.techniqueId?'已装备':'原创试招'} · ${skill.name} ${level(skill.level||1)}</b>${xp(skill)}<br>精力 ${skill.mp} · 命中 ${skill.hit}% · ${skill.desc}</p>
+    `;
+  if(!u.limit)return start+'<p><b>被动无双 · 待核</b><br>暂无可靠的触发和持续资料，试战中暂不触发。</p>';
+  return start+`<p><b>被动无双 · ${u.name} ${level(u.level||1)}</b>${xp(u)}<br>${u.trigger} · ${u.chance}% · 每回合至多 ${u.limit} 次<br>${u.desc}${u.durationText?'<br><span class="passive-detail">'+esc(u.durationText)+(u.sourceStatus==='unverified'?' · 试验设定，时长待核':'')+'</span>':''}</p>`;
 }
 const sexLabel=v=>v==='male'?'男':v==='female'?'女':'未选择';
+let study;
+function stopStudy(){study?.abort();study=null}
+function openStudy(){
+  const tile=t=>button('demo',t.name,'',t.id);
+  dialog('招式演示',`<div class="tech-stage">
+    <div class="field">
+      <div class="unit hero"><span class="piece">${figure('machao',true)}</span></div>
+      <div class="unit e1 flip"><span class="piece">${figure('zhaoyun',true)}</span></div>
+      <strong id="study-name">金马超　对　赵云</strong>
+    </div>
+    <p class="note">点选观看特效，演示不消耗精力。招式权限和实战数值以招式簿为准。</p>
+    <div class="studies">${state.catalog.techniques.filter(t=>t.source!=="C2").map(tile).join('')}</div>
+    <h3>新版试招 · 旧攻略参考</h3>
+    <div class="studies">${fxStudies.map(tile).join('')}</div>
+    ${button('techniques','返回招式簿','full')}</div>`,'study');
+  popup.scrollTop=0;
+}
+async function tryMove(btn){
+  stopStudy();
+  const currentStudy=study=new AbortController();
+  const section=popup.querySelector('.tech-stage'),id=btn.dataset.value;
+  section.querySelectorAll('.studies button').forEach(x=>x.classList.toggle('on',x===btn));
+  const sketch=fxStudies.find(s=>s.id===id);
+  section.querySelector('#study-name').textContent=btn.textContent+(sketch?' · '+sketch.desc:'');
+  if(document.documentElement.dataset.fx==='off'){
+    section.querySelector('#study-name').textContent=btn.textContent+' · 已关闭动态效果';return;
+  }
+  await new Promise(requestAnimationFrame);
+  if(currentStudy.signal.aborted)return;
+  try{
+    await fxPreview({id,source:section.querySelector('.hero'),dest:section.querySelector('.e1'),
+      ms:1400,signal:currentStudy.signal});
+  }finally{if(study===currentStudy)study=null}
+}
 function skillBook(){
   const p=state.player,book=p.techniques;
   const scroll=popup.open?popup.scrollTop:0;
@@ -434,7 +478,7 @@ function skillBook(){
       <p>当前招式　${esc(p.skill.name)}</p></div></div>
     ${!p.gender?'<p>旧角色可继续使用已有技能。补选性别后开放对应专属招式，仅能选择一次。</p><div class="inline">'+button('chooseGender','男','','male')+button('chooseGender','女','','female')+'</div>':''}
     <p class="note">免费学习，出战前装备一招。转职保留已学记录。性别标识参考旧版资料，通用范围及数值为试验设定。</p>
-    ${rows.join('')}${button('close','返回军营','full')}</div>`,'techniques');
+    ${button('study','演示招式特效','full')}${rows.join('')}${button('close','返回军营','full')}</div>`,'techniques');
   popup.scrollTop=scroll;
 }
 function training(){
@@ -478,6 +522,7 @@ function menu(){
     ${button('help',icon('help')+' 玩法说明','full')}
     ${button('sound',soundOn()?'关闭战斗音效':'开启战斗音效','full')}
     ${button('motion',motion.matches?'沿用系统减少动态效果':reduceFx?'启用战斗动效':'减少战斗动效','full','',motion.matches)}
+    ${button('quality',lowFx?'画质 · 轻量':'画质 · 标准','full','',motion.matches||reduceFx)}
     ${button('tryArt',tryArt?'改用旧装 · 赵云与黄月英':'试装 · 赵云与黄月英','full')}
     <a class="gallery" href="art-lab/index.html" target="_blank" rel="noopener">查看武将图鉴 ↗</a>
     ${current()?button('confirmLeave',state.room?'认输':'撤退','full'):''}
@@ -490,7 +535,7 @@ function help(){
     <h3>招式与控制</h3><p>在军营的主将招式中学习并装备。乱会迫使武将随机普攻，封会阻止行动，两者均不能自行用药。围时可以用药，受到直接攻击后解除。具体时长和数值采用本作试验规则。</p>
     <h3>用药</h3><p>选主将 → 用药 → 气血或精力 → 选择目标。可点自身或仍在场的队友。用药仅在生效时消耗一份。约战使用独立配给。药名、剂量、可用人物及技能效果均为试验设定。</p>
     <h3>属性与状态</h3><p>武力主物理，智谋兼顾法术攻防。破甲使防御减半，迟缓降低 9 点速度，虚弱降低 35% 输出。状态数字是剩余回合。</p>
-    <h3>胜负与存档</h3><p>演武 30 回合未决或撤退均记负。每次升级得 3 点属性。关页或退出后重新登录会恢复战局。双人约战中，等候 120 秒后可申请超时代行。未下令方的存活成员按本场防御规则处理。</p></div>`);
+    <h3>胜负与存档</h3><p>演武 30 回合未决或撤退均记负。每次升级得 3 点属性。关页或退出后重新登录会恢复战局。新局每轮 60 秒。双方交齐指令立刻结算，离线也计时。超时由服务器代为普攻，受控者按控制规则结算，不自动用药。自动选招为试验策略，旧局沿用原规则。</p></div>`);
 }
 document.addEventListener('submit',event=>{
   event.preventDefault();const f=event.target,fields=Object.fromEntries(new FormData(f));
@@ -523,6 +568,8 @@ document.addEventListener('click',async e=>{
     case 'camp':view='camp';break;
     case 'setup':view='setup';draft={deputy:state.player.deputy,deputies:[...state.player.deputies],formation:state.player.formation};break;
     case 'saveSetup':return post('setup',{deputies:draft.deputies,formation:draft.formation});
+    case 'study':return openStudy();
+    case 'demo':return tryMove(btn);
     case 'techniques':return skillBook();
     case 'chooseGender':return dialog('确定角色性别',`<p>确定为「${sexLabel(v)}」后不能更改。已学技能与等级保留。</p><div class="inline">${button('techniques','取消')}${button('confirmGender','确认选择','primary',v)}</div>`);
     case 'confirmGender':return post('gender',{gender:v},skillBook);
@@ -543,7 +590,7 @@ document.addEventListener('click',async e=>{
     case 'start':return post('start',{stage});
     case 'rooms':return rooms();
     case 'roomCreate':return post('room/create');
-    case 'confirmLeave':return dialog('确认收兵',`<p>${r?'此局将判对方获胜。':'撤退会记为一次败场。'}如要暂离，可退出登录，下次继续。</p><div class="inline">${button('close','继续战斗')}${button('leave','确认收兵','primary')}</div>`);
+    case 'confirmLeave':return dialog('确认收兵',`<p>${r?'此局将判对方获胜。':'撤退会记为一次败场。'}暂离后服务器仍按本局时限结算。</p><div class="inline">${button('close','继续战斗')}${button('leave','确认收兵','primary')}</div>`);
     case 'leave':return post(r?'room/leave':'retreat',bid);
     case 'claim':return post('room/claim',bid);
     case 'actor':actor=v;break;
@@ -574,6 +621,7 @@ document.addEventListener('click',async e=>{
     case 'help':return help();
     case 'menu':return menu();
     case 'sound':try{await switchSound();menu()}catch{toast('浏览器未启用音频，仍可静音游玩。')}return;
+    case 'quality':lowFx=!lowFx;fxMode();menu();return;
     case 'motion':reduceFx=!reduceFx;fxMode();closeModal();break;
     case 'tryArt':tryArt=!tryArt;closeModal();break;
     case 'logout':authMode='login';return post('logout');
@@ -582,27 +630,66 @@ document.addEventListener('click',async e=>{
   render();
 });
 
+function secondsLeft(s=state){
+  return s.timer ? Math.max(0,Math.ceil((s.timer.ends-performance.now())/1000)) : null;
+}
+function drawTime(){
+  const node=$('#round-time'),left=secondsLeft();
+  if(!node||left===null)return;
+  node.textContent=left?left+' 秒 · 超时自动':'自动出招中';
+  node.classList.toggle('soon',left<=10);
+  if(!left&&!busy){
+    const go=$('[data-do="go"]');
+    if(go)go.disabled=true;
+  }
+}
 async function syncRoom(){
-  if(!state.room||state.room.status==='finished'||busy||polling||document.hidden)return;
+  const solo=!state.room&&current()&&state.timer;
+  if((!state.room&&!solo)||state.room?.status==='finished'||busy||polling||document.hidden)return;
+  if(solo&&secondsLeft()>0&&!forceRefresh)return;
+  forceRefresh=false;
   const generation=serial;
   polling=true;
   try{
     const next=await api('state');
     if(generation!==serial||busy)return;
-    if(next.room?.id!==state.room.id||next.room?.status!==state.room.status||next.battle?.round!==state.battle?.round){
+    if(next.room?.id!==state.room?.id||next.room?.status!==state.room?.status||
+       next.battle?.id!==state.battle?.id||next.battle?.round!==state.battle?.round||
+       next.battle?.status!==state.battle?.status){
       busy=true;
-      try{if(current())await animate(next);closeModal();hydrate(next);render()}finally{busy=false}
+      try{
+        closeModal();
+        const thisFight=next.battle?.id===state.battle?.id;
+        if(thisFight&&current()&&next.battle?.round<=state.battle.round+1)await animate(next);
+        hydrate(next);
+        if(thisFight&&next.battle&&!next.room)view='battle';
+        render();
+      }finally{busy=false}
     }else{
+      state.timer=next.timer;
+      drawTime();
+      if(!next.room)return;
       const changed=state.room.submitted!==next.room.submitted||next.room.remaining===0;
       state.room=next.room;
       if(changed)render();
       else {const line=$('#countdown')||$('#line');if(line)line.textContent=clockText(next.room)}
     }
-  }catch{if(!busy)toast('房间暂时断开，正在重连…')}
+  }catch{if(!busy)toast('战局暂时断开，正在重连…')}
   finally{polling=false}
 }
+let forceRefresh=false,lastTick=0;
+setInterval(()=>{
+  drawTime();
+  if(!document.hidden&&state.timer&&secondsLeft()===0&&performance.now()-lastTick>=850){
+    lastTick=performance.now();syncRoom();
+  }
+},250);
 setInterval(syncRoom,2000);
-document.addEventListener('visibilitychange',syncRoom);
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){stopStudy();return}
+  forceRefresh=true;
+  syncRoom();
+});
 $('#embers').innerHTML=Array.from({length:14},(_,i)=>`<i style="left:${(i*7.5)%100}%;animation-delay:-${(i*3)%11}s;animation-duration:${6+i%6}s"></i>`).join('');
 enter();
 

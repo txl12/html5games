@@ -9,6 +9,8 @@ import re
 import sqlite3
 from urllib.parse import parse_qs, urlsplit
 import server
+import round_clock
+import time
 
 ROOT = "/fantasy-three-kingdoms/"
 COOKIE = "tk_rpg_v1"
@@ -115,7 +117,7 @@ class Game:
             result=response({"error":"服务暂时不可用"},503)
         code, mime, body, more=result
         await send({"type":"http.response.start","status":code,
-                    "headers":[*HEADERS,(b"content-type",mime),
+                    "headers":[*HEADERS,(b"x-server-time",str(round(time.time()*1000)).encode()),(b"content-type",mime),
                                (b"content-length",str(len(body)).encode()),*more]})
         await send({"type":"http.response.body","body":b"" if scope["method"]=="HEAD" else body})
 
@@ -123,7 +125,8 @@ class Game:
 if __name__=="__main__":
     import uvicorn
     app=Game(os.environ["TK_ORIGIN"], os.environ["TK_DATABASE"], os.getenv("TK_TEST_TOOLS")=="1")
-    uvicorn.run(app, host="127.0.0.1", port=int(os.getenv("TK_PORT","18793")),
+    with round_clock.Worker(app.db):
+        uvicorn.run(app, host="127.0.0.1", port=int(os.getenv("TK_PORT","18793")),
                 access_log=False, lifespan="off", ws="none", proxy_headers=False,
                 limit_concurrency=32, timeout_keep_alive=5)
 

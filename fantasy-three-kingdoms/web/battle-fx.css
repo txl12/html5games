@@ -68,3 +68,9 @@ body:has(.arena) #embers{display:none}
   .field .piece .fx-breath{contain:paint}
   [aria-busy=true] .fx-breath :is(.fx-mote,.fx-chest,.fx-light){display:none}
 }
+
+/* Low detail keeps each silhouette and timing cue, drops idle motion and filters. */
+html[data-fx=low] .field .fx-breath,
+html[data-fx=low] .field .fx-mote { display:none; }
+html[data-fx=low] .field .piece { will-change:auto; }
+html[data-fx=low] .field .piece .sprite { filter:none; }

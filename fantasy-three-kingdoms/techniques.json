@@ -13,6 +13,10 @@
     {"id":"thunder","job":"ranger","gender":"male","name":"五雷轰顶","desc":"以强力雷术打击单个敌人。","type":"mag","style":"bolt","power":195,"hit":91},
     {"id":"poison","job":"ranger","gender":"female","name":"巫蛊极毒","desc":"单体毒术，随后两轮开始时各损失首击一半气血，可叠加两层。","type":"mag","style":"poison","power":110,"layers":2,"ticks":2},
     {"id":"rain","job":"ranger","gender":"any","name":"呼风唤雨","desc":"必中群法，对其他目标造成主招式80%强度的攻击。","type":"mag","style":"rain","power":108,"splash":80,"hit":100},
-    {"id":"blaze","job":"ranger","gender":"any","name":"妖火燎原","desc":"必中群法，集中打击指定目标，其他目标受到55%强度的攻击。","type":"mag","style":"blaze","power":134,"splash":55,"hit":100}
+    {"id":"blaze","job":"ranger","gender":"any","name":"妖火燎原","desc":"必中群法，集中打击指定目标，其他目标受到55%强度的攻击。","type":"mag","style":"blaze","power":134,"splash":55,"hit":100},
+    {"id":"qi","job":"vanguard","gender":"any","name":"气冲斗牛","desc":"鼓舞一名友军，物攻提升12%，物理专技命中增加5个百分点，持续至下轮末。","type":"buff","style":"might","target":"friend","power":12,"aim":5,"hit":100,"source":"C2"},
+    {"id":"step","job":"vanguard","gender":"any","name":"凌波微步","desc":"为一名友军加速10点。下轮按新速度行动，轮末解除。","type":"buff","style":"haste","target":"friend","power":10,"hit":100,"source":"C2"},
+    {"id":"shell","job":"scholar","gender":"any","name":"金蝉脱壳","desc":"尝试解除一名友军的乱、封、围。旧攻略对解控技能的名称存在分歧。","type":"release","style":"release","target":"friend","power":0,"hit":90,"source":"C2"},
+    {"id":"ruin","job":"ranger","gender":"any","name":"毁天灭地","desc":"标记一敌，施术后第三轮开始时爆发并波及其他敌人。施术者倒下中止，再次施放刷新。","type":"mag","style":"charge","power":238,"hit":100,"delay":3,"splash":54,"source":"C2"}
   ]
 }

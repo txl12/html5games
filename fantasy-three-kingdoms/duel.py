@@ -6,6 +6,7 @@ import secrets
 import time
 
 import engine
+import round_clock
 import distinction
 import medicine
 from engine import require
@@ -70,6 +71,9 @@ def invert(battle):
         supply["us"], supply["them"] = supply["them"], supply["us"]
     b["units"].sort(key=lambda u: u["side"] == "us")
     for u in b["units"]:
+        for effect in u["effects"]:
+            if "mark" in effect:
+                effect["mark"] = SWAP[effect["mark"]]
         u["id"] = SWAP[u["id"]]
         u["side"] = "us" if u["side"] == "them" else "them"
     for e in b["log"]:
@@ -120,7 +124,7 @@ def join(conn, owner, player, code):
     require(row is not None, "房间不存在或已关闭", 404)
     state = json.loads(row["body"])
     require(state["status"] == "waiting" and now() < state["deadline"], "房间已满或已过期", 409)
-    if state["version"] in (1, 2, 3, 4, 5):
+    if state["version"] in (1, 2, 3, 4, 5, 6):
         state["version"] = engine.VERSION
     require(state["version"] == engine.VERSION, "战斗规则已更新，请重建房间", 409)
     host = engine.ensure(json.loads(row["player"]))
@@ -133,7 +137,8 @@ def join(conn, owner, player, code):
     engine.freeze_energy(battle)
     battle["medicines"] = deepcopy(medicine.catalog())
     battle["supplies"] = {"us": medicine.trial(), "them": medicine.trial()}
-    state.update(status="active", battle=battle, deadline=None)
+    state.update(status="active", battle=battle, deadline=None, initial=deepcopy(battle), history=[])
+    round_clock.reset(conn, "pvp", battle)
     conn.execute("INSERT INTO duel_seats VALUES (?,?,1)", (owner, row["id"]))
     save(conn, row["id"], state)
 
@@ -159,7 +164,7 @@ def finish(state, reason, winner=None):
 
 
 def submit(state, seat, orders, clock):
-    require(state["version"] in (4, 5, engine.VERSION), "战斗规则已更新，请结束本场约战", 409)
+    require(state["version"] in (4, 5, 6, engine.VERSION), "战斗规则已更新，请结束本场约战", 409)
     require(state["orders"][seat] is None, "本回合已经下令", 409)
     b = state["battle"]
     engine.validate(invert(b) if seat else b, orders)
@@ -167,14 +172,49 @@ def submit(state, seat, orders, clock):
         orders = [o | {"actor": SWAP[o["actor"]], "target": SWAP[o["target"]]} for o in orders]
     state["orders"][seat] = orders
     if state["orders"][1-seat] is None:
-        state["deadline"] = clock + MOVE_SECONDS
+        if state["version"] < 7:
+            state["deadline"] = clock + MOVE_SECONDS
         return
-    host, guest = state["orders"]
-    engine.step(None, b, state["seed"], host, opposition=guest)
+    resolve(state, *state["orders"])
+
+
+def resolve(state, host, guest, automatic=()):
+    b = state["battle"]
+    if state["version"] >= 7:
+        state["history"].append(dict(host=host, guest=guest, automatic=list(automatic)))
+    engine.step(None, b, state["seed"], host, opposition=guest, automatic=automatic)
     state.update(orders=[None, None], deadline=None)
     if b["status"] != "active":
         finish(state, "鏖战至回合上限，双方握手言和。" if b["status"] == "draw"
                else "一方武将全部退场，约战结束。")
+
+
+def replay(state):
+    """Server-only. Never reveal pending orders or seed."""
+    b = deepcopy(state["initial"])
+    for item in state["history"]:
+        engine.step(None, b, state["seed"], item["host"], opposition=item["guest"],
+                    automatic=item["automatic"])
+    return b
+
+
+def expire(conn, row):
+    record = conn.execute("SELECT body FROM duel_rooms WHERE id=?", (row["bid"],)).fetchone()
+    if not record:
+        return 0
+    state = json.loads(record[0])
+    b = state["battle"]
+    if (state["version"] < 7 or state["status"] != "active" or b["round"] != row["turn"]):
+        return 0
+    missing = []
+    for seat, side in enumerate(("us", "them")):
+        if state["orders"][seat] is None:
+            missing.append(seat)
+            state["orders"][seat] = engine.defaults(b, row["strategy"], side)
+    resolve(state, *state["orders"], automatic=missing)
+    save(conn, row["bid"], state)
+    round_clock.reset(conn, "pvp", b)
+    return 1
 
 
 def change(conn, route, data, owner, player, room):
@@ -195,6 +235,9 @@ def change(conn, route, data, owner, player, room):
         require(route == "room/leave", "该房间当前无法下令", 409)
         remove(conn, owner, rid)
         return
+    before = b["round"]
+    if state["version"] >= 7:
+        round_clock.require_open(conn, "pvp", b)
     clock = now()
     expired = state["deadline"] is not None and clock >= state["deadline"]
     if route == "room/leave":
@@ -215,3 +258,5 @@ def change(conn, route, data, owner, player, room):
     else:
         raise engine.Error("尚未到达结算时间", 409)
     save(conn, rid, state)
+    if b["round"] != before or b["status"] != "active":
+        round_clock.reset(conn, "pvp", b)

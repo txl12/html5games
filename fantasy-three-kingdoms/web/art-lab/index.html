@@ -11,6 +11,15 @@
   <script src="art.js" defer></script>
 </head>
 <body>
+  <svg aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none">
+    <defs>
+      <filter id="machao-alpha" color-interpolation-filters="sRGB">
+        <feComponentTransfer>
+          <feFuncA type="linear" slope="8" intercept="-6.82"/>
+        </feComponentTransfer>
+      </filter>
+    </defs>
+  </svg>
   <main>
     <header>
       <h1><img width="30" height="30" alt="" src="../assets/seal.svg">烽火将星<small>武将图鉴</small></h1>
@@ -20,6 +29,9 @@
         </button>
         <button data-pick="yueying" aria-pressed="false">
           <span class="sprite illustration yueying portrait" aria-hidden="true"></span>黄月英
+        </button>
+        <button data-pick="machao" aria-pressed="false">
+          <span class="sprite illustration machao portrait" aria-hidden="true"></span>金马超
         </button>
       </div>
     </header>
@@ -69,7 +81,7 @@
         </div>
       </section>
     </article>
-    <footer>原创角色美术预览<span>静态关键帧</span></footer>
+    <footer>原创试装<span id="source-note">安卓 2.6.9 转载记为国士，当前品阶待核</span></footer>
   </main>
 </body>
 </html>

@@ -117,23 +117,57 @@
     },
     {
       "file": "art.css",
-      "bytes": 7150,
-      "sha256": "e89d5cd5e931ba7d6c20efe55dacd6c200950ad2fc40f1ae9f6e0835e5107fd3"
+      "bytes": 7677,
+      "sha256": "6b9de8d6233239f501a352941971123b9ac977289573a603d2eef0ec7136c49f"
     },
     {
       "file": "art.js",
-      "bytes": 1839,
-      "sha256": "86b05312bcd364a592ce7125a9cbdff30d9c7f4df89b8efc5780b8549da4a210"
+      "bytes": 2134,
+      "sha256": "82a191047d158c0281ea12abdc52af98b4fb07811bfe7a59055701cfd22110dd"
     },
     {
       "file": "index.html",
-      "bytes": 3341,
-      "sha256": "d7edf1672e0cc025d87d4269758bd2f0b8769153728d975413ff7bdcf91fcdd4"
+      "bytes": 3918,
+      "sha256": "49e03ce0bd3223c67f00e0e60b24bc4c1cc1d69838eb04a6be5d7cb22666a206"
     },
     {
       "file": "poses.css",
-      "bytes": 1316,
-      "sha256": "4cae91f500d74750150af0d11e38c901eee2301bdff6e4fadc3b26f9f4a6a447"
+      "bytes": 2245,
+      "sha256": "7fcb62c5ae537aa6c874fe83dc99dae13dc300941a1fd4d1cdcbe16fb912c14c"
+    },
+    {
+      "file": "machao.webp",
+      "source": "ImageGen",
+      "promptFile": "docs/ART34.md",
+      "sourcePNGHash": "dad64dff6738798f5cb09f03bf1f340ab41a53ea73a36644e3fe1a85d757f108",
+      "width": 2172,
+      "height": 724,
+      "alpha": true,
+      "facing": "right",
+      "framesXYWH": {
+        "machao": {
+          "idle": [
+            0,
+            0,
+            714,
+            724
+          ],
+          "strike": [
+            714,
+            0,
+            754,
+            724
+          ],
+          "portrait": [
+            1430,
+            0,
+            742,
+            724
+          ]
+        }
+      },
+      "bytes": 632444,
+      "sha256": "a130d7eb1f0630404ca7b7fec84cd972ff05a0847c5089f809662f68fbd54d03"
     }
   ],
   "sharedAssets": [

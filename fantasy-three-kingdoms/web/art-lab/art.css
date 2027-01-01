@@ -72,6 +72,11 @@ article {
   grid-template-rows: 1fr auto;
   gap: 18px;
 }
+article[data-hero=machao] { --accent: #8f4228; --glint: #ffd379; }
+.roster .machao::before, .sample-title .machao::before {
+  transform-origin: 68% 31%;
+  transform: scale(1.42);
+}
 article[data-hero=yueying] { --accent: #2a7467; --glint: #ffc978; }
 section {
   min-width: 0;
@@ -203,14 +208,19 @@ footer span::before { content: ""; width: 4px; height: 4px; background: #d3b57a;
   .poses { padding: 7px; }
   .poses button { font-size: 14px; gap: 4px; }
 }
+@media (min-width: 571px) and (max-width: 675px) {
+  header { flex-direction: column; padding: 14px 0; }
+  .roster { width: 100%; }
+  .roster button { flex: 1; }
+}
 @media (max-width: 570px) {
   main { width: min(94%, 430px); }
   header { flex-direction: column; gap: 8px; padding: 11px 0; }
   h1 { font-size: 19px; gap: 10px; }
   h1 img { width: 24px; height: 24px; }
   h1 small { font-size: 14px; padding-left: 12px; }
-  .roster { width: 100%; gap: 8px; }
-  .roster button { flex: 1; }
+  .roster { width: 100%; gap: 5px; }
+  .roster button { min-width: 0; flex: 1; padding-inline: 3px; gap: 6px; white-space: nowrap; }
   .roster .sprite { width: 34px; }
   article { grid-template-columns: 1fr; gap: 10px; }
   .showcase { padding: 8px; }
@@ -225,8 +235,10 @@ footer span::before { content: ""; width: 4px; height: 4px; background: #d3b57a;
   .sample-title .sprite { display: grid; }
   .pair { gap: 17%; padding: 8px 0; }
   figure { gap: 5px; }
-  footer { padding: 7px 0; font-size: 11px; }
+  footer { padding: 7px 0; font-size: 11px; letter-spacing: .03em; gap: 7px; }
 }
 @media (max-width: 350px) {
+  .roster button { gap: 4px; font-size: 14px; }
+  .roster .sprite { width: 29px; }
   .poses svg { display: none; }
 }

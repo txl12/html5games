@@ -91,13 +91,14 @@ def check_book(page, player):
     job, gender = player["job"], player["gender"]
     options = {o["id"]: o for o in book["options"]}
     title, male, female, common, second = JOBS[job]
-    assert set(options) == {"default", male, female, common, second}
+    additional = {"vanguard":{"step","qi"},"ranger":{"ruin"},"scholar":{"shell"}}[job]
+    assert set(options) == {"default", male, female, common, second} | additional
     assert len(options) == len(book["options"])
     bio = page.locator(".discipline .bio").inner_text()
     assert title in bio and GENDERS.get(gender, "未选择") in bio, bio
     assert player["skill"]["name"] == options[book["equipped"]]["name"]
     assert player["skill"]["name"] in bio
-    assert page.locator(".lesson").count() == 5
+    assert page.locator(".lesson").count() == len(options)
     assert page.locator(action("chooseGender")).count() == (0 if gender else 2)
     for key, item in options.items():
         tag = {male: "male", female: "female"}.get(key)

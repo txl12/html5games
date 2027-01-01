@@ -124,6 +124,7 @@ class RoomTests(unittest.TestCase):
         self.assertEqual(self.a.call("state")["battle"]["status"], "win")
         self.assertEqual(loser["player"]["losses"], 0)
 
+    @patch("engine.VERSION", 6)  # Keep testing archived v6 claim semantics.
     def test_pending_private_restart_timeout_and_claim(self):
         a, b = self.begin()
         with patch.object(duel, "now", return_value=1500):
@@ -231,6 +232,7 @@ class RoomTests(unittest.TestCase):
         for key in team:
             self.assertGreater(a.call("state")["player"]["deputyData"][key]["level"], 1)
 
+    @patch("engine.VERSION", 6)  # Keep testing archived v6 claim semantics.
     def test_four_against_four_private_round_and_uneven_match(self):
         team = ["guanyu", "zhaoyun", "yueying"]
         for client in (self.a, self.b):
@@ -289,6 +291,7 @@ class RoomTests(unittest.TestCase):
         self.a.call("room/join", dict(code=waiting["room"]["code"]), 400)
         self.assertIsNone(self.a.call("state")["room"])
 
+    @patch("engine.VERSION", 6)  # Keep testing archived v6 claim semantics.
     def test_pending_and_timeout_only_tick_once_for_both_views(self):
         self.a.call("progress", dict(revision=0, op="transfer", key="scholar"))
         with patch.object(duel.secrets, "randbits", return_value=1):

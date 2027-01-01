@@ -15,6 +15,7 @@ import time
 from urllib.parse import parse_qs, unquote, urlsplit
 
 import duel
+import round_clock
 import distinction
 import progress
 import medicine
@@ -81,7 +82,7 @@ def initialize(db):
     db.parent.mkdir(parents=True, exist_ok=True)
     with closing(open_db(db)) as conn:
         conn.execute("PRAGMA journal_mode=WAL")
-        conn.executescript(SCHEMA + duel.SCHEMA)
+        conn.executescript(SCHEMA + duel.SCHEMA + round_clock.SCHEMA)
 
 
 def digest_session(token):
@@ -157,10 +158,36 @@ def respond(user=None, player=None, battle=None, room=None):
                 catalog=engine.CATALOG | dict(progress=progress.CATALOG, medicines=medicine.catalog()))
 
 
+def resolve_solo(conn, fight, p, b, orders, *, automatic=False):
+    engine.step(p, b, fight["seed"], orders, automatic=automatic)
+    turns = [] if fight["version"] == 1 else json.loads(fight["turns"])
+    turns.append({"auto": orders} if automatic else orders)
+    conn.execute("UPDATE battles SET turns=?,state=? WHERE id=? AND owner=?",
+                 (encode(turns), encode(b), fight["id"], fight["owner"]))
+    round_clock.reset(conn, "pve", b)
+
+
+def expire_solo(conn, row):
+    fight = conn.execute("""SELECT b.*,a.player FROM battles b JOIN accounts a
+                          ON a.id=b.owner AND a.current_battle=b.id WHERE b.id=?""",
+                         (row["bid"],)).fetchone()
+    if not fight or fight["version"] < 7:
+        return 0
+    b = json.loads(fight["state"])
+    if b["status"] != "active" or b["round"] != row["turn"]:
+        return 0
+    p = engine.ensure(json.loads(fight["player"]))
+    resolve_solo(conn, fight, p, b, engine.defaults(b, row["strategy"]), automatic=True)
+    distinction.refresh(conn, fight["owner"], p)
+    conn.execute("UPDATE accounts SET player=? WHERE id=?", (encode(p), fight["owner"]))
+    return 1
+
+
 def dispatch(conn, route, data, token, *, test_tools=True):
     result, cookie = _dispatch(conn, route, data, token, test_tools)
     if "catalog" in result:
         result["catalog"]["testTools"] = test_tools
+        round_clock.expose(conn, result)
     return result, cookie
 
 
@@ -232,11 +259,8 @@ def _dispatch(conn, route, data, token, test_tools):
                              (4, encode(p | {"_legacy": legacy}), bid, owner))
             orders = data.get("orders")
             require(route == "retreat" or type(orders) is list, "请为每位在场武将下令")
-            engine.step(p, b, fight["seed"], orders)
-            turns = [] if fight["version"] == 1 else json.loads(fight["turns"])
-            turns.append(orders)
-            conn.execute("UPDATE battles SET turns=?,state=? WHERE id=? AND owner=?",
-                         (encode(turns), encode(b), bid, owner))
+            round_clock.require_open(conn, "pve", b)
+            resolve_solo(conn, fight, p, b, orders)
         else:
             require(not active, "请先结束当前战斗", 409)
             if route == "gender":
@@ -265,6 +289,7 @@ def _dispatch(conn, route, data, token, test_tools):
             elif route == "start":
                 bid = secrets.token_hex(16)
                 b = engine.begin(p, data["stage"], bid)
+                round_clock.reset(conn, "pve", b)
                 conn.execute(
                     "INSERT INTO battles(id,owner,version,seed,snapshot,turns,state) "
                     "VALUES(?,?,?,?,?,'[]',?)",
@@ -295,6 +320,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def send_body(self, body, content_type, status=200, cookie=None):
         self.send_response(status)
+        self.send_header("X-Server-Time", str(round(time.time()*1000)))
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Content-Type", content_type)
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -407,6 +433,10 @@ class GameServer(ThreadingHTTPServer):
             raise ValueError("Save files must be outside web/")
         initialize(self.db_path)
         super().__init__(("127.0.0.1", port), Handler)
+
+    def serve_forever(self, poll_interval=0.5):
+        with round_clock.Worker(self.db_path):
+            super().serve_forever(poll_interval)
 
     def get_request(self):
         client, addr = super().get_request()

@@ -1,0 +1,73 @@
+{
+  "rules": 7,
+  "timers": {
+    "pvp": {
+      "seconds": 60,
+      "deadline": 1798812932615,
+      "requestMs": 1798812872563,
+      "responseMs": 1798812872668
+    },
+    "pve": {
+      "seconds": 60,
+      "deadline": 1798812932755,
+      "requestMs": 1798812872668,
+      "responseMs": 1798812872840
+    }
+  },
+  "disconnectMs": 1798812873112,
+  "prefix": "/fantasy-three-kingdoms/",
+  "gateway": "Uvicorn on 127.0.0.1",
+  "testTools": false,
+  "sessions": 3,
+  "observation": "SQLite mode=ro, query_only, one transaction per sample",
+  "httpRequestsAfterDisconnect": 0,
+  "samples": [
+    {
+      "observedMs": 1798812930625,
+      "pve": {
+        "elapsedMs": 57870,
+        "status": "active",
+        "round": 1,
+        "clockTurn": 1,
+        "deadline": 1798812932755,
+        "timeoutCount": 0,
+        "timeoutRounds": []
+      },
+      "pvp": {
+        "elapsedMs": 58010,
+        "status": "active",
+        "round": 1,
+        "clockTurn": 1,
+        "deadline": 1798812932615,
+        "timeoutCount": 0,
+        "timeoutRounds": []
+      }
+    },
+    {
+      "observedMs": 1798812934257,
+      "pve": {
+        "elapsedMs": 61502,
+        "status": "active",
+        "round": 2,
+        "clockTurn": 2,
+        "deadline": 1798812993006,
+        "timeoutCount": 1,
+        "timeoutRounds": [
+          1
+        ]
+      },
+      "pvp": {
+        "elapsedMs": 61642,
+        "status": "active",
+        "round": 2,
+        "clockTurn": 2,
+        "deadline": 1798812992995,
+        "timeoutCount": 1,
+        "timeoutRounds": [
+          1
+        ]
+      }
+    }
+  ],
+  "passed": true
+}

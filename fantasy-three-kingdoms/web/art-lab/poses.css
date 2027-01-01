@@ -26,3 +26,27 @@
 /* The lower portrait and golden bolt share a strip of the atlas at different heights. */
 .illustration.yueying.strike::before { clip-path: polygon(0 0, 100% 0, 100% 50%, 94% 57%, 94% 100%, 0 100%); }
 .illustration.yueying.portrait::before { clip-path: polygon(8% 0, 100% 0, 100% 100%, 0 100%, 0 57%, 8% 50%); }
+
+/* Ma Chao uses a separate 2172 × 724 atlas. Keep the lance flare clear of the portrait. */
+.illustration.machao { --y: 0; --h: 724; }
+.illustration.machao.idle { --x: 0; --w: 714; }
+.illustration.machao.strike { --x: 714; --w: 754; }
+.illustration.machao.portrait { --x: 1430; --w: 742; }
+.illustration.machao::before {
+  background-image: url("machao.webp");
+  background-size: calc(217200% / var(--w)) 100%;
+  background-position: calc(var(--x) * 100% / (2172 - var(--w))) 0;
+  filter: url(#machao-alpha);
+}
+.illustration.machao.strike::before {
+  clip-path: polygon(0 0, 100% 0, 100% 49%, 95% 55%, 95% 100%, 0 100%);
+}
+.illustration.machao.portrait::before {
+  clip-path: polygon(5.13% 0, 100% 0, 100% 100%, 0 100%, 0 55%, 5.13% 49%);
+}
+.face.illustration.machao.portrait::before {
+  transform-origin: 68% 31%;
+  scale: 1.42;
+  translate: 0 0;
+}
+.piece .illustration.machao.strike { filter: drop-shadow(0 0 7px #ffc052); }

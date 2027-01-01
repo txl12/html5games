@@ -1,4 +1,4 @@
-# 烽火将星 · 前后端约定 v0.3.3
+# 烽火将星 · 前后端约定 v0.3.4
 
 同源 Cookie 会话，UTF-8。GET /api/state 可匿名取得资料。其他操作统一 POST /api/ 下列路径，Content-Type application/json。成功统一返回完整 state。失败返回 HTTP 4xx 与 {"error":"中文提示"}，409 时刷新状态。只发送约定字段。
 
@@ -17,8 +17,8 @@
 
 - gender 接受 {gender}，仅允许未选角色在军营补选一次。服务端不根据职业或立绘代选。关羽、赵云与黄月英的 gender 由模板指定，转世不变。
 - technique 接受 {op,id,revision}。op 为 learn 或 equip，id 取自 player.techniques.options，revision 取自 player.techniques.revision。仅能在军营学习或装备本职业、本人性别可用的技能。试验期学习免费。装备 default 可换回原有专技。重复或过期请求返回 409。出战期间或约战房间内不能改动。
-- player.techniques 中 equipped 为当前职业已装备招式，learned 为跨职业已学 ID 列表，options 为当前职业初始技能与四个可学习选项。每项用 learned、equipped、allowed 控制按钮。专技分别累计熟练度，结算时只提升当前装备的招式。转职保留档案与各职业装备选择。转回原职业后恢复原选择。
-- catalog.techniques 共 12 项。gender 为 male、female 或 any。sourceGender 和 accessSource 区分旧渠道明确标注的六项与项目暂时开放的六项。后者的 sourceGender 为 null。B3 指[资料核对表](REFERENCE-AUDIT.md)中的历史渠道，数值、持续轮次与学习方式均为试验设定。
+- player.techniques 中 equipped 为当前职业已装备招式，learned 为跨职业已学 ID 列表，options 为当前职业初始技能与本职业可学习的选项。每项用 learned、equipped、allowed 控制按钮。专技分别累计熟练度，结算时只提升当前装备的招式。转职保留档案与各职业装备选择。转回原职业后恢复原选择。
+- catalog.techniques 共 16 项。gender 为 male、female 或 any。sourceGender 和 accessSource 区分旧渠道明确标注的六项与项目暂时开放的十项。后者的 sourceGender 为 null。B3 指[资料核对表](REFERENCE-AUDIT.md)中的历史渠道，数值、持续轮次与学习方式均为试验设定。
 
 ## 编队
 
@@ -29,6 +29,10 @@ player.deputies 为上阵数组，player.deputy 与 player.ally 为首名副将 
 - start 接受 {stage}。stage 为 easy、normal 或 hard。已结束的 battle 保留至下一次开战。
 - turn 接受 {id,round,orders}。orders 包含己方全部存活成员各一条 {actor,action,target}。actor 为 hero、ally、ally2、ally3 之一，对面依次为 e1 至 e4。常规指令为 attack、guard、skill。主动技能按 target 指定 enemy、self 或 friend 类别中的存活目标。不动使用 guard 并指定自己。阵亡者不得下令。攻击和技能原目标阵亡时自动选择同侧存活者。用药使用下述专用格式。
 - retreat 接受 {id,round}。撤退计负场，无成长收益。GET /api/replay?id=战斗编号 可重演本人已结束的单人战局。双人协议见 [DUEL.md](DUEL.md)。
+
+## 规则 7 的增量
+
+新局 state.timer 包含 deadline（服务器 Unix 毫秒）、seconds（60）、fallback。过期不接收新指令，后台自动结算。前端无需申请代行。动作日志新增 techniqueId、miss 与毁天灭地的 phase。自动回合含 timeout 事件。详见[服务端计时与兼容性](HANDOFF34.md)。
 
 ## 规则版本 6 的指令与事件
 
@@ -48,7 +52,7 @@ state 含 account、player、battle、room、catalog。未登录时 account、pl
 
 ## 精力与用药
 
-- 新战局规则版本为 6，使用版本 5 引入的精力快照。以 unit.actions 为指令列表，客户端不得传入消耗、药量或库存。每条 action 的 mp 表示所需精力，restoreMp 为行动自带回复量，受 maxMp 限制。mpSource 与 restoreMpSource 分别标明来源。user 为玩家确认，pending 为待核试验参数，project 为本项目设定，legacy 为旧局规则。unit.unique 不可主动选择，触发不耗精力。
+- 新战局规则版本为 7，使用版本 5 引入的精力快照。以 unit.actions 为指令列表，客户端不得传入消耗、药量或库存。每条 action 的 mp 表示所需精力，restoreMp 为行动自带回复量，受 maxMp 限制。mpSource 与 restoreMpSource 分别标明来源。user 为玩家确认，pending 为待核试验参数，project 为本项目设定，legacy 为旧局规则。unit.unique 不可主动选择，触发不耗精力。
 - 普攻 attack 零耗，精力为 0 仍可用。guard 仅本轮不动，无先手、减伤、回精或其他加成。旧版 guard 仍是旧防御，按当局返回的 name、desc 和数值显示。专技消耗与普攻是否回复均待核。专技精力不足时服务端拒绝整组指令。
 - 主将有 medicine 行动时可提交 `{"actor":"hero","action":"medicine","item":"hp","target":"ally"}`。item 为 hp 或 mp，target 是己方存活单位，也可以是本人。出手时恢复药品对应资源，占一次行动。提交时资源已满、药品用尽或额外修改字段会被拒绝。结算前目标倒下或被补满则不换目标、不消耗药品。物品不会触发无双。
 - player.inventory 是演武库存，catalog.medicines 为当前药品定义。当局用 battle.medicines 和 battle.supplies.us，含 hp 和 mp 的剩余数量。约战使用双方独立的临时药包。旧战局没有 supplies，不开放用药。log.action 为 medicine 的战报增加 item 与 restored，后者为实际恢复量。仅气血药恢复写入 heal。

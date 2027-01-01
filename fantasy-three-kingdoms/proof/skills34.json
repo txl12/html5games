@@ -1,0 +1,208 @@
+{
+  "skills": [
+    {
+      "key": "ruin",
+      "viewport": [
+        390,
+        844
+      ],
+      "contact": 0.63,
+      "hits": 3,
+      "events": 23,
+      "litePixels": 134616,
+      "samplePixels": 13194
+    },
+    {
+      "key": "qi",
+      "viewport": [
+        844,
+        390
+      ],
+      "contact": 0.58,
+      "hits": 1,
+      "events": 9,
+      "litePixels": 134400,
+      "samplePixels": 6722
+    },
+    {
+      "key": "step",
+      "viewport": [
+        1280,
+        800
+      ],
+      "contact": 0.51,
+      "hits": 1,
+      "events": 9,
+      "litePixels": 134318,
+      "samplePixels": 9008
+    },
+    {
+      "key": "shell",
+      "viewport": [
+        390,
+        844
+      ],
+      "contact": 0.43,
+      "hits": 1,
+      "events": 9,
+      "litePixels": 134663,
+      "samplePixels": 9827
+    },
+    {
+      "key": "cleave",
+      "viewport": [
+        844,
+        390
+      ],
+      "contact": 0.52,
+      "hits": 1,
+      "events": 9,
+      "litePixels": 134745,
+      "samplePixels": 4172
+    },
+    {
+      "key": "surge",
+      "viewport": [
+        1280,
+        800
+      ],
+      "contact": 0.38,
+      "hits": 1,
+      "events": 9,
+      "litePixels": 134318,
+      "samplePixels": 16442
+    },
+    {
+      "key": "sacrifice",
+      "viewport": [
+        390,
+        844
+      ],
+      "contact": 0.62,
+      "hits": 1,
+      "events": 9,
+      "litePixels": 134616,
+      "samplePixels": 17719
+    },
+    {
+      "key": "bastion",
+      "viewport": [
+        844,
+        390
+      ],
+      "contact": 0.44,
+      "hits": 2,
+      "events": 10,
+      "litePixels": 134745,
+      "samplePixels": 9718
+    },
+    {
+      "key": "confuse",
+      "viewport": [
+        1280,
+        800
+      ],
+      "contact": 0.54,
+      "hits": 1,
+      "events": 9,
+      "litePixels": 134318,
+      "samplePixels": 11724
+    },
+    {
+      "key": "seal",
+      "viewport": [
+        390,
+        844
+      ],
+      "contact": 0.57,
+      "hits": 1,
+      "events": 8,
+      "litePixels": 134663,
+      "samplePixels": 6631
+    },
+    {
+      "key": "snare",
+      "viewport": [
+        844,
+        390
+      ],
+      "contact": 0.35,
+      "hits": 1,
+      "events": 8,
+      "litePixels": 134745,
+      "samplePixels": 5411
+    },
+    {
+      "key": "rescue",
+      "viewport": [
+        1280,
+        800
+      ],
+      "contact": 0.49,
+      "hits": 1,
+      "events": 9,
+      "litePixels": 134318,
+      "samplePixels": 9618
+    },
+    {
+      "key": "thunder",
+      "viewport": [
+        390,
+        844
+      ],
+      "contact": 0.47,
+      "hits": 1,
+      "events": 9,
+      "litePixels": 134663,
+      "samplePixels": 14360
+    },
+    {
+      "key": "poison",
+      "viewport": [
+        844,
+        390
+      ],
+      "contact": 0.55,
+      "hits": 1,
+      "events": 9,
+      "litePixels": 134745,
+      "samplePixels": 5672
+    },
+    {
+      "key": "rain",
+      "viewport": [
+        1280,
+        800
+      ],
+      "contact": 0.32,
+      "hits": 2,
+      "events": 10,
+      "litePixels": 134318,
+      "samplePixels": 11264
+    },
+    {
+      "key": "blaze",
+      "viewport": [
+        390,
+        844
+      ],
+      "contact": 0.59,
+      "hits": 2,
+      "events": 10,
+      "litePixels": 134616,
+      "samplePixels": 12183
+    }
+  ],
+  "previews": [
+    "qi",
+    "ruin",
+    "shell",
+    "step"
+  ],
+  "gallery": {
+    "buttons": 16,
+    "postsDuringPreview": 0,
+    "machao": true
+  },
+  "errors": []
+}

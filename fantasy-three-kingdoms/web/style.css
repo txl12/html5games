@@ -479,3 +479,24 @@ html[data-fx=off] .unit *,html[data-fx=off] button{animation:none!important;tran
 
 .sprite.captain,.face.captain{background-image:url("assets/leaders.webp");background-size:300% 200%}
 .face.captain{background-size:900% 600%;background-color:#334541}
+
+/* v0.3.4 — server deadlines and private technique demonstrations */
+.battle-head h2{display:grid;place-items:center;gap:2px;line-height:1.12}
+#round-time{font:12px/1.1 var(--sans);color:#a1e8d2;font-variant-numeric:tabular-nums;letter-spacing:0}
+#round-time.soon{color:#ff9a6b}
+@media(max-height:450px) and (orientation:landscape){.battle-head h2{display:flex;gap:12px}}
+.tiles.roster-picks{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.roster-picks button{padding:5px 0;font-size:clamp(12px,3.2vw,16px)}
+.roster-picks small{font-size:11px}
+.roster-picks .face{width:min(12vw,60px)}
+.tier-source{display:block;color:#ffdc8c;font-size:12px;margin:3px 0}
+.tech-stage .field{width:100%;height:clamp(178px,31vh,330px);overflow:hidden;
+  border:1px solid #a98851;border-radius:6px;background:linear-gradient(0deg,#19161c6b,transparent 50%),url("assets/pass.webp") center 61%/cover}
+.tech-stage .field .unit{--width:min(39cqw,63cqh);bottom:10%;left:25%}
+.tech-stage .field .unit.e1{left:75%}
+.tech-stage .field strong{position:absolute;inset:0 0 auto;text-align:center;padding:8px;font-size:14px;background:linear-gradient(#122022ec,#12202288,transparent);color:#fff3ca;text-shadow:0 1px 4px #101214}
+.tech-stage .note{font-size:12px;line-height:1.6;margin:8px auto}
+.studies{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.studies button{padding:4px 1px;font-size:clamp(12px,3.2vw,16px)}
+
+.battle-head h2::before,.battle-head h2::after{display:none}

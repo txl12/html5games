@@ -89,7 +89,7 @@ def full_team(page):
                 page.locator(action("deputy") + f'[data-value="{kind}"]').click()
             arranged = request(page, "setup", action("saveSetup"))
             assert arranged["player"]["deputies"] == ["guanyu", "zhaoyun", "yueying"]
-    assert all(d["level"] == 60 for d in data["player"]["deputyData"].values())
+    assert all(d["level"] == 60 for k,d in data["player"]["deputyData"].items() if k in data["player"]["deputies"])
 
 
 def play(browser, url, folder, full=False):

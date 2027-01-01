@@ -32,13 +32,14 @@ def cast(b, target="e1"):
 
 class TechniqueRules(unittest.TestCase):
     def test_catalog_permissions_all_jobs_and_genders(self):
-        self.assertEqual(len(techniques.CATALOG), 12)
+        self.assertEqual(len(techniques.CATALOG), 16)
         for job in engine.JOBS:
             for gender in ("male", "female", None):
                 p = engine.create("试招", job, "guanyu", "wind", gender)
                 options = engine.profile(p)["techniques"]["options"]
-                self.assertEqual(len(options), 5)
-                self.assertEqual(sum(o["allowed"] for o in options), 4 if gender else 3)
+                n = 7 if job == "vanguard" else 6
+                self.assertEqual(len(options), n)
+                self.assertEqual(sum(o["allowed"] for o in options), n-1 if gender else n-2)
                 for row in techniques.CATALOG:
                     candidate = deepcopy(p)
                     if row["gender"] == "any":
@@ -197,6 +198,7 @@ class TechniqueHTTP(unittest.TestCase):
             client.call("maxLevel", {})
         self.a.call("progress", dict(op="transfer", key="scholar", revision=0))
         state = self.a.call("allyRebirth", dict(deputy="guanyu", job="scholar", revision=0))
+        expected["machao"] = "male"
         self.assertEqual({x["id"]: x["gender"] for x in state["catalog"]["deputies"]}, expected)
         self.assertEqual({k: v["gender"] for k, v in state["player"]["deputyData"].items()}, expected)
         self.assertEqual(state["player"]["ally"]["gender"], "male")

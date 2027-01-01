@@ -4,13 +4,14 @@ const quiet = () => document.documentElement.dataset.fx === 'off' || reduced.mat
 const bounded = t => Math.min(1, Math.max(0, t));
 const ease = t => 1 - (1 - bounded(t)) ** 3;
 const tau = 2 * Math.PI;
-const contact = .46;
+const defaultContact = .46;
 
 // Anchors in facing-right, 100-unit sprite space: hair tie, weapon tip, cloth + edge.
 const anchors = {
   vanguard: [42,14,94,11,'#e64e29','#ffba78'],
   scholar: [38,27,86,27,'#303852','#b9ddf7'],
   ranger: [31,23,91,35,'#5a4034','#a4e7a3'],
+  machao: [44.06,11.88,94.75,3.45,'#b52f27','#ffde7a'],
   guanyu: [37,17,89,9,'#397852','#ffdf86'],
   zhaoyun: [30,19,94,14,'#3067ab','#98eaff'],
   yueying: [22,26,94,40,'#754166','#ffd277'],
@@ -77,13 +78,13 @@ function styleFor(e, actor, action) {
   const medicine = e.action === 'medicine';
   const tick = e.action === 'poison';
   const id = tick ? 'poison' : e.action === 'control' ? 'confuse' :
-    skill ? action?.techniqueId || actor?.skill?.techniqueId : '';
+    skill ? e.techniqueId || action?.techniqueId || actor?.skill?.techniqueId : '';
   const mp = medicine && e.item === 'mp';
   const release = id === 'rescue';
   const ward = id === 'bastion';
   const control = ['confuse','seal','snare'].includes(id);
-  const restore = medicine || !!e.heal || action?.type === 'heal' || action?.target === 'friend';
-  const miss = !!e.miss || !!e.evaded || (skill && !e.damage &&
+  const restore = medicine || ['qi','step','shell'].includes(id) || !!e.heal || action?.type === 'heal' || action?.target === 'friend';
+  const miss = e.miss ?? e.evaded ?? (skill && !e.damage &&
     (/闪避。?$/.test(e.text || '') || !(restore || ward || control)));
   // Legacy logs carry no differentiated "expired" field.
   const expires = status && (e.expired || /(?:到期|解除)。?$/.test(e.text || ''));
@@ -91,21 +92,422 @@ function styleFor(e, actor, action) {
     ['thunder','poison','blaze','rain'].includes(id) ||
     (!id && ['scholar','ranger','mystic'].includes(actor?.kind)));
   const bind = control || magic && (actor?.job === 'ranger' && !id || action?.effect === '迟缓');
-  const spear = actor?.kind === 'zhaoyun', bolt = actor?.kind === 'yueying';
+  const lancer=actor?.kind === 'machao';
+  const spear = lancer || actor?.kind === 'zhaoyun', bolt = actor?.kind === 'yueying';
   const colors = {poison:'#8ce636', thunder:'#87b7ff', blaze:'#ff693a', rain:'#50beff',
     confuse:'#ed7bdf', seal:'#d4a5ff', snare:'#8fccff', bastion:'#ffd56d',
     sacrifice:'#ff735b', surge:'#4be2e5', cleave:'#fcb54f', rescue:'#71efde'};
   const tint = colors[id] || (unique || status ? '#ffce54' : mp ? '#42cfff' : restore ? '#49ffbe' :
-    spear ? '#57dbff' : ordinary ? '#ffdf99' : bind ? '#b48eff' :
+    lancer ? '#ffb04d' : spear ? '#57dbff' : ordinary ? '#ffdf99' : bind ? '#b48eff' :
     magic ? '#ff7129' : actor?.kind === 'guanyu' ? '#59f3be' : '#ff9848');
   const active = ordinary || skill || unique;
-  return {tint,active,unique,status,ordinary,restore,mp,miss,expires,magic,bind,spear,bolt,
+  return {tint,active,unique,status,ordinary,restore,mp,miss,expires,magic,bind,spear,bolt,lancer,
     id, control, ward, release, tick, draw:active || status || tick || control || (medicine && e.restored > 0)};
+}
+
+
+// Local gallery labels. A study never selects a skill or changes the server's
+// permissions. Only battle events decide which animation actually plays.
+export const fxStudies = [
+  {id:'qi',name:'气冲斗牛',desc:'升攻示意 · 角宿星芒上升'},
+  {id:'ruin',name:'毁天灭地',desc:'主爆后向周围溅射'},
+  {id:'shell',name:'金蝉脱壳',desc:'概率解控示意 · 破锁脱身'},
+  {id:'step',name:'凌波微步',desc:'加速示意 · 水纹逐步缩短'}
+];
+const moves = {
+  // contact fraction, forward travel in sprite widths, vertical arc, renderer
+  cleave:    [.52,.54,.19, cleave],
+  surge:     [.38,.31,-.07,surge],
+  sacrifice: [.62,.76,.07, sacrifice],
+  bastion:   [.44,.03,.04, bastion],
+  confuse:   [.54,.06,.09, confuse],
+  seal:      [.57,.10,.01, seal],
+  snare:     [.35,.16,-.04,snare],
+  rescue:    [.49,.11,.10, rescue],
+  thunder:   [.47,.04,.12, thunder],
+  poison:    [.55,.18,.03, poison],
+  rain:      [.32,.04,.07, rain],
+  blaze:     [.59,.14,.09, blaze]
+};
+const studies = {
+  qi:    [.58,.08,.15, qi,    '#ffce4e'],
+  ruin:  [.63,.14,.10, ruin,  '#ff6836'],
+  shell: [.43,.03,.08, shell, '#ffdc79'],
+  step:  [.51,.34,.17, step,  '#5debff']
+};
+
+const white = '#fffac9';
+const low = () => document.documentElement.dataset.fx === 'low';
+const radial = (a,r) => [Math.cos(a)*r, Math.sin(a)*r];
+
+// All paths here are in target radii; X faces the recipient, Y points down.
+// Local frames keep overhead attacks vertical even between portrait ranks.
+function paint(c,x,y,rotation,scale,draw) {
+  c.save();
+  c.translate(x,y);
+  c.rotate(rotation);
+  c.scale(scale,scale);
+  draw();
+  c.restore();
+}
+function ink(c,points,color,width,alpha=1,fill=false) {
+  if(!points.length || alpha<=0) return;
+  c.globalAlpha=bounded(alpha);
+  c.beginPath();
+  c.moveTo(...points[0]);
+  for(let i=1;i<points.length;i++) c.lineTo(...points[i]);
+  if(fill) {
+    c.closePath();
+    c.fillStyle=color;
+    c.fill();
+  } else {
+    c.strokeStyle=color;
+    c.lineWidth=width;
+    c.stroke();
+  }
+}
+function beam(c,points,hue,w=.07,a=1) {
+  if(!low()) ink(c,points,hue,w*2.6,a*.23);
+  ink(c,points,hue,w,a);
+  ink(c,points,white,w*.35,a*.98);
+}
+function curve(steps,at) {
+  return Array.from({length:steps+1},(_,i)=>at(i/steps));
+}
+function orbit(c,x,y,w,h,hue,a=1,tilt=0) {
+  if(a<=0) return;
+  c.beginPath();
+  c.ellipse(x,y,Math.abs(w),Math.abs(h),tilt,0,tau);
+  c.globalAlpha=bounded(a);
+  c.strokeStyle=hue;
+  c.lineWidth=.031;
+  c.stroke();
+}
+function glint(c,x,y,size,hue,a=1) {
+  paint(c,x,y,0,size,()=>{
+    ink(c,[[0,-1],[.16,-.14],[.8,0],[.17,.15],[0,1],[-.17,.15],[-.8,0],[-.16,-.14]],hue,0,a,true);
+  });
+}
+function flare(c,x,y,size,hue,a=1) {
+  if(a<=0) return;
+  paint(c,x,y,0,1,()=>light(c,size,hue,bounded(a)));
+}
+function tail(c,at,t,length,hue,width,alpha) {
+  const points=curve(12,u=>at(bounded(t-(1-u)*length)));
+  beam(c,points,hue,width,alpha);
+  const [x,y]=points[points.length-1];
+  flare(c,x,y,width*3,hue,alpha);
+}
+function burst(c,q,hue,n=12,axis=0) {
+  for(let i=0;i<(low()?4:n);i++) {
+    const start=i*2.39996+axis, r=.12+ease(q)*(.45+i%5*.22);
+    ink(c,[radial(start,r),radial(start,r+.23*(1-q))],i%3?hue:white,.026,1-q);
+  }
+}
+
+function cleave({c,p,q,a,hue,x,y,hit}) {
+  // Raised sabre, then a single diagonal cut continuing into the earth.
+  const sweep = u=>[x*(1-u)-.43*Math.sin(Math.PI*u), y*(1-u)-1.25*Math.sin(Math.PI*u)];
+  tail(c,sweep,p,.36,hue,.085,a*(1-q*2));
+  if(!hit)return;
+  const r=ease(q);
+  paint(c,0,0,-.59+.17*r,1,()=>{
+    const path=curve(20,i=>[-.42*Math.sin(i*Math.PI),-1.19+i*(1.48+r*.90)]);
+    const edge=curve(20,i=>[-.18*Math.sin(i*Math.PI),-1.19+i*(1.48+r*.90)]);
+    ink(c,path.concat(edge.reverse()),'#ff8820',0,a,true);
+    beam(c,path,hue,.085,a);
+  });
+  burst(c,q,hue,11,.4);
+}
+function surge({c,p,q,a,hue,x,y,hit}) {
+  // A low water front rolls forward; two smaller crests catch up behind it.
+  for(let i=0;i<3;i++) {
+    const u=bounded(p-i*.15+q*1.4);
+    const dx=x*(1-u)+q*(1.04-i*.21),dy=y*(1-u)+.17+i*.12;
+    const crest=curve(24,t=>[dx+(1-t)*Math.cos(2.44+t*6.1)*.72,
+                                dy+(1-t)*Math.sin(2.44+t*6.1)*.71]);
+    ink(c,[...crest,[dx-.65,dy+.36]],'#1294bf',0,.48*a,true);
+    beam(c,crest,i===0?hue:'#98feed',.066,a);
+  }
+  if(hit)for(let i=0;i<10;i++) {
+    const u=i*.15;
+    glint(c,u-.53+q*u,.44-Math.sin(q*3.1)*(1+i%4*.29),.08,hue,a);
+  }
+}
+function sacrifice({c,p,q,a,hue,x,y,hit}) {
+  const charge=bounded((p-.66)/.34);
+  const cx=x*(1-charge), cy=y*(1-charge);
+  for(let i=0;i<6;i++) {
+    const ang=i*tau/6+p, r=.21+.66*(1-p);
+    ink(c,[[cx,cy], [cx+Math.cos(ang)*r,cy+Math.sin(ang)*r]],hue,.054,a*(1-q*3));
+  }
+  flare(c,cx,cy,.38+.56*p,hue,a);
+  if(charge>0)beam(c,[[x,y],[cx,cy]],hue,.13,a*(1-q*3));
+  if(!hit)return;
+  for(const sign of [-1,1]) {
+    const l=.6+.62*ease(q);
+    ink(c,[[-l,sign*l],[-.16,0],[l,-sign*l],[.16,0]],'#dc3022',0,a,true);
+    beam(c,[[-l,sign*l],[l,-sign*l]],hue,.07,a);
+  }
+  orbit(c,0,.68,.26+q*1.3,.24*q,hue,a);
+  burst(c,q,'#ff9366',18);
+}
+function bastion({c,p,q,a,hue,x,y}) {
+  if(Math.hypot(x,y)>.2)
+    tail(c,t=>[x*(1-t),y*(1-t)+.8*Math.sin(t*Math.PI)],p,.32,hue,.039,a*(1-3*q));
+  const raise=ease((p-.36)/.64);
+  paint(c,0,.86*(1-raise),0,.1+raise*.84+q*.07,()=>{
+    const shield=[[0,-.95],[.78,-.62],[.65,.43],[0,.97],[-.65,.43],[-.78,-.62],[0,-.95]];
+    ink(c,shield,'#6d3a14',0,a*.26,true);
+    beam(c,shield,hue,.057,a);
+    for(let j=0;j<2;j++) {
+      const y=-.39+j*.44;
+      ink(c,[[-.45,y],[0,y+.24],[.45,y]],white,.05,a);
+    }
+    glint(c,0,-.49,.26,hue,a);
+  });
+  orbit(c,0,.77,raise,.18,hue,a);
+}
+function confuse({c,p,q,a,hue,x,y}) {
+  for(const sign of [-1,1]) {
+    const spin=t=>[x*(1-t),y*(1-t)+sign*.49*Math.sin(t*tau)];
+    tail(c,spin,p,.4,hue,.052,a*(1-3*q));
+    const loop=curve(23,i=>{
+      const ang=tau*(.76*i+p*.4+q);
+      const r=.22+.38*i;
+      return [sign*(.24+Math.cos(ang)*r),-.43+Math.sin(ang)*r*.69];
+    });
+    beam(c,loop,hue,.044,a*bounded((p-.57)/.43));
+    glint(c,...loop[0],.16,white,a);
+  }
+}
+function seal({c,p,q,a,hue,x,y}) {
+  // Four red seal corners close together around a hand-drawn talisman.
+  const size=.48+.70*(1-ease((p-.19)/.81))+.05*Math.sin(q*tau);
+  for(let i=0;i<4;i++) paint(c,x*(1-p),y*(1-p),i*tau/4+(1-p)*1.4,size,()=>{
+    ink(c,[[-.84,-.2],[-.84,-.89],[-.2,-.89]],'#bb264c',.25,a);
+    beam(c,[[-.84,-.2],[-.84,-.89],[-.2,-.89]],hue,.068,a);
+  });
+  const stamp=a*bounded((p-.55)/.45);
+  ink(c,[[-.28,-.67],[.28,-.67],[.28,.66],[-.28,.66]],'#9b1634',0,stamp,true);
+  ink(c,[[-.28,-.67],[.28,-.67],[.28,.66],[-.28,.66],[-.28,-.67]],white,.034,stamp);
+  ink(c,[[0,-.54],[.14,-.39],[-.14,-.29],[.14,-.09],[-.15,.09],[.13,.29],[0,.52]],white,.043,stamp);
+  glint(c,0,-.68,.19,hue,stamp);
+}
+function snare({c,p,q,a,hue,x,y}) {
+  const rise=ease((p-.55)*1.6+q*.85), r=.88-q*.21;
+  const ox=x*(1-p),oy=y*(1-p)+.69;
+  orbit(c,ox,oy,r,.22,hue,a);
+  orbit(c,ox,oy,r*.82,.16,white,a);
+  for(let i=-3;i<=3;i++) {
+    const xx=ox+i*r/3, yy=oy+.2*Math.sqrt(1-i*i/9);
+    const top=yy-rise*(1.44-.05*Math.abs(i));
+    beam(c,[[xx,yy],[xx,top]],hue,.031,a*.8);
+    glint(c,xx,top,.13,white,a);
+  }
+  if(p===1)for(const s of [-1,1])for(let j=-5;j<=5;j++) {
+    orbit(c,j*.139,j*s*.098,.095,.055,j%2?white:hue,a,s*.61);
+  }
+}
+function rescue({c,p,q,a,hue,x,y}) {
+  const arch=t=>[x*(1-t), y*(1-t)-.74*Math.sin(Math.PI*t)];
+  const [cx,cy]=arch(p);
+  const wing=.3-.37*Math.cos(p*tau*2)-q*.91;
+  for(const s of [-1,1]){
+    tail(c,t=>{const [u,v]=arch(t);return [u,v+s*.15*Math.sin(t*Math.PI)]},p,.4,hue,.039,a*(1-2*q));
+    const w=s*(.72+.4*ease(q));
+    ink(c,[[cx,cy],[cx+w*.53,cy+wing-.23],[cx+w,cy+wing-.25],[cx+w*.62,cy+wing],[cx,cy+.15]],hue,0,a,true);
+    beam(c,[[cx,cy],[cx+w*.53,cy+wing-.23],[cx+w,cy+wing-.25]],white,.03,a);
+    if(p===1)for(let i=0;i<4;i++)
+      orbit(c,s*(.11+i*.14+.56*ease(q)),i*.14-.3+q*.53,.1,.053,hue,a,s*(.68+q*4));
+  }
+}
+
+function thunder({c,p,q,a,hue}) {
+  // Five branches converge from above. The first reaches the target at impact.
+  for(let i=-2;i<=2;i++) {
+    const fall=bounded((p-.35)/.65+q*1.64-Math.abs(i)*.14);
+    const line=curve(10,j=>{
+      const t=j*fall;
+      return [i*.51*(1-t)+.16*Math.sin(j*51+i*16)*Math.sin(Math.PI*t), -1.56*(1-t)];
+    });
+    const power=a*(i ? .82 : 1);
+    beam(c,line,i?'#a895ff':hue,i ? .045 : .115,power);
+    flare(c,i*.51,-1.56,.28,hue,power);
+    if(fall>=1)flare(c,0,0,.71,hue,power*.49);
+  }
+  if(p>=1){
+    orbit(c,0,.71,.26+ease(q)*.93,.17,hue,a);
+    burst(c,q,hue,10,.35);
+  }
+}
+function poison({c,p,q,a,hue,x,y}) {
+  const path=t=>[x*(1-t),y*(1-t)-.64*Math.sin(t*Math.PI)+.19*Math.sin(3*tau*t)];
+  tail(c,path,p,.27,hue,.077,a*(1-3*q));
+  const [cx,cy]=path(p);
+  for(let j=0;j<(low()?5:12);j++) {
+    const ang=j*2.4+p*2, r=.16+(j%4)*.051+ease(q)*.54;
+    const xx=cx+Math.cos(ang)*r, yy=cy+.14+Math.sin(ang)*r-q*q*.83;
+    const size=.063+j%4*.028;
+    flare(c,xx,yy,size*2.15,'#5db202',.41*a);
+    orbit(c,xx,yy,size,size,hue,a);
+    glint(c,xx-size*.3,yy-size*.4,.039,white,a);
+  }
+}
+function rain({c,p,q,a,hue}) {
+  // Each target gets an independent oblique shower and ground ripples.
+  for(let j=0;j<(low()?8:21);j++) {
+    const t=(j*.618+p*.48+q*1.29)%1;
+    const x=((j*11)%19)*.105-1.14+t*.76;
+    const y=t*2.29-1.52;
+    ink(c,[[x-.18,y-.54],[x,y]],j%4?hue:'#e4ffff',j%3 ? .024 : .047,a*t);
+    if(t>.85)orbit(c,x,.7,(t-.85)*1.24,(t-.85)*.40,white,a);
+  }
+  for(let i=0;i<3;i++) {
+    const base=i*.41-.58;
+    const winds=curve(18,j=>{
+      const angle=(j-.25)*4.2+p+q*3;
+      return [.94*Math.cos(angle),base+.2*Math.sin(angle)+j*.31];
+    });
+    beam(c,winds,hue,.025,a*.8);
+  }
+}
+function blaze({c,p,q,a,hue,x,y}) {
+  // Orbiting embers travel in a high arc before a fire column climbs upwards.
+  const route=t=>[x*(1-t),y*(1-t)-Math.sin(t*Math.PI)*.84];
+  for(let i=0;i<3;i++) {
+    const ember=t=>{
+      const [X,Y]=route(t), phase=i*tau/3+t*5, r=.39*(1-.65*t);
+      return [X+r*Math.cos(phase),Y+r*Math.sin(phase)];
+    };
+    tail(c,ember,p,.32,i?'#ff7426':'#ffcf61',.097,a*(1-2*q));
+  }
+  if(p<1)return;
+  const burn=.59+.65*ease(q);
+  for(let i=-3;i<=3;i++) {
+    const root=i*.18, h=(1.56-Math.abs(i)*.25)*burn, bend=.46*Math.sin(7*q+i);
+    const tongue=curve(12,u=>[root+bend*u*u+.17*Math.sin(7*u-5*q+i),.63-h*u]);
+    ink(c,tongue.concat(tongue.slice().reverse().map(([X,Y],j)=>[X+.016*j,Y])),i%2?hue:'#ed390f',0,a,true);
+    beam(c,tongue.slice(0,9),'#ffc333',.048,a);
+    glint(c,root+bend,.33-2*q-(i*i%4)*.21,.08,white,a);
+  }
+  flare(c,0,.28,.76,'#ff842e',a);
+}
+
+// The gallery shows the entire gesture. In combat ruin is split into two
+// independent server-directed phases, with no browser countdown or hit join.
+function qi({c,p,q,a,hue}) {
+  for (const side of [-1,1]) {
+    const horn=u=>[side*(.12+.74*Math.sin(u*1.75)),.63-1.64*u*u];
+    tail(c,horn,p,.84,hue,.089,a);
+    const stars=curve(4,u=>[side*(.18+u*.78),-.6-u*.54+.08*Math.cos(u*12.6)-q*.35]);
+    ink(c,stars,hue,.017,a*p);
+    for(const [x,y] of stars)glint(c,x,y,.11,hue,a*p);
+  }
+  flare(c,0,.66-1.62*(p*.67+q*.33),.54,hue,a);
+  if(p===1)for(let i=0;i<3;i++) {
+    const y=.5-.32*i-q*1.13;
+    beam(c,[[-.3,y],[0,y-.22],[.3,y]],hue,.057,a);
+  }
+}
+function charge({c,p,q,a,hue}) {
+  const rise=ease(p), y=.29-.91*rise-.13*q;
+  for(let i=0;i<3;i++) {
+    const t=p*.67+q*.33, size=.73-.32*rise+.11*i;
+    orbit(c,0,y,size,size*.34,hue,a,i*tau/3+1.4*t);
+    const phase=i*tau/3+t*6;
+    glint(c,Math.cos(phase)*size,y+.41*Math.sin(phase),.12,white,a);
+  }
+  flare(c,0,y,.26+.39*rise,hue,a);
+  orbit(c,0,.67,.91-.5*rise,.14,hue,a);
+}
+const charging = [.66,.02,.06,charge,'#ff973f'];
+function ruin({c,p,q,a,hue}) {
+  const rock=t=>[-1.05*(1-t),-1.65*(1-t)];
+  tail(c,rock,p,.62,hue,.26,a*(1-q*2));
+  paint(c,...rock(p),4*p,.31*(1-q),()=>{
+    const shape=curve(6,t=>radial(t*tau,1+.13*Math.sin(t*21)));
+    ink(c,shape,'#783137',0,a,true);
+    beam(c,shape,hue,.15,a);
+  });
+  if(p<1)return;
+  for(let j=0;j<8;j++) {
+    const points=curve(5,t=>radial(j*tau/8+.11*Math.sin(t*22),t*(.34+ease(q))));
+    beam(c,points,hue,.056,a);
+  }
+  flare(c,0,0,.48+ease(q)*.73,hue,a);
+  burst(c,q,white,19);
+  if(q>.25)for(let j=0;j<6;j++) {
+    const t=bounded((q-.25)/.75);
+    const [u,v]=radial(j*tau/6+.15,1.04*ease(t));
+    flare(c,u,v,.19+ease(t)*.24,'#ffb22e',a);
+    orbit(c,u,v,.39*t,.27*t,white,a);
+  }
+}
+function shell({c,p,q,a,hue}) {
+  for(let j=-4;j<=4;j++){
+    const d=Math.sign(j-.01);
+    orbit(c,j*.17+d*ease(q)*.74,.31+q*q*.67,.12,.062,j%2?hue:white,a*(1-q),.56*d+p);
+  }
+  const opening=.09+.69*ease(q), lift=.46*(p+q);
+  for(const s of [-1,1]){
+    const wing=[[0,-.31],[s*.49,-.42],[s*.62,.34],[s*.25,.82],[0,-.31]];
+    paint(c,s*opening,.17-lift,-s*(.51+q*.72),.84,()=>{
+      ink(c,wing,hue,0,a*.31,true);
+      beam(c,wing,hue,.036,a);
+      ink(c,[[s*.25,.82],[s*.27,-.02],[s*.49,-.42]],white,.023,a);
+    });
+  }
+  for(let i=0;i<6;i++)orbit(c,0,i*.13-lift,.2-.017*i,.086,hue,a*(1-q));
+  flare(c,0,.16-lift,.55,hue,a);
+}
+function step({c,p,q,a,hue,x,y}) {
+  const dist=Math.hypot(x,y);
+  for(let i=0;i<5;i++){
+    const life=p+q-Math.sqrt(i/4)*.94;
+    if(life<=0 || life>=1.08)continue;
+    const xx=dist>.2?x*(1-i/4):i*.41-.82, yy=y*(1-i/4)+(i%2 ? .29 : .61);
+    for(let j=1;j<4;j++)
+      orbit(c,xx,yy,(.08+.18*life)*j,(.039+.066*life)*j,hue,a*(1-life*.89));
+    glint(c,xx,yy-.33*life,.19,white,a);
+  }
+}
+
+function techniqueFrame(c,move,fx,from,to,radius,dir,p,q,a,hit) {
+  c.save();
+  c.translate(to.x,to.y);
+  c.scale(dir*radius,radius);
+  c.lineCap='round';
+  c.lineJoin='round';
+  const x=(from.x-to.x)/(dir*radius), y=(from.y-to.y)/radius;
+  // Opaque edges stay legible against the pale mountain sky. Glows use local
+  // gradients instead of full-canvas filters or extra composited surfaces.
+  move[3]({c,p,q,a:a*(1-q*.64),hue:fx.tint,x,y,hit});
+  c.restore();
+}
+
+const previews = new WeakMap();
+export async function fxPreview({id,source,dest,ms=1300,signal}) {
+  const field=source?.closest('.field');
+  if(!field || signal?.aborted || field.querySelector('.fx-trace') || previews.has(field)
+     || (!Object.hasOwn(moves,id) && !Object.hasOwn(studies,id))) return;
+  const self=['bastion','qi','shell'].includes(id);
+  const controller=new AbortController();
+  const halt=()=>controller.abort();
+  previews.set(field,controller);
+  signal?.addEventListener('abort',halt,{once:true});
+  try {
+    await playFx({event:{action:'skill',techniqueId:id,miss:false}, source,
+                  dest:self ? source : dest, ms, signal:controller.signal},true);
+  } finally {
+    previews.delete(field);
+    signal?.removeEventListener('abort',halt);
+  }
 }
 
 // Render one ephemeral canvas per event. Geometry follows the actual .piece centres
 // rather than hard-coded slot indices, including portrait ranks and PvP mirrors.
-function scene(field, a, b, fx) {
+function scene(field, a, b, fx, move, contact) {
   const bounds = field.getBoundingClientRect();
   const read = piece => {
     const r = piece.getBoundingClientRect();
@@ -115,36 +517,68 @@ function scene(field, a, b, fx) {
   const previousA = a.style.translate, previousB = b.style.translate;
   const canvas = document.createElement('canvas');
   const mobile = bounds.width<=720 || bounds.height<=380;
-  const budget = mobile ? 230000 : 850000;
+  const budget = low() ? 135000 : mobile ? 230000 : 850000;
   const scale = Math.min(devicePixelRatio || 1, mobile?1:1.5, Math.sqrt(budget/Math.max(1,bounds.width*bounds.height)));
   canvas.width = Math.max(1,Math.floor(bounds.width*scale));
   canvas.height = Math.max(1,Math.floor(bounds.height*scale));
   canvas.className = 'fx-trace';
+  if(move){
+    canvas.dataset.technique=fx.id;
+    canvas.dataset.contact=contact;
+    if(fx.phase)canvas.dataset.phase=fx.phase;
+  }
   canvas.setAttribute('aria-hidden','true');
   const c = canvas.getContext('2d');
   if (!c) return;
   c.scale(scale,scale);
+  // HUDs can sit above or below the sprite. Cut ports around their live
+  // rectangles once per event, without repeated layout reads during playback.
+  for(const hud of field.querySelectorAll('.unit .hud')){
+    const rect=hud.getBoundingClientRect();
+    if(!rect.width || !rect.height)continue;
+    c.beginPath();
+    c.rect(0,0,bounds.width+2,bounds.height+2);
+    c.rect(rect.left-bounds.left-1,rect.top-bounds.top-1,rect.width+2,rect.height+2);
+    c.clip('evenodd');
+  }
   field.append(canvas);
   const dx=end.x-start.x, dy=end.y-start.y, dist=Math.hypot(dx,dy);
   const angle=Math.atan2(dy,dx);
   const home = a === b || dist < 1;
   const radius = Math.min(135,Math.max(42,end.w*.57));
-  const dir = Math.sign(dx) || 1;
-  const thrust = home ? 0 : Math.min(start.w*.36,dist*.25) *
+  const dir = Math.abs(dx) < 1 ? (a.closest('.foe') ? -1 : 1) : Math.sign(dx);
+  const thrust = home ? 0 : move ? Math.min(start.w*move[1],dist*.38) : Math.min(start.w*.36,dist*.25) *
     (fx.restore || fx.magic || fx.bolt ? .24 : 1);
   const shift = (piece,x,y) => { piece.style.translate = x+'px '+y+'px'; };
   function draw(t,ko) {
     const p=bounded(t/contact), q=bounded((t-contact)/(1-contact));
     const alpha=Math.min(1,t*10,(1-t)*3.4);
-    const drive=(ease((p-.23)/.77) - Math.sin(p*Math.PI)*.17)*(1-q*q*(3-2*q));
-    const x=thrust*drive*Math.cos(angle), y=thrust*drive*Math.sin(angle);
-    if (!home) {
+    const coil=fx.id==='sacrifice' ? .65 : .23;
+    const drive=(ease((p-coil)/(1-coil)) - Math.sin(p*Math.PI)*.17)*(1-q*q*(3-2*q));
+    const x=thrust*drive*Math.cos(angle), y=thrust*drive*Math.sin(angle)
+      - (move?.[2] || 0)*start.w*Math.sin(p*Math.PI);
+    const from={x:start.x+x, y:start.y+y};
+    if (!home && !low()) {
       shift(a,x,y);
       const recoil=fx.miss ? Math.sin(Math.PI*bounded((t-.22)/.68))*.44 :
         ko ? ease(q)*.12 : Math.sin(Math.PI*ease(q))*.15;
-      if (!(fx.restore || fx.control || fx.ward) || fx.miss) shift(b,dir*recoil*radius, (ko ? .34*q*q : -.45*recoil)*radius);
+      if (!(fx.restore || fx.control || fx.ward || fx.preview) || fx.miss) {
+        shift(b, (fx.miss ? dir : Math.cos(angle))*recoil*radius,
+              (ko ? .34*q*q : (Math.sin(angle)-.32)*recoil)*radius);
+      }
     }
     c.clearRect(0,0,bounds.width+2,bounds.height+2);
+    if(fx.lancer && fx.active && t>=contact*.44 && t<.81){
+      // The attack pose's lance ends at (98.28, 48.41) in 100-unit sprite space.
+      const sign=a.closest('.foe') ? -1 : 1;
+      const tipX=from.x+sign*.4828*start.w, tipY=from.y-.0159*start.w;
+      flare(c,tipX,tipY,.22*start.w,fx.tint,alpha);
+      glint(c,tipX,tipY,.13*start.w,white,alpha);
+    }
+    if (move && !fx.miss) {
+      techniqueFrame(c,move,fx,from,end,radius,dir,p,q,alpha,t>=contact);
+      return;
+    }
     c.save();
     c.globalCompositeOperation='lighter';
     c.translate(start.x+x,start.y+y);
@@ -271,48 +705,6 @@ function strike(c,q,f,ko) {
       c.stroke();
     }
     c.restore();
-  } else if(f.id === 'thunder' || f.id === 'rain') {
-    c.save();
-    c.globalAlpha=fade;
-    if(f.id==='thunder') {
-      c.lineJoin='round';
-      // A forked spine, first a broad translucent corona, then a fine hot core.
-      for (const width of [.115,.051,.018]) {
-        c.lineWidth=width;
-        c.globalAlpha=fade*(width>.1 ? .27:.92);
-        c.strokeStyle=width<.03 ? '#faffff' : hue;
-        c.beginPath();
-        c.moveTo(.23,-1.18);
-        c.lineTo(-.05,-.82);
-        c.lineTo(.12,-.86);
-        c.lineTo(-.18,-.41);
-        c.lineTo(.03,-.48);
-        c.lineTo(-.09,.18);
-        c.stroke();
-        c.lineWidth=width*.49;
-        c.beginPath();
-        c.moveTo(-.61,-.86);
-        c.lineTo(-.38,-.66);
-        c.lineTo(-.49,-.62);
-        c.lineTo(-.18,-.41);
-        c.moveTo(.03,-.48);
-        c.lineTo(.39,-.59);
-        c.lineTo(.35,-.72);
-        c.lineTo(.71,-.86);
-        c.stroke();
-      }
-    } else {
-      for(let i=-3;i<=3;i++) {
-        const x=i*.23, y=(i*i%5)*.14;
-        c.lineWidth=i%2 ? .018 : .039;
-        c.strokeStyle=i%2 ? '#dbffff' : hue;
-        c.beginPath();
-        c.moveTo(x+.26,-1.16+y);
-        c.lineTo(x-.16,-.36+y+speed*.35);
-        c.stroke();
-      }
-    }
-    c.restore();
   } else if(f.id === 'poison'){
     c.save();
     c.globalAlpha=.83*fade;
@@ -368,12 +760,31 @@ function strike(c,q,f,ko) {
 
 // A skipped event still applies its numerical transition exactly once. Neither
 // reduced motion nor losing the battlefield can strand the replay controller.
-export async function fxEvent({event, source, dest, actor, target, action, ms, impact, signal}) {
+export async function fxEvent(options) {
+  const pending=previews.get((options.source||options.dest)?.closest('.field'));
+  if(pending){
+    pending.abort();
+    await Promise.resolve();
+  }
+  return playFx(options,false);
+}
+async function playFx({event, source, dest, actor, target, action, ms, impact, signal}, preview) {
   if (event.action === 'poison' && !source) source=dest;
   const field=source?.closest('.field');
   const fx=styleFor(event,actor,action);
+  const chargingNow=fx.id==='ruin' && event.phase==='charge';
+  const move=chargingNow ? charging : event.action!=='skill' ? null :
+    Object.hasOwn(moves,fx.id) ? moves[fx.id] :
+    Object.hasOwn(studies,fx.id) ? studies[fx.id] : null;
+  if(move?.[4])fx.tint=move[4];
+  if(fx.id==='ruin')fx.phase=event.phase || 'demo';
+  if (preview) {
+    fx.preview=true;
+    fx.lancer=!!source?.querySelector('.illustration.machao');
+  }
+  const contact=move?.[0] ?? defaultContact;
   const first=source?.querySelector('.piece');
-  const recipient=fx.status ? source : dest;
+  const recipient=fx.status || chargingNow ? source : dest;
   const second=recipient?.querySelector('.piece');
   const pose=fx.active && first?.querySelector('.illustration.idle');
   let applied=false, ko=false, view;
@@ -385,11 +796,11 @@ export async function fxEvent({event, source, dest, actor, target, action, ms, i
     ko=!!event.damage && (target?.hp===0 || dest?.classList.contains('dead'));
     if(ko) dest?.classList.remove('fx-ward');
   };
-  if(!Number.isFinite(ms) || ms<=0 || signal?.aborted || quiet() || !field?.isConnected || !first || !second){
+  if(!Number.isFinite(ms) || ms<=0 || signal?.aborted || quiet() || !field?.isConnected || !first || !second || !field.contains(second)){
     hit();
     return;
   }
-  if(fx.draw) view=scene(field,first,second,fx);
+  if(fx.draw) view=scene(field,first,second,fx,move,contact);
   const start=performance.now();
   let timer, frame, stop, done=false, last=-100;
   try {
@@ -402,12 +813,12 @@ export async function fxEvent({event, source, dest, actor, target, action, ms, i
       const tick=now=>{
         if(done) return;
         try {
-          if(!field.isConnected || quiet() || now-start>=ms) { stop(); return; }
+          if(!field.isConnected || !first.isConnected || !second.isConnected || quiet() || now-start>=ms) { stop(); return; }
           const t=bounded((now-start)/ms);
-          if(t>=.2 && t<.81 && pose) pose.classList.replace('idle','strike');
+          if(t>=contact*.44 && t<.81 && pose) pose.classList.replace('idle','strike');
           if(t>=.81 && pose) pose.classList.replace('strike','idle');
           if(t>=contact) hit();
-          if(view && (now-last>21 || t>=contact && (last-start)/ms<contact)){
+          if(view && (now-last>(low()?48:21) || t>=contact && (last-start)/ms<contact)){
             last=now;
             view.draw(t,ko);
           }

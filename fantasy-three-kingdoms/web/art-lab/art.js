@@ -1,8 +1,9 @@
 'use strict';
 
 const heroes = {
-  zhaoyun: {name: '赵云', origin: '常山', weapon: '银甲 · 长枪'},
-  yueying: {name: '黄月英', origin: '襄阳', weapon: '金翎 · 机关弩'},
+  zhaoyun: {name: '赵云', origin: '常山', weapon: '银甲 · 长枪', note: '安卓 2.6.9 转载记为国士，当前品阶待核'},
+  yueying: {name: '黄月英', origin: '襄阳', weapon: '金翎 · 机关弩', note: '站姿与出招均为静态画稿'},
+  machao: {name: '金马超', origin: '扶风', weapon: '狮盔 · 金槊', note: '神将候选，当前品阶待核'},
 };
 const root = document.querySelector('article');
 const large = document.querySelector('#large');
@@ -22,6 +23,7 @@ function select(hero, pose) {
   document.querySelector('#hero-name').textContent = selected.name;
   document.querySelector('#place').textContent = selected.origin;
   document.querySelector('#weapon').textContent = selected.weapon;
+  document.querySelector('#source-note').textContent = selected.note;
   large.className = ['sprite', 'illustration', hero, pose.dataset.view].join(' ');
   large.setAttribute('aria-label', selected.name + ' · ' + label);
 }

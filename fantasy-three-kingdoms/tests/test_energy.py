@@ -236,6 +236,7 @@ class EnergyHTTP(unittest.TestCase):
             self.assertEqual(new["supplies"], {"us": stock})
             self.assertEqual(new["medicines"]["mp"]["amount"], 1)
 
+    @patch("engine.VERSION", 6)  # Keep testing archived v6 claim semantics.
     def test_duel_four_pending_reload_timeout_and_surrender(self):
         for client in (self.a, self.b):
             client.call("maxLevel", {})

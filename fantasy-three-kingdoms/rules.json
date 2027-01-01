@@ -1,5 +1,11 @@
 {
-  "version": 6,
+  "version": 7,
+  "roundClock": {
+    "seconds": 60,
+    "source": "user",
+    "fallback": "attack",
+    "fallbackSource": "pending"
+  },
   "roundLimit": 30,
   "pointsPerLevel": 3,
   "initialXp": 100,
@@ -379,7 +385,9 @@
         "source": "docs/UNIQUE.md",
         "sourceStatus": "unverified"
       },
-      "gender": "male"
+      "gender": "male",
+      "tierNote": "国士 · 安卓 2.6.9 转载",
+      "tierEvidence": "historical"
     },
     {
       "id": "yueying",
@@ -431,6 +439,60 @@
         "sourceStatus": "unverified"
       },
       "gender": "female"
+    },
+    {
+      "id": "machao",
+      "name": "金马超",
+      "desc": "西凉铁骑。成长与招式为试验设定，进阶品阶待核。",
+      "stats": {
+        "hp": 171,
+        "atk": 34,
+        "mag": 18,
+        "def": 16,
+        "spd": 25
+      },
+      "skill": {
+        "name": "力劈华山",
+        "desc": "削去单个敌人当前气血的24%与精力的20%。",
+        "style": "drain",
+        "power": 24,
+        "drain": 20,
+        "type": "atk",
+        "techniqueId": "cleave"
+      },
+      "job": "vanguard",
+      "growth": {
+        "hp": 12,
+        "atk": 2,
+        "mag": 1,
+        "def": 1,
+        "spd": 1
+      },
+      "unique": {
+        "name": "待核",
+        "event": "skill",
+        "trigger": "暂无确证触发条件",
+        "type": "atk",
+        "power": 0,
+        "chance": 0,
+        "limit": 0,
+        "durationKind": "pending",
+        "durationRounds": null,
+        "startAt": "onTrigger",
+        "tickAt": "none",
+        "stacking": "none",
+        "maxStacks": 0,
+        "effectName": "",
+        "guardPct": 0,
+        "onDeath": "clear",
+        "onRevive": "reset",
+        "onTransform": "clear",
+        "source": "docs/FACTS34.md",
+        "sourceStatus": "unverified"
+      },
+      "gender": "male",
+      "tierNote": "神将候选 · 玩家线索",
+      "tierEvidence": "pending"
     }
   ],
   "enemies": [
